@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    One small source file, many assemblies: each build selects a variant with -p:Variant=<Name>
+    (letters only), which defines the compile symbol VARIANT_<NAME> and gets its own bin/ and obj/
+    folders so the variants never overwrite each other. Plain `dotnet build` builds the Baseline.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GameIl.Fixtures.Variants</AssemblyName>
+    <RootNamespace>GameIl.Fixtures.Variants</RootNamespace>
+
+    <Variant Condition="'$(Variant)' == ''">Baseline</Variant>
+    <DefineConstants>$(DefineConstants);VARIANT_$(Variant.ToUpperInvariant())</DefineConstants>
+    <OutputPath>bin/$(Variant)/</OutputPath>
+    <IntermediateOutputPath>obj/$(Variant)/</IntermediateOutputPath>
+  </PropertyGroup>
+
+</Project>

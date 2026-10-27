@@ -1,0 +1,385 @@
+:root {
+  font-family:
+    "Segoe UI", "Trebuchet MS", Verdana, sans-serif;
+  color: #f5f2e8;
+  background:
+    radial-gradient(circle at top left, rgba(255, 181, 71, 0.22), transparent 28%),
+    radial-gradient(circle at top right, rgba(130, 196, 255, 0.18), transparent 24%),
+    linear-gradient(180deg, #191514 0%, #0d0c10 58%, #090a0d 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.ambient {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.ambient-left {
+  top: -40px;
+  left: -60px;
+  width: 220px;
+  height: 220px;
+  background: rgba(246, 142, 30, 0.3);
+}
+
+.ambient-right {
+  top: 140px;
+  right: -80px;
+  width: 260px;
+  height: 260px;
+  background: rgba(61, 122, 242, 0.22);
+}
+
+.hero-panel,
+.panel {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 20, 28, 0.7);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  border-radius: 24px;
+}
+
+.hero-panel {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+  padding: 28px;
+}
+
+.eyebrow,
+.section-kicker,
+.summary-label,
+.detail-kicker,
+.milestone-label {
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  color: #f3c57b;
+}
+
+.hero-copy h1,
+.panel-heading h2 {
+  margin: 0;
+  line-height: 1.08;
+}
+
+.hero-copy h1 {
+  max-width: 11ch;
+  font-size: clamp(2rem, 5vw, 4.1rem);
+}
+
+.lead {
+  max-width: 64ch;
+  margin: 18px 0 0;
+  color: rgba(245, 242, 232, 0.76);
+  font-size: 1.02rem;
+}
+
+.summary-card {
+  border-radius: 22px;
+  padding: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 176, 77, 0.12), transparent),
+    rgba(255, 255, 255, 0.04);
+}
+
+.summary-list {
+  margin: 0;
+  padding-left: 18px;
+  color: rgba(245, 242, 232, 0.84);
+}
+
+.summary-list li + li {
+  margin-top: 10px;
+}
+
+.planner-layout {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.panel {
+  padding: 22px;
+}
+
+.top-gap {
+  margin-top: 26px;
+}
+
+.top-gap-small {
+  margin-top: 14px;
+}
+
+.category-grid,
+.chip-scroll,
+.filter-form,
+.effect-grid,
+.selection-strip,
+.metrics-grid,
+.team-grid,
+.support-grid,
+.milestone-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.category-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.filter-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.filter-field {
+  display: grid;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 0.8rem;
+  color: rgba(245, 242, 232, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.filter-select {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f5f2e8;
+  padding: 0 14px;
+  outline: none;
+}
+
+.filter-select:focus {
+  border-color: rgba(255, 209, 125, 0.7);
+  box-shadow: 0 0 0 3px rgba(255, 209, 125, 0.12);
+}
+
+.effect-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.selection-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.selection-strip span {
+  border-radius: 999px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(245, 242, 232, 0.82);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.chip-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+
+.chip-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.chip-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.filter-chip,
+.rank-chip,
+.browser-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(245, 242, 232, 0.9);
+  cursor: pointer;
+}
+
+.filter-chip,
+.rank-chip {
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 0 14px;
+}
+
+.filter-chip.active,
+.rank-chip.active,
+.browser-card.active {
+  color: #1b1308;
+  background: linear-gradient(135deg, #ffd17d 0%, #ff9f4a 100%);
+  border-color: transparent;
+}
+
+.synergy-browser-list {
+  display: grid;
+  gap: 10px;
+}
+
+.browser-card {
+  text-align: left;
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.browser-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.browser-card p,
+.browser-card small,
+.detail-text {
+  margin: 0;
+}
+
+.browser-card p {
+  font-weight: 600;
+}
+
+.browser-card small,
+.detail-text {
+  color: rgba(245, 242, 232, 0.74);
+}
+
+.browser-card.active small {
+  color: rgba(27, 19, 8, 0.84);
+}
+
+.metrics-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metric-card,
+.detail-card,
+.team-card,
+.milestone-card {
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.metric-card span,
+.metric-card strong {
+  display: block;
+}
+
+.metric-card span {
+  color: rgba(245, 242, 232, 0.64);
+  font-size: 0.9rem;
+}
+
+.metric-card strong {
+  margin-top: 8px;
+  font-size: 1.8rem;
+}
+
+.detail-section + .detail-section {
+  margin-top: 20px;
+}
+
+.detail-section h3 {
+  margin: 0 0 12px;
+}
+
+.detail-amount {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.15rem;
+}
+
+.team-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.team-card p {
+  margin: 8px 0 0;
+  color: rgba(245, 242, 232, 0.7);
+}
+
+.reason-list {
+  display: grid;
+  gap: 10px;
+}
+
+.reason-card {
+  margin: 0;
+}
+
+.support-grid,
+.milestone-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.empty-state {
+  border-radius: 16px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(245, 242, 232, 0.7);
+}
+
+@media (max-width: 1080px) {
+  .hero-panel,
+  .planner-layout,
+  .metrics-grid,
+  .category-grid,
+  .filter-form,
+  .effect-grid,
+  .selection-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy h1 {
+    max-width: none;
+  }
+}

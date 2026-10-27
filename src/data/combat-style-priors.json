@@ -1,0 +1,1202 @@
+{
+  "styles": [
+    "archmage",
+    "attacker",
+    "balanced",
+    "capitalist",
+    "economist",
+    "expFarmer",
+    "expProducer",
+    "goldFactory",
+    "goldProducer",
+    "heavyHitter",
+    "longshot",
+    "magus",
+    "synergizer",
+    "terminator"
+  ],
+  "heroPriors": {
+    "apprentice": {
+      "overall": {
+        "balanced": 5,
+        "terminator": 5,
+        "longshot": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 2,
+          "count": 1
+        },
+        {
+          "style": "longshot",
+          "rank": 2,
+          "count": 1
+        },
+        {
+          "style": "longshot",
+          "rank": 3,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 15,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 23,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 24,
+          "count": 2
+        },
+        {
+          "style": "terminator",
+          "rank": 310,
+          "count": 4
+        },
+        {
+          "style": "terminator",
+          "rank": 505,
+          "count": 1
+        }
+      ]
+    },
+    "arbalest": {
+      "overall": {
+        "balanced": 6,
+        "goldFactory": 6,
+        "terminator": 3,
+        "expProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 31,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 34,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 35,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 51,
+          "count": 2
+        },
+        {
+          "style": "expProducer",
+          "rank": 144,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 266,
+          "count": 3
+        },
+        {
+          "style": "goldFactory",
+          "rank": 500,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 500,
+          "count": 3
+        }
+      ]
+    },
+    "archer": {
+      "overall": {
+        "goldFactory": 4,
+        "terminator": 2,
+        "balanced": 1,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 44,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 435,
+          "count": 2
+        },
+        {
+          "style": "goldProducer",
+          "rank": 435,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 500,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 541,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 552,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 555,
+          "count": 1
+        }
+      ]
+    },
+    "assassin": {
+      "overall": {
+        "balanced": 3,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 20,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 31,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 504,
+          "count": 1
+        }
+      ]
+    },
+    "ballista": {
+      "overall": {
+        "terminator": 5,
+        "balanced": 1,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "terminator",
+          "rank": 443,
+          "count": 3
+        },
+        {
+          "style": "goldProducer",
+          "rank": 468,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 474,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 506,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 559,
+          "count": 1
+        }
+      ]
+    },
+    "battlemage": {
+      "overall": {
+        "balanced": 6,
+        "terminator": 2,
+        "goldProducer": 1,
+        "heavyHitter": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 27,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 28,
+          "count": 3
+        },
+        {
+          "style": "heavyHitter",
+          "rank": 28,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 29,
+          "count": 2
+        },
+        {
+          "style": "goldProducer",
+          "rank": 363,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 512,
+          "count": 2
+        }
+      ]
+    },
+    "berserker": {
+      "overall": {
+        "terminator": 4,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "goldProducer",
+          "rank": 105,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 302,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 579,
+          "count": 1
+        }
+      ]
+    },
+    "captain": {
+      "overall": {
+        "archmage": 2,
+        "goldProducer": 2,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "goldProducer",
+          "rank": 109,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 171,
+          "count": 1
+        },
+        {
+          "style": "archmage",
+          "rank": 514,
+          "count": 2
+        }
+      ]
+    },
+    "champion": {
+      "overall": {
+        "balanced": 3,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 112,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 500,
+          "count": 1
+        }
+      ]
+    },
+    "chieftan": {
+      "overall": {
+        "terminator": 6,
+        "balanced": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 27,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 50,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 530,
+          "count": 6
+        }
+      ]
+    },
+    "crusader": {
+      "overall": {
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "terminator",
+          "rank": 525,
+          "count": 1
+        }
+      ]
+    },
+    "deadeye": {
+      "overall": {
+        "goldProducer": 4,
+        "archmage": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "goldProducer",
+          "rank": 382,
+          "count": 3
+        },
+        {
+          "style": "archmage",
+          "rank": 519,
+          "count": 1
+        },
+        {
+          "style": "goldProducer",
+          "rank": 519,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 519,
+          "count": 1
+        }
+      ]
+    },
+    "dicemaster": {
+      "overall": {
+        "terminator": 2,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 477,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 502,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 558,
+          "count": 1
+        }
+      ]
+    },
+    "druid": {
+      "overall": {
+        "balanced": 9,
+        "terminator": 7,
+        "longshot": 2,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "longshot",
+          "rank": 2,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 5,
+          "count": 1
+        },
+        {
+          "style": "longshot",
+          "rank": 5,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 34,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 35,
+          "count": 4
+        },
+        {
+          "style": "balanced",
+          "rank": 38,
+          "count": 3
+        },
+        {
+          "style": "goldProducer",
+          "rank": 291,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 310,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 506,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 516,
+          "count": 1
+        }
+      ]
+    },
+    "elementalist": {
+      "overall": {
+        "balanced": 3,
+        "terminator": 3,
+        "economist": 2,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 20,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 31,
+          "count": 2
+        },
+        {
+          "style": "economist",
+          "rank": 419,
+          "count": 1
+        },
+        {
+          "style": "economist",
+          "rank": 506,
+          "count": 1
+        },
+        {
+          "style": "goldProducer",
+          "rank": 520,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 561,
+          "count": 2
+        },
+        {
+          "style": "terminator",
+          "rank": 562,
+          "count": 1
+        }
+      ]
+    },
+    "forester": {
+      "overall": {
+        "capitalist": 3,
+        "balanced": 2,
+        "expFarmer": 1,
+        "goldFactory": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 23,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 306,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 306,
+          "count": 1
+        },
+        {
+          "style": "expFarmer",
+          "rank": 345,
+          "count": 1
+        },
+        {
+          "style": "capitalist",
+          "rank": 509,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 509,
+          "count": 1
+        }
+      ]
+    },
+    "gladiator": {
+      "overall": {
+        "terminator": 4,
+        "goldProducer": 3,
+        "attacker": 1,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "attacker",
+          "rank": 18,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 18,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 413,
+          "count": 1
+        },
+        {
+          "style": "goldProducer",
+          "rank": 439,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 529,
+          "count": 2
+        },
+        {
+          "style": "terminator",
+          "rank": 554,
+          "count": 1
+        }
+      ]
+    },
+    "hunter": {
+      "overall": {
+        "balanced": 6,
+        "longshot": 3,
+        "terminator": 2,
+        "synergizer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "longshot",
+          "rank": 3,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 4,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 29,
+          "count": 1
+        },
+        {
+          "style": "synergizer",
+          "rank": 113,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 320,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 320,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 321,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 321,
+          "count": 1
+        }
+      ]
+    },
+    "militia": {
+      "overall": {
+        "balanced": 6,
+        "longshot": 5,
+        "terminator": 2
+      },
+      "rankSamples": [
+        {
+          "style": "longshot",
+          "rank": 3,
+          "count": 5
+        },
+        {
+          "style": "balanced",
+          "rank": 25,
+          "count": 4
+        },
+        {
+          "style": "balanced",
+          "rank": 27,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 28,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 315,
+          "count": 2
+        }
+      ]
+    },
+    "ninja": {
+      "overall": {
+        "balanced": 2,
+        "terminator": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 386,
+          "count": 2
+        },
+        {
+          "style": "terminator",
+          "rank": 581,
+          "count": 2
+        }
+      ]
+    },
+    "paladin": {
+      "overall": {
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "terminator",
+          "rank": 609,
+          "count": 1
+        }
+      ]
+    },
+    "peacekeeper": {
+      "overall": {
+        "archmage": 1
+      },
+      "rankSamples": [
+        {
+          "style": "archmage",
+          "rank": 278,
+          "count": 1
+        }
+      ]
+    },
+    "praetorian": {
+      "overall": {
+        "balanced": 3,
+        "terminator": 3,
+        "goldProducer": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 312,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 312,
+          "count": 3
+        },
+        {
+          "style": "goldProducer",
+          "rank": 476,
+          "count": 2
+        }
+      ]
+    },
+    "ranger": {
+      "overall": {
+        "terminator": 4,
+        "balanced": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 18,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 23,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 526,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 557,
+          "count": 1
+        }
+      ]
+    },
+    "rogue": {
+      "overall": {
+        "balanced": 2,
+        "goldProducer": 1,
+        "longshot": 1,
+        "synergizer": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 19,
+          "count": 1
+        },
+        {
+          "style": "longshot",
+          "rank": 22,
+          "count": 1
+        },
+        {
+          "style": "synergizer",
+          "rank": 107,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 184,
+          "count": 1
+        },
+        {
+          "style": "goldProducer",
+          "rank": 514,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 514,
+          "count": 1
+        }
+      ]
+    },
+    "samurai": {
+      "overall": {
+        "balanced": 1,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "goldProducer",
+          "rank": 380,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 566,
+          "count": 1
+        }
+      ]
+    },
+    "scout": {
+      "overall": {
+        "terminator": 7,
+        "goldProducer": 5,
+        "balanced": 4,
+        "goldFactory": 3
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 5,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 7,
+          "count": 1
+        },
+        {
+          "style": "goldProducer",
+          "rank": 176,
+          "count": 3
+        },
+        {
+          "style": "goldFactory",
+          "rank": 292,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 410,
+          "count": 1
+        },
+        {
+          "style": "goldProducer",
+          "rank": 442,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 442,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 454,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 530,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 595,
+          "count": 3
+        }
+      ]
+    },
+    "skymage": {
+      "overall": {
+        "balanced": 3,
+        "goldFactory": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 312,
+          "count": 3
+        },
+        {
+          "style": "goldFactory",
+          "rank": 514,
+          "count": 1
+        }
+      ]
+    },
+    "sniper": {
+      "overall": {
+        "balanced": 3,
+        "goldFactory": 3,
+        "economist": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 16,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 50,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 51,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 302,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 302,
+          "count": 1
+        },
+        {
+          "style": "economist",
+          "rank": 447,
+          "count": 1
+        }
+      ]
+    },
+    "sorcerer": {
+      "overall": {
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 297,
+          "count": 1
+        }
+      ]
+    },
+    "sovereign": {
+      "overall": {
+        "balanced": 2,
+        "goldFactory": 2,
+        "goldProducer": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 303,
+          "count": 2
+        },
+        {
+          "style": "goldFactory",
+          "rank": 303,
+          "count": 2
+        },
+        {
+          "style": "goldProducer",
+          "rank": 508,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 508,
+          "count": 1
+        }
+      ]
+    },
+    "spelldancer": {
+      "overall": {
+        "balanced": 2,
+        "terminator": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 20,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 317,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 529,
+          "count": 2
+        }
+      ]
+    },
+    "templar": {
+      "overall": {
+        "terminator": 3,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 143,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 500,
+          "count": 3
+        }
+      ]
+    },
+    "titan": {
+      "overall": {
+        "archmage": 1,
+        "balanced": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "archmage",
+          "rank": 342,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 342,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 342,
+          "count": 1
+        }
+      ]
+    },
+    "veteran": {
+      "overall": {
+        "terminator": 2,
+        "archmage": 1,
+        "goldFactory": 1
+      },
+      "rankSamples": [
+        {
+          "style": "archmage",
+          "rank": 437,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 466,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 504,
+          "count": 2
+        }
+      ]
+    },
+    "viking": {
+      "overall": {
+        "terminator": 4,
+        "longshot": 3,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "longshot",
+          "rank": 1,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 20,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 440,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 505,
+          "count": 3
+        }
+      ]
+    },
+    "warlock": {
+      "overall": {
+        "goldFactory": 3,
+        "balanced": 2,
+        "terminator": 2,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 26,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 27,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 332,
+          "count": 3
+        },
+        {
+          "style": "goldProducer",
+          "rank": 358,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 588,
+          "count": 2
+        }
+      ]
+    },
+    "warlord": {
+      "overall": {
+        "balanced": 1,
+        "expProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "expProducer",
+          "rank": 110,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 305,
+          "count": 1
+        }
+      ]
+    },
+    "witch": {
+      "overall": {
+        "balanced": 3,
+        "terminator": 2
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 17,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 343,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 505,
+          "count": 1
+        }
+      ]
+    },
+    "wizard": {
+      "overall": {
+        "magus": 2
+      },
+      "rankSamples": [
+        {
+          "style": "magus",
+          "rank": 42,
+          "count": 2
+        }
+      ]
+    }
+  }
+}

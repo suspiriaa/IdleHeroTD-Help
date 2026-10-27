@@ -1,0 +1,65 @@
+{
+  "source": { "unityVersion": "6000.0.0f1" },
+  "synergyRequiredRankBySlot": { "1": 0, "2": 0, "3": 15 },
+  "rankOptions": [1, 15, 50],
+  "milestoneRequiredLevels": [25, 75],
+  "combatStyleUnlocks": [
+    { "styleIndex": 0, "style": "balanced", "rankReq": 0 },
+    { "styleIndex": 3, "style": "skiller", "rankReq": 5 }
+  ],
+  "heroes": [
+    {
+      "id": "alpha",
+      "heroIdIndex": 0,
+      "name": "Alpha",
+      "rarity": 1,
+      "heroClassIndex": 0,
+      "pronoun": "him",
+      "backstory": "Fixture hero.",
+      "baseCost": 5,
+      "baseDpsRatio": 1,
+      "baseAttSpeed": 1,
+      "baseRangeRatio": 0.9,
+      "baseCritChance": 1,
+      "skillTitle": "Alpha Strike",
+      "baseSkillActiveTime": 1,
+      "baseSkillCooldownTime": 24,
+      "skillPowerBonusEffect": "+30%",
+      "skillDurationTimeEffect": 0,
+      "milestoneUpgrades": [
+        { "id": 1, "name": "damage_personal" },
+        { "id": 14, "name": "killExp_global" }
+      ],
+      "synergies": [
+        { "slot": 1, "requiredRank": 0, "upgradeId": 2, "upgradeName": "attSpeed_global", "memberIds": ["beta", "alpha"], "members": ["Beta", "Alpha"] },
+        { "slot": 3, "requiredRank": 15, "upgradeId": 9, "upgradeName": "skillPower_personal", "memberIds": ["alpha"], "members": ["Alpha"] }
+      ]
+    },
+    {
+      "id": "beta",
+      "heroIdIndex": 1,
+      "name": "Beta",
+      "rarity": 2,
+      "heroClassIndex": 1,
+      "pronoun": "her",
+      "backstory": "Fixture hero.",
+      "baseCost": 7,
+      "baseDpsRatio": 1.5,
+      "baseAttSpeed": 0.8,
+      "baseRangeRatio": 1.1,
+      "baseCritChance": 2,
+      "skillTitle": "Beta Shot",
+      "baseSkillActiveTime": 2,
+      "baseSkillCooldownTime": 30,
+      "skillPowerBonusEffect": "+50%",
+      "skillDurationTimeEffect": 1,
+      "milestoneUpgrades": [
+        { "id": 14, "name": "killExp_global" },
+        { "id": 2, "name": "attSpeed_global" }
+      ],
+      "synergies": [
+        { "slot": 1, "requiredRank": 0, "upgradeId": 2, "upgradeName": "attSpeed_global", "memberIds": ["alpha", "beta"], "members": ["Alpha", "Beta"] }
+      ]
+    }
+  ]
+}

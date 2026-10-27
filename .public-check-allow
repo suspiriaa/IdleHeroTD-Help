@@ -1,0 +1,6 @@
+# Reviewed false positives for check:public.
+# Format: path<TAB>rule<TAB>sha256<TAB>reason. Exact repo-relative path (forward slashes) and exact rule name, no globs.
+# sha256 is the lowercase hex SHA-256 of the exact offending line (without its line ending) or, for file rules
+# (forbidden-file, image-outside-assets), of the whole file; check:public prints it with each finding.
+# An entry covers only that line or file content: a new or edited line is reported again.
+# Only list text that was reviewed and contains no real personal data; anonymize real data instead.

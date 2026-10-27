@@ -1,0 +1,156 @@
+{
+  "fields": {
+    "heroData": {
+      "neutral": "object",
+      "why": "The hero's data object (hero.heroData, hero.prefabHero.heroData). The amount methods only read fields of it; it is never compared or passed on."
+    },
+    "prefabHero": {
+      "neutral": "object",
+      "why": "The hero's prefab (v17.02). Only prefabHero.heroData.ascSynergyBonus / ascMilestoneBonus are read through it."
+    },
+    "combatStyle": {
+      "neutral": 0,
+      "probes": "enum:all",
+      "why": "heroData.combatStyle. Synergy: x1.1 when synergizer (11), x1.15 when terminator (20) (v17.02 IL_1481-14B0, legacy IL_1493-14C2). Milestone: x1.25 when annihilator (26) (v17.02 IL_0E78-0E8E, legacy IL_0E7B-0E91). 0 is balanced in the enum dump (balanced=0) and matches none of them."
+    },
+    "placementNum": {
+      "neutral": -1,
+      "probes": [0, 1],
+      "why": "heroData.placementNum (an ObscuredInt in the legacy build) is passed to the placement helper, which multiplies the amount by 1 + bonus * 0.01. The helper's first instructions return 0 for placementNum < 0 (IL_0000-0005 in both builds, checked by interpreting it), and the game itself stores -1 (ldc.i4.m1) when a hero is taken off the map."
+    },
+    "statHighestWave": {
+      "neutral": 0,
+      "probes": [25000],
+      "why": "Read (as an ObscuredInt) by the placement helper only when placementNum >= 0: below 25000 the helper returns 0 (IL_0006-001D in both builds), so placement bonuses do not exist yet. A fresh account's highest wave is 0."
+    },
+    "ascSynergyBonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "v17.02 synergy: amount *= 1 + prefabHero.heroData.ascSynergyBonus * 0.05 (IL_14B1-14D0). Additive inside the factor, so 0 gives x1."
+    },
+    "ascMilestoneBonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "v17.02 milestone: amount *= 1 + prefabHero.heroData.ascMilestoneBonus * 0.1 (IL_0EC3-0EE2). Additive inside the factor, so 0 gives x1."
+    },
+    "masterySynergy12Bonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "Synergy slots 1-4: amount *= 1 + masterySynergy12Bonus * 0.4 (v17.02 IL_14D5-14EE; legacy IL_14C3-14F9, only when > 0). Additive inside the factor, so 0 gives x1."
+    },
+    "masterySynergy34Bonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "Synergy slots 5-8: amount *= 1 + masterySynergy34Bonus * 0.15 (v17.02 IL_154C-1565; legacy IL_14FA-1530, only when > 0). Additive inside the factor, so 0 gives x1."
+    },
+    "masteryMilestoneBonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "Milestone: if masteryMilestoneBonus > 0, amount *= 1 + masteryMilestoneBonus * 0.05 (v17.02 milestone multiplier helper IL_003A-0060; legacy IL_0E92-0EB8). 0 skips the bonus."
+    },
+    "supTechLevelMilestones": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "v17.02 milestone multiplier helper: if supTechLevelMilestones > 0, x *= 1 + supTechLevelMilestones * 0.05 (IL_0013-0039). 0 skips the bonus."
+    },
+    "combatStyleSynergyAll": {
+      "neutral": 1,
+      "probes": [2],
+      "why": "Synergy multiplier helper: x = 1 * combatStyleSynergyAll (IL_0000-0012 in both builds), and the amount is multiplied by x. Multiplicative, so 1; the hero manager also resets it to 1 before multiplying in the active combat styles (v17.02 recompute IL_002E-0034)."
+    },
+    "combatStyleMilestoneBonusAll": {
+      "neutral": 1,
+      "probes": [2],
+      "why": "Milestone: the amount is multiplied by combatStyleMilestoneBonusAll (v17.02 milestone multiplier helper IL_0006-0012; legacy IL_0E65-0E71). Multiplicative, so 1; the hero manager also resets it to 1 before multiplying in the active combat styles (v17.02 recompute IL_0094-009A)."
+    },
+    "researchSynergyBonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "Synergy multiplier helper: x *= 1 + 0.01 * researchSynergyBonus (IL_0013-002C in both builds). Additive inside the factor, so 0 gives x1."
+    },
+    "techSynergyBonus": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "Synergy multiplier helper: x *= 1 + 0.01 * techSynergyBonus (IL_002D-0046 in both builds). Additive inside the factor, so 0 gives x1."
+    },
+    "fontStyleChallengeCompleted": {
+      "neutral": "falseList",
+      "why": "v17.02 synergy slots 1-4: if fontStyleChallengeCompleted[2], amount *= 1.25 (IL_14EF-1508). All false: no challenge completed. Probed at each index the code reads."
+    },
+    "fontColorChallengeCompleted": {
+      "neutral": "falseList",
+      "why": "v17.02 synergy multiplier helper: if fontColorChallengeCompleted[19], x *= 1.05 (IL_0047-0061). All false: no challenge completed. Probed at each index the code reads."
+    },
+    "onMapNum": {
+      "neutral": 0,
+      "probes": [1, 2, 3, 4, 5, 6],
+      "why": "The current map index; the code only compares it with 0-6 to pick which map's bonus may apply. Every bonus it gates also needs an equipped perk (empty lists), the astral 'misc' perk (emptyNull) or a placement (-1), so no value adds anything on its own; 0 is the first map, where a fresh account starts."
+    },
+    "map1Perks_equipped": {
+      "neutral": "emptyList",
+      "probes": "enum:each",
+      "why": "Synergy, onMapNum == 0: Contains(map1_synergy12) for slots 1-4 and Contains(map1_synergy34) for slots 5-8 multiply by 1 + perkLevel * 0.01 (v17.02 IL_1518-1542, IL_1575-159F; legacy IL_153D-1574, IL_1586-15BD). Empty: no perk equipped."
+    },
+    "map2Perks_equipped": {
+      "neutral": "emptyList",
+      "probes": "enum:each",
+      "why": "Synergy, onMapNum == 1: Contains(map2_synergy56) for slots 9-12 and Contains(map2_synergy78) for slots 13-14 multiply by 1 + perkLevel * 0.01 (v17.02 IL_15B4-15DD, IL_15F2-161B; legacy IL_15D0-160D, IL_161D-1650). Empty: no perk equipped."
+    },
+    "map3Perks_equipped": {
+      "neutral": "emptyList",
+      "probes": "enum:each",
+      "why": "Milestone, onMapNum == 2: Contains(map3_milestoneBonus) multiplies by 1 + perkLevel * 0.01 (v17.02 milestone multiplier helper IL_006E-0097; legacy IL_0EC6-0EEF). Empty: no perk equipped."
+    },
+    "mapPerkUpgradesPanel": {
+      "neutral": "object",
+      "why": "The perk upgrade panel the perk-level helper reads listCells_map<n> from (reached only when a perk is equipped)."
+    },
+    "listCells_map0": {
+      "neutral": "unmodeled",
+      "why": "The perk upgrade cells of map 1: scene objects whose perk, baseAmt and statAmt come from the game's assets. The perk-level helper returns the matching cell's retRealStatValue, which the cell computes as baseAmt + statAmt * currLevel whenever currLevel >= 0 (v17.02 cell method IL_06B4-06EF; currLevel is the perk's level, 0 for a fresh account), so an equipped perk adds its base amount even at level 0. An empty list would mean 'no cell exists', a different state, so there is no honest neutral value. Reached only under a map1Perks_equipped probe, which is reported as unresolved."
+    },
+    "astralMapPerks": {
+      "neutral": 7,
+      "probes": "enum:all",
+      "why": "Compared with misc (6) when onMapNum == 6 to apply the astral-map bonus (v17.02 helpers IL_006F/IL_00A7; legacy synergy helper IL_0054, milestone IL_0EFF). 7 is emptyNull in the enum dump (damage=0 ... misc=6, emptyNull=7), and the owning singleton's constructor sets 7 (v17.02 IL_0011-0012) until remote config overrides it."
+    },
+    "map7Perks_synergyGroup7": {
+      "neutral": 0,
+      "probes": [1, 100],
+      "why": "Astral-map bonus (onMapNum == 6 and astralMapPerks == misc): factor 1 + map7Perks_synergyGroup7 * 0.1 on mapPerkBonus. Additive, so 0. Not reached while onMapNum and astralMapPerks are neutral."
+    },
+    "mapPerkBonus": {
+      "neutral": 1,
+      "probes": [2],
+      "why": "The map-perk power multiplier. The game sets it from a helper that returns 1 * (1 + 0.02 * ultimusMapPerks) * (1 + 0.02 * runeMapPerks) * (1 + 0.05 * masteryMapPerks) * (1.1 per completed challenge), i.e. 1 for a fresh account (same in both builds); a perk cell multiplies its stat by it (v17.02 cell method IL_06DB-06E7). It also scales the astral-map bonus 1 + mapPerkBonus * (1 + 0.1 * map7Perks_synergyGroup7) * ... * 0.03, which is gated by onMapNum == 6 and astralMapPerks == misc and so not reached while those are neutral."
+    },
+    "isEventActive": {
+      "neutral": 0,
+      "probes": [1],
+      "why": "if (isEventActive && eventType == 5): synergy x1.1 (synergy multiplier helper IL_00B5-00D5 / legacy IL_0094-00B4), milestone x1.25 (v17.02 milestone multiplier helper IL_00ED-010D; legacy IL_0F6F-0F8F). false: no community event."
+    },
+    "eventType": {
+      "neutral": 0,
+      "probes": [5],
+      "why": "Only read when isEventActive; the bonus applies when eventType == 5. The game loads it from remote config with default 0 (GetInt(\"LTE_Type\", 0)); 0 is not 5."
+    }
+  },
+  "statics": {
+    "Instance": "object"
+  },
+  "externalCalls": {
+    "UnityEngine.Object::op_Inequality": "referenceInequality",
+    "UnityEngine.Object::op_Equality": "referenceEquality",
+    "UnityEngine.Debug::Log": "noop",
+    "CodeStage.AntiCheat.ObscuredTypes.ObscuredInt::op_Implicit": "identity",
+    "System.Collections.Generic.List`1::Contains": "listContains",
+    "System.Collections.Generic.List`1::get_Item": "listGetItem",
+    "System.Collections.Generic.List`1::get_Count": "listCount",
+    "System.Collections.Generic.List`1::GetEnumerator": "listGetEnumerator",
+    "System.Collections.Generic.List`1/Enumerator::MoveNext": "enumeratorMoveNext",
+    "System.Collections.Generic.List`1/Enumerator::get_Current": "enumeratorCurrent",
+    "System.IDisposable::Dispose": "noop",
+    "UnityEngine.Mathf::Ceil": "ceil",
+    "UnityEngine.Mathf::Floor": "floor"
+  }
+}

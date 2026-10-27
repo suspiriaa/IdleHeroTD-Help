@@ -1,0 +1,23 @@
+{
+  "legacy": {
+    "synergy": {
+      "attSpeed_global": { "1": 3, "2": 6, "3": 10, "4": 15, "5": 22 },
+      "damage_personal": { "9": 400, "12": 600, "16": 1250 },
+      "killGold_personal": { "1": 25, "3": 100 }
+    },
+    "milestone": {
+      "killExp_global": { "0": 1, "1": 2, "4": 5, "6": 8 }
+    }
+  },
+  "v17.02": {
+    "synergy": {
+      "attSpeed_global": { "1": 3, "2": 6, "3": 10, "4": 15, "5": 22 },
+      "damage_personal": { "9": 400, "12": 600, "16": 1250 },
+      "killGold_personal": { "1": 25, "3": 100 },
+      "skillPower_personal": { "1": 2, "7": 12 }
+    },
+    "milestone": {
+      "killExp_global": { "0": 1, "1": 2, "2": 3, "3": 5, "4": 8, "5": 12, "6": 15 }
+    }
+  }
+}

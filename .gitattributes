@@ -1,0 +1,2 @@
+pipeline/*.json text eol=lf
+analysis/*.json text eol=lf

@@ -1,0 +1,11 @@
+{
+  "synergy": {
+    "attSpeed_global": { "1": 3 },
+    "skillPower_personal": { "3": 12 }
+  },
+  "milestone": {
+    "damage_personal": { "0": 10 },
+    "killExp_global": { "0": 4, "1": 5 },
+    "attSpeed_global": { "1": 2 }
+  }
+}

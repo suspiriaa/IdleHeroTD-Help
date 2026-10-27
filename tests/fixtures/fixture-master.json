@@ -1,0 +1,20 @@
+{
+  "heroes": [
+    {
+      "id": "h0",
+      "synergies": [
+        { "slot": 1, "upgradeName": "e2" },
+        { "slot": 7, "upgradeName": "e2" }
+      ],
+      "milestoneUpgrades": [{ "name": "e5" }, { "name": "e5" }]
+    },
+    {
+      "id": "h1",
+      "synergies": [
+        { "slot": 1, "upgradeName": "e11" },
+        { "slot": 1, "upgradeName": "e2" }
+      ],
+      "milestoneUpgrades": [{ "name": "e0" }]
+    }
+  ]
+}
