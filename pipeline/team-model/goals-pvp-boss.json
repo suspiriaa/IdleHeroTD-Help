@@ -243,6 +243,23 @@
       "status": "verified"
     }
   },
+  "bleeds": {
+    "rule": "bleed ticks are hits of their own through by::zt (hitPaths foresterBleed and militiaBleed): each adds to the score and to the hits like any other hit",
+    "forester": {
+      "rule": "the forester's skill hit (a skill hit: by::zt turns its flag f on) sets a bleed of that hit before its crit × (1.5 + 0.15·sp) (skills-damage.json forester) unless the boss carries a larger one, with its timer at 1 s and its mastery growth at 0; while the forester's skill is active the timer runs down and at 0 a tick hits, crit allowed, and the timer starts again at 1 s (tick k × (1 + 0.25·mp·L·(k − 1)), skill-mastery.json forester); once the forester's skill is not active the bleed is cleared",
+      "interval": 1,
+      "il": {"hit": "by::zt IL_0A81", "skillHit": "by::zt IL_0ADD", "set": "by::zt IL_0A99", "reset": "by::Update IL_05E1", "crit": "by::Update IL_066A", "active": "by::Update IL_05B1", "clear": "by::Update IL_069B", "tick": "by::Update IL_066F"},
+      "evidence": "by::zt IL_021B (the hero branches run for a cast hit, flag e) by::zt IL_0A5C-IL_0AB8 (heroId 26: the hit argument as it came, a bleed not smaller than the one carried replaces it, timer 1, hed 0) by::zt IL_0ADC-IL_0ADD (flag f on: a skill hit) by::zt IL_00B2-IL_00B3 (the crit acts on a copy of the hit) by::Update IL_057D-IL_0587 (only with a timer above 0) IL_058E-IL_0595 (the timer runs) IL_059B-IL_05CB (the source forester active and not dragged) IL_05D1-IL_05E6 (at 0: a tick, the timer back at 1) IL_0663-IL_066F (the tick hit, crit allowed) IL_0695-IL_06B9 (else the bleed is cleared)",
+      "status": "verified"
+    },
+    "militia": {
+      "rule": "with a mastery level the militia's skill hit sets a bleed of that hit with its crit × 2·mp·L for 3 ticks (skill-mastery.json militia) unless the boss carries a larger one; the boss's own clock of 1 s ticks it once a second, without crit; the boss runs the same by::Update as every enemy",
+      "interval": 1,
+      "il": {"hit": "by::zt IL_0242", "skillHit": "by::zt IL_0298", "clock": "by::Update IL_06D2", "count": "by::Update IL_06F9", "crit": "by::Update IL_0726", "tick": "by::Update IL_072B"},
+      "evidence": "by::zt IL_0222-IL_0292 (heroId 0 with a mastery level: the hit with its crit × 2·mp·L, kept when not smaller, 3 ticks) by::zt IL_0297-IL_0298 (flag f on) by::zt IL_0113-IL_0124 (the crit multiplies that copy of the hit) by::Update IL_06BE-IL_06E2 (the enemy's clock: at 1 s back to 0) IL_06E8-IL_06F9 (a tick left: one less) IL_06FF-IL_072B (the tick hit, no crit); the boss is a by from bz::globalBoss (ha::clickedWeeklySpawnButton) and by::Update branches on class 11 only at IL_02C2 IL_039D IL_0C1D IL_0E09 IL_0E71 (probes/class11-checks.txt), none of them around the clock",
+      "status": "verified"
+    }
+  },
   "hitPaths": {
     "rule": "a hit reaches the score only through by::zt; these are all of its call sites in the build. reach: calls (the method has call sites), unityMessage (an Update the engine runs), coroutine (an iterator created by a method with call sites), clone (an obfuscator copy without call sites) or unused (a component whose hit fields nothing writes). boss: whether the hit can land on the boss when it is alone",
     "paths": [

@@ -212,6 +212,33 @@ test('the confused walk factor is one value in the IL, in this table and in skil
   assert.match(at(teleport.il.store).arg, /by::delaySpawnTimer$/)
 })
 
+test('a bleed tick is a hit of its own: its call of by::zt is a hit path, at the interval and crit flag the IL gives', LOCAL, () => {
+  const at = (ref) => rowAt(ref).row
+  const paths = new Map(table.hitPaths.paths.map((entry) => [entry.id, entry.ref]))
+  const { forester, militia } = table.bleeds
+  assert.equal(forester.il.tick, paths.get('foresterBleed'))
+  assert.equal(militia.il.tick, paths.get('militiaBleed'))
+  for (const bleed of [forester, militia]) assert.match(at(bleed.il.tick).arg, /by::zt\(/)
+  assert.equal(numberOf(at(forester.il.reset)), forester.interval)
+  assert.equal(numberOf(at(forester.il.set)), forester.interval)
+  assert.equal(numberOf(at(militia.il.clock)), militia.interval)
+  // The crit flag is the third argument of the tick's by::zt call: on for the forester, off for the militia.
+  assert.equal(numberOf(at(forester.il.crit)), 1)
+  assert.equal(numberOf(at(militia.il.crit)), 0)
+  assert.match(at(forester.il.clear).arg, /by::foresterSkillBleedTime$/)
+  assert.match(at(militia.il.count).arg, /by::militiaMasteryBleedTimes$/)
+  // The forester's bleed takes the hit argument (before its crit), the militia's the copy the crit multiplied; the
+  // cast hit of both turns flag f on, so it counts where only skill hits do.
+  assert.equal(at(forester.il.hit).op, 'ldarg.2')
+  assert.equal(at(militia.il.hit).op, 'ldloc.2')
+  const copy = rowAt('by::zt IL_00B3').row
+  assert.equal(copy.op, 'stloc.2')
+  for (const bleed of [forester, militia]) {
+    const { rows, at: from } = rowAt(bleed.il.skillHit)
+    assert.deepEqual([rows[from - 1].op, rows[from].op, rows[from].arg], ['ldc.i4.1', 'starg.s', 'f'])
+  }
+})
+
 test('the league and modifier rules compare the values the table names', LOCAL, () => {
   const at = (ref) => rowAt(ref).row
   const { diamond, master, skillsOnly } = table.immunity

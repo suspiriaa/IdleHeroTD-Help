@@ -9,12 +9,13 @@
 // uniformly (goals-waves.json lanes) and the run's shield scenario by weight, one each per attempt. The boss's
 // futureHp is never reserved (cl::bmo IL_19C2-IL_19DE), so a hero never turns from it. Its hit points are
 // scaled far above every hit, so the share-based hits of the wave simulation never spend it; each hit is read
-// back on its own scale. A cast shot (a projectile with a cast multiplier or splash radius), an area and a
-// strike are skill hits; a plain projectile is not.
+// back on its own scale. A cast shot (a projectile with a cast multiplier or splash radius, or the forester's), an
+// area and a strike are skill hits; a plain projectile is not.
 // The controls (control.ts) slow, stop, confuse and teleport it, each within its limit: a control lands with the
 // skill hit that carries it (goals-pvp-boss.json modelChoice controlTiming); the cast shot of a sorcerer, an
 // elementalist or a skymage is told by its cooldown starting again in the frame it is fired.
-// Not played yet: the bleed ticks, spells, the spawn delay, the reduce-enemy-speed setting.
+// The bleeds of the forester and the militia tick as hits of their own (bleed.ts).
+// Not played yet: spells, the spawn delay, the reduce-enemy-speed setting.
 import { bigRoundLog10 } from '../team-eval/big'
 import { inReach } from '../team-eval/geometry'
 import { damageFactorsLog10 } from '../team-eval/team-kills'
@@ -28,6 +29,8 @@ import { ALIVE, WAITING } from '../team-sim/state'
 import type { Enemy, HitEvent, SimState } from '../team-sim/state'
 import { buildWorld } from '../team-sim/world'
 import type { SimWorld } from '../team-sim/world'
+import { bleedRoleOf, bleedSpec, newBleeds, setForesterBleed, setMilitiaBleed, tickBleeds } from './bleed'
+import type { BleedHero, BleedSpec, BleedState } from './bleed'
 import { applyControl, auraSlow, bossSpeed, controlSpec, newControl, roleOf, tickControl } from './control'
 import type { ControlHero, ControlSpec, ControlState } from './control'
 import { addHit, canHit, halved, hitValue, newTally, skillsOnly, TIER } from './rules'
@@ -54,6 +57,8 @@ export interface BossWorld {
   control: ControlSpec
   /** The control each team index brings (role, skill power, mastery level, active time). */
   controlHeroes: ControlHero[]
+  bleed: BleedSpec
+  bleedHeroes: BleedHero[]
 }
 
 /** The boss as an enemy kind of the world: class pvpBoss, at its speed, with hit points far above every hit. */
@@ -95,6 +100,11 @@ export function buildBossWorld(team: EvalTeam, ctx: EvalContext, dt: number = DE
   return {
     sim, bossKind: kinds.length - 1, hpLog10: boss.hpLog10, table, heroClass: base.kills.instances.map((inst) => inst.hero.heroClassIndex),
     control: controlSpec(ctx.models, ctx.account, table), controlHeroes,
+    bleed: bleedSpec(ctx.models, table),
+    bleedHeroes: base.heroes.map((hero, index): BleedHero => ({
+      role: bleedRoleOf(hero.heroId), power: base.core.heroes[index].skillPower, mastery: base.core.instances[index].state.masteryLevel,
+      masteryPower: base.core.heroes[index].skill.masteryPower,
+    })),
   }
 }
 
@@ -132,8 +142,9 @@ interface Attempt {
   control: ControlState
   /** The point of the lane the boss walks toward (by.onPathNum). */
   target: number
-  /** The seq of the cast shots of control heroes, landed with their control. */
+  /** The seq of the cast shots of control and bleed heroes, landed with their control or bleed. */
   castShots: Set<number>
+  bleeds: BleedState
 }
 
 // The run's shield pair, drawn by weight (as the wave simulation draws a wave's).
@@ -170,7 +181,7 @@ function newAttempt(world: BossWorld, run: BossRun): Attempt {
     allowed: world.heroClass.map((cls) => canHit(table, run.event, cls)),
     half: world.heroClass.map((cls) => halved(table, run.event, cls)),
     onlySkills: skillsOnly(table, run.event),
-    control: newControl(), target: 1, castShots: new Set(),
+    control: newControl(), target: 1, castShots: new Set(), bleeds: newBleeds(),
   }
 }
 
@@ -193,12 +204,17 @@ function critLog10(attempt: Attempt, hero: number, tier: Tier): number {
   return sum
 }
 
-/** One hit on the boss of `share` (of its scaled hit points, before crit) by a hero; a skill hit or not. */
-function hitBoss(attempt: Attempt, hero: number, share: number, skillHit: boolean): void {
-  if (!(share > 0) || !attempt.allowed[hero] || (attempt.onlySkills && !skillHit) || attempt.boss.state !== ALIVE) return
-  const tier = rollTier(attempt, hero)
-  const hitLog10 = Math.log10(share) + attempt.world.hpLog10 + critLog10(attempt, hero, tier) + Math.log10(attempt.boss.curse)
+/**
+ * One hit on the boss of `share` (of its scaled hit points, before crit) by a hero; a skill hit or not, crit allowed
+ * or not. Returns the share it landed with its crit (0 when it did not land).
+ */
+function hitBoss(attempt: Attempt, hero: number, share: number, skillHit: boolean, canCrit = true): number {
+  if (!(share > 0) || !attempt.allowed[hero] || (attempt.onlySkills && !skillHit) || attempt.boss.state !== ALIVE) return 0
+  const tier = canCrit ? rollTier(attempt, hero) : TIER.none
+  const crit = critLog10(attempt, hero, tier)
+  const hitLog10 = Math.log10(share) + attempt.world.hpLog10 + crit + Math.log10(attempt.boss.curse)
   addHit(attempt.tally, hitValue(attempt.world.table, hitLog10, tier, attempt.half[hero]), tier)
+  return share * 10 ** crit
 }
 
 /** The control a skill hit of a hero carries onto the boss; a teleport sends it back to its path's start. */
@@ -221,15 +237,26 @@ function landEvent(attempt: Attempt, event: HitEvent): void {
   const timers = state.heroes[event.hero]
   if (event.type === 'shot') {
     if (event.target !== boss) return
-    hitBoss(attempt, event.hero, event.damage * event.multiplier, event.multiplier !== 1 || event.radius > 0)
-    if (attempt.castShots.delete(event.seq)) controlOnHit(attempt, event.hero)
+    const cast = attempt.castShots.delete(event.seq)
+    // The forester's cast hit is a skill hit (goals-pvp-boss.json bleeds.forester: by::zt turns its flag f on), and
+    // its bleed takes the hit before its crit.
+    const bleeder = cast && attempt.world.bleedHeroes[event.hero].role === 'forester'
+    const share = event.damage * event.multiplier
+    const landed = hitBoss(attempt, event.hero, share, bleeder || event.multiplier !== 1 || event.radius > 0)
+    if (!cast) return
+    controlOnHit(attempt, event.hero)
+    if (bleeder && landed > 0) setForesterBleed(attempt.world.bleed, attempt.bleeds, event.hero, attempt.world.bleedHeroes[event.hero], share)
     return
   }
   const base = state.damage[event.hero][event.fromKind] * timers.damageFactor
   if (event.type === 'area') {
     if (!inReach(hero.position, boss.position, hero.range)) return
-    hitBoss(attempt, event.hero, base * hero.skill.value, true)
+    const landed = hitBoss(attempt, event.hero, base * hero.skill.value, true)
     controlOnHit(attempt, event.hero)
+    // The militia's bleed takes the hit with its crit (goals-pvp-boss.json bleeds.militia).
+    if (landed > 0 && attempt.world.bleedHeroes[event.hero].role === 'militia') {
+      setMilitiaBleed(attempt.world.bleed, attempt.bleeds, event.hero, attempt.world.bleedHeroes[event.hero], landed)
+    }
     return
   }
   const targets = event.targets ?? enemiesInRange(state, event.hero)
@@ -305,6 +332,9 @@ function stepBoss(attempt: Attempt): boolean {
     if (attempt.target >= cumulative.length) return true
   }
   placeAt(attempt)
+  // The bleeds tick after the walk (by::Update IL_057C-IL_076B, after the waypoint step at IL_0577).
+  tickBleeds(world.bleed, attempt.bleeds, world.bleedHeroes, step, (index) => state.heroes[index].active > 0,
+    (index, share, crit) => { hitBoss(attempt, index, share, true, crit) })
   boss.refresh += step
   if (boss.refresh >= rules.distanceRefresh) {
     boss.refresh = 0
@@ -322,7 +352,8 @@ function stepHeroes(attempt: Attempt): void {
     const before = { cooldown: timers.cooldown, seq: state.seq }
     stepHero(state, hero)
     const role = world.controlHeroes[hero.index].role
-    if (timers.cooldown <= before.cooldown || (role !== 'sorcerer' && role !== 'elementalist' && role !== 'skymage')) continue
+    const marked = role === 'sorcerer' || role === 'elementalist' || role === 'skymage' || world.bleedHeroes[hero.index].role === 'forester'
+    if (timers.cooldown <= before.cooldown || !marked) continue
     const shot = state.events.find((event) => event.type === 'shot' && event.hero === hero.index && event.seq >= before.seq)
     if (shot) attempt.castShots.add(shot.seq)
   }
