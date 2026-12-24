@@ -1,0 +1,339 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "Rank attributes (cp.rank<Attr>) and ascension upgrades (cp.asc<Attr>) live on the hero type (prefabHero.heroData): every instance of a hero shares them. L is the level of the field.",
+    "scope personal: that hero's own hits, skills, stats and kills (for kill rewards the killing instance; trainer exp the receiving hero). scope global: a cq aggregate, applied once per active instance in cq::bnn loop 3, so copies of a hero stack.",
+    "gateRank (rank attributes): the attribute counts only while the hero type's rank is at least the rankReq of its rank panel cell (gateRule); 0 means the code has no check for it and its cell asks for no rank. cell names the attribute cell (rank panel) or the ascension upgrade.",
+    "il: read = the load of the field, k = its per-level constant, base = a constant the level adds to, gate = the ci::bdv call that guards the read. A local test re-reads each one."
+  ],
+  "ops": {
+    "mul": "× (1 + perLevel × L)", "mulReduce": "× (1 − perLevel × L)", "add": "+ perLevel × L", "addTriangular": "+ L × (L + 1) / 2",
+    "mulTriangular": "× (1 + L × (L + 1) / 2)", "pow": "× perLevel^L", "cap": "upper limit base + perLevel × L",
+    "floor": "lower limit base − perLevel × L", "flag": "on when L > 0"
+  },
+  "presetRule": {
+    "rule": "The rank attributes in effect are those of the active attribute preset: before every team aggregation cp::bnj copies rank<Attr>_p<preset> into rank<Attr>, with preset 0 treated as 1.",
+    "calls": "cp::bnj", "il": "cq::bnn IL_04B8",
+    "evidence": "cq::bnn IL_04AD-IL_04B8 (prefabHero.heroData.bmh() for each active instance, loop 1); cp::bnj IL_0000-IL_000A (preset 0 → 1), IL_000F-IL_0016 (preset 1: rank<Attr>_p1 → rank<Attr>), IL_01A9-IL_01AF (preset 2)"
+  },
+  "gateRule": {
+    "rule": "ci::bdv(hero, upgrade, tier) is true for an ascended hero type (ascended); else it finds the rank panel cell with that upgrade and tierNum and is true when the hero type's rank is at least the cell rankReq; with no such cell it is false.",
+    "loads": "cv::rankReq", "il": "ci::bdv IL_006B",
+    "ascended": {"rule": "a hero type with an ascension level above 0 passes every rank gate, before the cell is looked up (new in v17.1)", "loads": "cp::ascensionLevel", "il": "ci::bdv IL_000B", "evidence": "ci::bdv IL_0000-IL_000B (prefabHero.heroData.ascensionLevel) IL_0015-IL_0016 (> 0) IL_0018-IL_0019 (true)"},
+    "evidence": "ci::bdv IL_003E-IL_0053 (cell with the same upgrade and tierNum), IL_0055-IL_0065 (prefabHero.heroData.rank), IL_006B (cell rankReq) IL_0070 (rank < rankReq → false), IL_0093 (no cell → false)"
+  },
+  "rankAttributes": {
+    "rankDamage": {
+      "scope": "personal", "op": "mul", "perLevel": 0.25, "formula": "damage of each hit × (1 + 0.25 × L)", "gateRank": 0, "cell": "damage 1",
+      "il": {"read": "cl::bkr IL_006D", "k": "cl::bkr IL_0073"},
+      "evidence": "cl::bkr IL_006D (prefabHero.heroData.rankDamage) IL_0073 (0.25)"
+    },
+    "rankAttSpeed": {
+      "scope": "personal", "op": "mul", "perLevel": 0.03, "formula": "attack speed × (1 + 0.03 × L)", "gateRank": 0, "cell": "att speed",
+      "il": {"read": "cl::bkt IL_002F", "k": "cl::bkt IL_0035"},
+      "evidence": "cl::bkt IL_002F (prefabHero.heroData.rankAttSpeed) IL_0035 (0.03)"
+    },
+    "rankRange": {
+      "scope": "personal", "op": "add", "perLevel": 0.01,
+      "formula": "range sum + 0.01 × L (styles.json rangeRule.terms[id=rankRange])",
+      "gateRank": 0, "cell": "range",
+      "il": {"read": "cl::bkw IL_0043", "k": "cl::bkw IL_0049"},
+      "evidence": "cl::bkw IL_0043 (prefabHero.heroData.rankRange) IL_0049 (0.01)"
+    },
+    "rankCritChance": {
+      "scope": "personal", "op": "add", "perLevel": 1, "formula": "crit chance + L percentage points", "gateRank": 0, "cell": "crit chance",
+      "il": {"read": "cl::bky IL_002A"},
+      "evidence": "cl::bky IL_002A (prefabHero.heroData.rankCritChance)"
+    },
+    "rankCritDmg": {
+      "scope": "personal", "op": "mul", "perLevel": 0.05, "formula": "crit damage × (1 + 0.05 × L)", "gateRank": 0, "cell": "crit dmg",
+      "il": {"read": "cl::bla IL_002E", "k": "cl::bla IL_0034"},
+      "evidence": "cl::bla IL_002E (prefabHero.heroData.rankCritDmg) IL_0034 (0.05)"
+    },
+    "rankSkillPower": {
+      "scope": "personal", "op": "add", "perLevel": 1, "formula": "skill power + L", "gateRank": 0, "cell": "skill power 1",
+      "il": {"read": "cl::blr IL_0021"},
+      "evidence": "cl::blr IL_0021 (prefabHero.heroData.rankSkillPower)"
+    },
+    "rankSkillCooldown": {
+      "scope": "personal", "op": "mulReduce", "perLevel": 0.03, "formula": "skill cooldown × (1 − 0.03 × L)", "gateRank": 0, "cell": "skill cd",
+      "il": {"read": "cl::blw IL_003B", "k": "cl::blw IL_0041"},
+      "evidence": "cl::blw IL_003B (prefabHero.heroData.rankSkillCooldown) IL_0041 (0.03)"
+    },
+    "rankKillGold": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1, "formula": "gold of each own kill × (1 + 0.1 × L)", "gateRank": 0, "cell": "kill gold 1",
+      "il": {"read": "cl::bly IL_0025", "k": "cl::bly IL_002B"},
+      "evidence": "cl::bly IL_0025 (prefabHero.heroData.rankKillGold) IL_002B (0.1)"
+    },
+    "rankKillExp": {
+      "scope": "personal", "op": "add", "perLevel": 2,
+      "formula": "flat exp of each own kill + 2 × L, before the ci::bfe multiplier",
+      "gateRank": 0, "cell": "rank exp 1",
+      "il": {"read": "ci::bfd IL_001F", "k": "ci::bfd IL_0024"},
+      "evidence": "ci::bfd IL_001F (prefabHero.heroData.rankKillExp) IL_0024 (2)"
+    },
+    "rankSuperCritChance": {
+      "scope": "personal", "op": "add", "perLevel": 1,
+      "formula": "super crit chance + L percentage points",
+      "gateRank": 100, "cell": "super crit chance",
+      "il": {"read": "cl::blc IL_003C", "gate": "cl::blc IL_0029"},
+      "evidence": "cl::blc IL_0029 (ci::bdv(hero, hs.superCritChance, 0): counts only from rank 100) cl::blc IL_003C (prefabHero.heroData.rankSuperCritChance)"
+    },
+    "rankSuperCritDmg": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1, "formula": "super crit damage × (1 + 0.1 × L)", "gateRank": 100, "cell": "super crit dmg",
+      "il": {"read": "cl::ble IL_004B", "k": "cl::ble IL_0051", "gate": "cl::ble IL_0033"},
+      "evidence": "cl::ble IL_0033 (ci::bdv(hero, hs.superCritDmg, 0): counts only from rank 100) cl::ble IL_004B (prefabHero.heroData.rankSuperCritDmg) IL_0051 (0.1)"
+    },
+    "rankSuperGoldChance": {
+      "scope": "personal", "op": "add", "perLevel": 1,
+      "formula": "super gold chance of own kills + L percentage points",
+      "gateRank": 100, "cell": "super gold chance",
+      "il": {"read": "cl::blz IL_0033", "gate": "cl::blz IL_0020"},
+      "evidence": "cl::blz IL_0020 (ci::bdv(hero, hs.bonusKillGoldChance, 0): counts only from rank 100) cl::blz IL_0033 (prefabHero.heroData.rankSuperGoldChance)"
+    },
+    "rankSuperGoldAmount": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "super gold amount of own kills × (1 + 0.1 × L)",
+      "gateRank": 100, "cell": "super gold amount",
+      "il": {"read": "cl::bma IL_003C", "k": "cl::bma IL_0042", "gate": "cl::bma IL_0024"},
+      "evidence": "cl::bma IL_0024 (ci::bdv(hero, hs.bonusKillGoldAmount, 0): counts only from rank 100) cl::bma IL_003C (prefabHero.heroData.rankSuperGoldAmount) IL_0042 (0.1)"
+    },
+    "rankUltraCritChance": {
+      "scope": "personal", "op": "add", "perLevel": 1,
+      "formula": "ultra crit chance + L percentage points",
+      "gateRank": 250, "cell": "ultra crit chance",
+      "il": {"read": "cl::blg IL_003C", "gate": "cl::blg IL_0029"},
+      "evidence": "cl::blg IL_0029 (ci::bdv(hero, hs.ultraCritChance, 0): counts only from rank 250) cl::blg IL_003C (prefabHero.heroData.rankUltraCritChance)"
+    },
+    "rankUltraCritDmg": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1, "formula": "ultra crit damage × (1 + 0.1 × L)", "gateRank": 250, "cell": "ultra crit dmg",
+      "il": {"read": "cl::bli IL_0066", "k": "cl::bli IL_006C", "gate": "cl::bli IL_004E"},
+      "evidence": "cl::bli IL_004E (ci::bdv(hero, hs.ultraCritDmg, 0): counts only from rank 250) cl::bli IL_0066 (prefabHero.heroData.rankUltraCritDmg) IL_006C (0.1)"
+    },
+    "rankUltraGoldChance": {
+      "scope": "personal", "op": "add", "perLevel": 1,
+      "formula": "ultra gold chance of own kills + L percentage points",
+      "gateRank": 250, "cell": "ultra gold chance",
+      "il": {"read": "cl::bmb IL_0033", "gate": "cl::bmb IL_0020"},
+      "evidence": "cl::bmb IL_0020 (ci::bdv(hero, hs.ultraGoldChance, 0): counts only from rank 250) cl::bmb IL_0033 (prefabHero.heroData.rankUltraGoldChance)"
+    },
+    "rankUltraGoldAmount": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "ultra gold amount of own kills × (1 + 0.1 × L)",
+      "gateRank": 250, "cell": "ultra gold amount",
+      "il": {"read": "cl::bmc IL_003C", "k": "cl::bmc IL_0042", "gate": "cl::bmc IL_0024"},
+      "evidence": "cl::bmc IL_0024 (ci::bdv(hero, hs.ultraGoldAmount, 0): counts only from rank 250) cl::bmc IL_003C (prefabHero.heroData.rankUltraGoldAmount) IL_0042 (0.1)"
+    },
+    "rankSkillPower2": {
+      "scope": "personal", "op": "add", "perLevel": 2, "formula": "skill power + 2 × L", "gateRank": 500, "cell": "skill power 2",
+      "il": {"read": "cl::blr IL_0047", "k": "cl::blr IL_004C", "gate": "cl::blr IL_0034"},
+      "evidence": "cl::blr IL_0034 (ci::bdv(hero, hs.skillPower, 2): counts only from rank 500) cl::blr IL_0047 (prefabHero.heroData.rankSkillPower2) IL_004C (2)"
+    },
+    "rankHoarderGold": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "gold of an own goblin hoarder kill × (1 + 0.1 × L)",
+      "gateRank": 500, "cell": "hoarder gold",
+      "il": {"read": "ci::bgd IL_0033", "k": "ci::bgd IL_0039", "gate": "ci::bgd IL_001B"},
+      "evidence": "ci::bgd IL_001B (ci::bdv(hero, hs.hoarderGold, 0): counts only from rank 500) ci::bgd IL_0033 (prefabHero.heroData.rankHoarderGold) IL_0039 (0.1)"
+    },
+    "rankProducerEnergy": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "energy of an own power mage kill × (1 + 0.1 × L)",
+      "gateRank": 500, "cell": "producer energy",
+      "il": {"read": "ci::bgh IL_0033", "k": "ci::bgh IL_0039", "gate": "ci::bgh IL_001B"},
+      "evidence": "ci::bgh IL_001B (ci::bdv(hero, hs.producerEnergy, 0): counts only from rank 500) ci::bgh IL_0033 (prefabHero.heroData.rankProducerEnergy) IL_0039 (0.1)"
+    },
+    "rankTrainerExp": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "exp this hero receives from an exp boss (trainer) × (1 + 0.1 × L)",
+      "gateRank": 500, "cell": "trainer exp",
+      "il": {"read": "ci::bgl IL_0033", "k": "ci::bgl IL_0039", "gate": "ci::bgl IL_001B"},
+      "evidence": "ci::bgl IL_001B (ci::bdv(hero, hs.trainerExp, 0): counts only from rank 500) ci::bgl IL_0033 (prefabHero.heroData.rankTrainerExp) IL_0039 (0.1)"
+    },
+    "rankBossGold": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "gold of an own boss kill × (1 + 0.1 × L)",
+      "gateRank": 1000, "cell": "boss gold",
+      "il": {"read": "ci::bga IL_0033", "k": "ci::bga IL_0039", "gate": "ci::bga IL_001B"},
+      "evidence": "ci::bga IL_001B (ci::bdv(hero, hs.bossGold, 0): counts only from rank 1000) ci::bga IL_0033 (prefabHero.heroData.rankBossGold) IL_0039 (0.1)"
+    },
+    "rankBossExp": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "exp of an own boss kill × (1 + 0.1 × L)",
+      "gateRank": 1000, "cell": "boss exp",
+      "il": {"read": "ci::bgb IL_0033", "k": "ci::bgb IL_0039", "gate": "ci::bgb IL_001B"},
+      "evidence": "ci::bgb IL_001B (ci::bdv(hero, hs.bossExp, 0): counts only from rank 1000) ci::bgb IL_0033 (prefabHero.heroData.rankBossExp) IL_0039 (0.1)"
+    },
+    "rankUltraBossDmg": {
+      "scope": "personal", "op": "mul", "perLevel": 0.25,
+      "formula": "damage against the ultimus boss × (1 + 0.25 × L)",
+      "gateRank": 1000, "cell": "ultra boss dmg",
+      "il": {"read": "cl::blq IL_002A", "k": "cl::blq IL_0030", "gate": "cl::blq IL_0012"},
+      "evidence": "cl::blq IL_0012 (ci::bdv(hero, hs.ultraBossDmg, 0): counts only from rank 1000) cl::blq IL_002A (prefabHero.heroData.rankUltraBossDmg) IL_0030 (0.25)"
+    },
+    "rankDamage2": {
+      "scope": "global", "op": "mul", "perLevel": 0.03,
+      "formula": "cq.rankDamageAll × (1 + 0.03 × L) per active instance; damage of every hero",
+      "aggregateField": "cq.rankDamageAll",
+      "readBy": ["cl::bks IL_0027"],
+      "gateRank": 50, "cell": "damage 2",
+      "il": {"read": "cq::bnn IL_0D91", "k": "cq::bnn IL_0D97", "gate": "cq::bnn IL_0D72"},
+      "evidence": "cq::bnn IL_0D72 (ci::bdv(hero, hs.dmg, 2): counts only from rank 50) cq::bnn IL_0D91 (prefabHero.heroData.rankDamage2) IL_0D97 (0.03) stored in cq.rankDamageAll, read by cl::bks IL_0027"
+    },
+    "rankKillGold2": {
+      "scope": "global", "op": "mul", "perLevel": 0.03,
+      "formula": "cq.rankKillGoldAll × (1 + 0.03 × L) per active instance; gold of every kill",
+      "aggregateField": "cq.rankKillGoldAll",
+      "readBy": ["cf::bbh IL_0023"],
+      "gateRank": 50, "cell": "kill gold 2",
+      "il": {"read": "cq::bnn IL_0DD0", "k": "cq::bnn IL_0DD6", "gate": "cq::bnn IL_0DB1"},
+      "evidence": "cq::bnn IL_0DB1 (ci::bdv(hero, hs.killGold, 2): counts only from rank 50) cq::bnn IL_0DD0 (prefabHero.heroData.rankKillGold2) IL_0DD6 (0.03) stored in cq.rankKillGoldAll, read by cf::bbh IL_0023"
+    },
+    "rankKillExp2": {
+      "scope": "global", "op": "addTriangular", "perLevel": 1,
+      "formula": "cq.rankKillExpAll + L × (L + 1) / 2 per active instance (int division); flat exp of every kill",
+      "aggregateField": "cq.rankKillExpAll",
+      "readBy": ["ci::bfd IL_0040"],
+      "gateRank": 50, "cell": "rank exp 2",
+      "il": {"read": "cq::bnn IL_0E1B", "gate": "cq::bnn IL_0DF0"},
+      "evidence": "cq::bnn IL_0DF0 (ci::bdv(hero, hs.progressiveRankExp, 0): counts only from rank 50) cq::bnn IL_0E1B (prefabHero.heroData.rankKillExp2) stored in cq.rankKillExpAll, read by ci::bfd IL_0040"
+    },
+    "rankEnergyIncome": {
+      "scope": "global", "op": "add", "perLevel": 1,
+      "formula": "cq.rankEnergyIncomeAll + L per active instance; flat energy per new wave",
+      "aggregateField": "cq.rankEnergyIncomeAll",
+      "readBy": ["ci::bfw IL_0008"],
+      "gateRank": 150, "cell": "energy income",
+      "il": {"read": "cq::bnn IL_0E52", "gate": "cq::bnn IL_0E38"},
+      "evidence": "cq::bnn IL_0E38 (ci::bdv(hero, hs.energyIncome, 0): counts only from rank 150) cq::bnn IL_0E52 (prefabHero.heroData.rankEnergyIncome) stored in cq.rankEnergyIncomeAll, read by ci::bfw IL_0008"
+    },
+    "rankSuperExpChance": {
+      "scope": "global", "op": "add", "perLevel": 1,
+      "formula": "cq.rankSuperExpChanceAll + L per active instance; super exp chance of every kill",
+      "aggregateField": "cq.rankSuperExpChanceAll",
+      "readBy": ["ci::bff IL_0008"],
+      "gateRank": 500, "cell": "super exp chance",
+      "il": {"read": "cq::bnn IL_0E84", "gate": "cq::bnn IL_0E6A"},
+      "evidence": "cq::bnn IL_0E6A (ci::bdv(hero, hs.bonusKillExpChance, 0): counts only from rank 500) cq::bnn IL_0E84 (prefabHero.heroData.rankSuperExpChance) stored in cq.rankSuperExpChanceAll, read by ci::bff IL_0008"
+    },
+    "rankSuperExpAmount": {
+      "scope": "global", "op": "mul", "perLevel": 0.02,
+      "formula": "cq.rankSuperExpAmountAll × (1 + 0.02 × L) per active instance",
+      "aggregateField": "cq.rankSuperExpAmountAll",
+      "readBy": ["ci::bfg IL_000C"],
+      "gateRank": 500, "cell": "super exp amount",
+      "il": {"read": "cq::bnn IL_0EBB", "k": "cq::bnn IL_0EC1", "gate": "cq::bnn IL_0E9C"},
+      "evidence": "cq::bnn IL_0E9C (ci::bdv(hero, hs.bonusKillExpAmount, 0): counts only from rank 500) cq::bnn IL_0EBB (prefabHero.heroData.rankSuperExpAmount) IL_0EC1 (0.02) stored in cq.rankSuperExpAmountAll, read by ci::bfg IL_000C"
+    },
+    "rankSuperEnergyChance": {
+      "scope": "global", "op": "add", "perLevel": 1,
+      "formula": "cq.rankSuperEnergyChanceAll + L per active instance",
+      "aggregateField": "cq.rankSuperEnergyChanceAll",
+      "readBy": ["ci::bfl IL_0008"],
+      "gateRank": 1000, "cell": "super energy chance",
+      "il": {"read": "cq::bnn IL_0EF5", "gate": "cq::bnn IL_0EDB"},
+      "evidence": "cq::bnn IL_0EDB (ci::bdv(hero, hs.bonusEnergyIncomeChance, 0): counts only from rank 1000) cq::bnn IL_0EF5 (prefabHero.heroData.rankSuperEnergyChance) stored in cq.rankSuperEnergyChanceAll, read by ci::bfl IL_0008"
+    },
+    "rankSuperEnergyAmount": {
+      "scope": "global", "op": "mul", "perLevel": 0.02,
+      "formula": "cq.rankSuperEnergyAmountAll × (1 + 0.02 × L) per active instance",
+      "aggregateField": "cq.rankSuperEnergyAmountAll",
+      "readBy": ["ci::bfm IL_000C"],
+      "gateRank": 1000, "cell": "super energy amount",
+      "il": {"read": "cq::bnn IL_0F2C", "k": "cq::bnn IL_0F32", "gate": "cq::bnn IL_0F0D"},
+      "evidence": "cq::bnn IL_0F0D (ci::bdv(hero, hs.bonusEnergyIncomeAmount, 0): counts only from rank 1000) cq::bnn IL_0F2C (prefabHero.heroData.rankSuperEnergyAmount) IL_0F32 (0.02) stored in cq.rankSuperEnergyAmountAll, read by ci::bfm IL_000C"
+    }
+  },
+  "ascension": {
+    "ascDamageMult": {
+      "scope": "personal", "op": "pow", "perLevel": 5, "formula": "damage of each hit × 5^L (Math.Pow)", "cell": "damage (multiplicative)",
+      "il": {"read": "cl::bkr IL_009A", "k": "cl::bkr IL_0086"},
+      "evidence": "cl::bkr IL_009A (prefabHero.heroData.ascDamageMult) IL_0086 (5)"
+    },
+    "ascGoldMult": {
+      "scope": "personal", "op": "pow", "perLevel": 5, "formula": "gold of each own kill × 5^L (Math.Pow)", "cell": "gold drop (multiplicative)",
+      "il": {"read": "cl::bly IL_004A", "k": "cl::bly IL_0036"},
+      "evidence": "cl::bly IL_004A (prefabHero.heroData.ascGoldMult) IL_0036 (5)"
+    },
+    "ascDamageProg": {
+      "scope": "global", "op": "mulTriangular", "perLevel": 1,
+      "formula": "cq.ascDamageProgressiveAll × (1 + L × (L + 1) / 2) per active instance; damage of every hero",
+      "aggregateField": "cq.ascDamageProgressiveAll",
+      "readBy": ["cl::bks IL_003D"],
+      "cell": "damage (progressive)",
+      "il": {"read": "cq::bnn IL_0F68"},
+      "evidence": "cq::bnn IL_0F68 (prefabHero.heroData.ascDamageProg) stored in cq.ascDamageProgressiveAll, read by cl::bks IL_003D"
+    },
+    "ascGoldProg": {
+      "scope": "global", "op": "mulTriangular", "perLevel": 1,
+      "formula": "cq.ascGoldProgressiveAll × (1 + L × (L + 1) / 2) per active instance; gold of every kill",
+      "aggregateField": "cq.ascGoldProgressiveAll",
+      "readBy": ["cf::bbh IL_0039"],
+      "cell": "gold drop (progressive)",
+      "il": {"read": "cq::bnn IL_0FA3"},
+      "evidence": "cq::bnn IL_0FA3 (prefabHero.heroData.ascGoldProg) stored in cq.ascGoldProgressiveAll, read by cf::bbh IL_0039"
+    },
+    "ascRankExpPct": {
+      "scope": "global", "op": "mul", "perLevel": 0.01,
+      "formula": "cq.ascRankExpPctAll × (1 + 0.01 × L) per active instance; kill exp multiplier of every kill",
+      "aggregateField": "cq.ascRankExpPctAll",
+      "readBy": ["ci::bfe IL_00F5"],
+      "cell": "rank exp (%)",
+      "il": {"read": "cq::bnn IL_0FCD", "k": "cq::bnn IL_0FD3"},
+      "evidence": "cq::bnn IL_0FCD (prefabHero.heroData.ascRankExpPct) IL_0FD3 (0.01) stored in cq.ascRankExpPctAll, read by ci::bfe IL_00F5"
+    },
+    "ascEnergyIncome": {
+      "scope": "global", "op": "mul", "perLevel": 0.01,
+      "formula": "cq.ascEnergyIncomePctAll × (1 + 0.01 × L) per active instance; multiplier of the energy per new wave",
+      "aggregateField": "cq.ascEnergyIncomePctAll",
+      "readBy": ["ci::bfw IL_0366"],
+      "cell": "energy income (%)",
+      "il": {"read": "cq::bnn IL_0FF8", "k": "cq::bnn IL_0FFE"},
+      "evidence": "cq::bnn IL_0FF8 (prefabHero.heroData.ascEnergyIncome) IL_0FFE (0.01) stored in cq.ascEnergyIncomePctAll, read by ci::bfw IL_0366"
+    },
+    "ascAttSpeedMax": {
+      "scope": "personal", "op": "cap", "perLevel": 1, "base": 10,
+      "formula": "attack speed is capped at 10 + L; the speed above the cap multiplies damage by 1 + 0.1 × excess (cl::bkr)",
+      "cell": "att speed (max)",
+      "il": {"read": "cl::bkt IL_0259", "base": "cl::bkt IL_0249"},
+      "evidence": "cl::bkt IL_0259 (prefabHero.heroData.ascAttSpeedMax) IL_0249 (10)",
+      "excessDamage": {"value": 0.1, "il": "cl::bkr IL_02FD", "evidence": "cl::bkr IL_02D6-IL_02ED (cap 10 + ascAttSpeedMax) IL_02EE-IL_02F5 (excess speed) IL_02FD (damage × (1 + 0.1 × excess))"}
+    },
+    "ascSkillCdMax": {
+      "scope": "personal", "op": "floor", "perLevel": 0.25, "base": 1,
+      "formula": "the final skill cooldown is at least 1 − 0.25 × L, in the unit of baseSkillCooldownTime (cl::blw IL_012F-IL_0135: the larger of the two)",
+      "cell": "skill cd (min)",
+      "il": {"read": "cl::blw IL_0122", "k": "cl::blw IL_0128", "base": "cl::blw IL_0112"},
+      "evidence": "cl::blw IL_0122 (prefabHero.heroData.ascSkillCdMax) IL_0128 (0.25) IL_0112 (1)"
+    },
+    "ascFreeHeroLevelChance": {
+      "scope": "personal", "op": "add", "perLevel": 0.1,
+      "formula": "chance in percent of a free hero level, + 0.1 × L (ci::bia, called by cf::bbd IL_022F when the run advances a wave)",
+      "cell": "hero level free chance",
+      "il": {"read": "ci::bia IL_001B", "k": "ci::bia IL_0021"},
+      "evidence": "ci::bia IL_001B (prefabHero.heroData.ascFreeHeroLevelChance) IL_0021 (0.1)"
+    },
+    "ascSynergyHeroReduction": {
+      "scope": "personal", "op": "flag", "perLevel": 1,
+      "formula": "when L > 0 the 3-hero synergies this hero owns need one of their two partners and the 4-hero ones two of three (aggregation.json activation.missingPartnerAllowance)",
+      "cell": "synergy hero req",
+      "il": {"read": "cl::bkk IL_0BF1"},
+      "evidence": "cl::bkk IL_0BF1 (prefabHero.heroData.ascSynergyHeroReduction)"
+    },
+    "ascSynergyBonus": {
+      "scope": "personal", "op": "mul", "perLevel": 0.05,
+      "formula": "amount of every synergy this hero owns, global and personal, × (1 + 0.05 × L) before rounding",
+      "cell": "synergy effect",
+      "il": {"read": "ci::bcz IL_14F2", "k": "ci::bcz IL_14F8"},
+      "evidence": "ci::bcz IL_14F2 (prefabHero.heroData.ascSynergyBonus) IL_14F8 (0.05)"
+    },
+    "ascMilestoneBonus": {
+      "scope": "personal", "op": "mul", "perLevel": 0.1,
+      "formula": "amount of every milestone of this hero, global and personal, × (1 + 0.1 × L) before rounding",
+      "cell": "milestone effect",
+      "il": {"read": "ci::bcx IL_1420", "k": "ci::bcx IL_1426"},
+      "evidence": "ci::bcx IL_1420 (prefabHero.heroData.ascMilestoneBonus) IL_1426 (0.1)"
+    }
+  },
+  "notModelled": [{"id": "attributeCosts", "reason": "attribute point and ascension costs (cell baseCost and maxLevel) decide what an account can buy, not what a team gives; the evaluator reads the levels from the account."}]
+}

@@ -1,0 +1,602 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "Combat styles of the hero instances. A style belongs to one hero instance; two instances of one hero can carry different styles.",
+    "team: a term on a cq.*All aggregate (aggregateFields), applied once per active instance with that style; instances stack (mul: product, add: sum). The three loop 1 fields (combatStyleSynergyAll, combatStyleRangeAll, combatStyleMilestoneBonusAll) are complete before any milestone or synergy of the team is computed.",
+    "personal: a term on that instance only (personalEffects names the method that applies it). Kill terms use the style of the killing instance.",
+    "il names the instruction a local test re-reads: the constant of the term. The style of a term is the value its method compares with cp.combatStyle in the branch that holds the constant.",
+    "Float literals the game stores as doubles (for example 0.6499999761581421 for 0.65) are written in their short form."
+  ],
+  "appliesTo": {
+    "hit": "each hit of this instance", "kill": "each kill of this instance", "bossKill": "each boss kill of this instance",
+    "skill": "the skill of this instance",
+    "stat": "a stat of this instance (attack speed, range) or the amounts of the synergies it owns and of its milestones"
+  },
+  "ops": {
+    "mul": "multiply by value",
+    "add": "add value: percentage points for chances, points for skill power and duration, a fraction of the base range for range, energy per wave for energy income",
+    "div": "divide by value"
+  },
+  "aggregateFields": {
+    "combatStyleDamageAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "damage of every active hero (product with the other damage aggregates)",
+      "readBy": ["cl::bks IL_0069"],
+      "il": "cq::bnn IL_0012",
+      "evidence": "cq::bnn IL_0012 (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by cl::bks IL_0069"
+    },
+    "combatStyleAttSpeedAll": {
+      "initial": 1, "combine": "product", "meaning": "attack speed of every active hero",
+      "readBy": ["cl::bku IL_0026"],
+      "il": "cq::bnn IL_001D",
+      "evidence": "cq::bnn IL_001D (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by cl::bku IL_0026"
+    },
+    "combatStyleSkillPowerAll": {
+      "initial": 0, "combine": "sum",
+      "meaning": "skill power of every active hero, points (summed into cl::bls)",
+      "readBy": ["cl::bls IL_0008"],
+      "il": "cq::bnn IL_0028",
+      "evidence": "cq::bnn IL_0028 (reset to 0 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by cl::bls IL_0008"
+    },
+    "combatStyleSynergyAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "every synergy amount of every hero, all slots and effects, global and personal, before rounding (ci::bda)",
+      "readBy": ["ci::bda IL_000C"],
+      "il": "cq::bnn IL_002F",
+      "evidence": "cq::bnn IL_002F (reset to 1 before the team is summed), loop 1 IL_03EF-IL_0538 (one term per active instance with the style); read by ci::bda IL_000C"
+    },
+    "combatStyleKillGoldAll": {
+      "initial": 1, "combine": "product", "meaning": "base gold drop of every kill (cf::bbh)",
+      "readBy": ["cf::bbh IL_0065"],
+      "il": "cq::bnn IL_003A",
+      "evidence": "cq::bnn IL_003A (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by cf::bbh IL_0065"
+    },
+    "combatStyleRankExpAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "kill exp multiplier of every kill, whoever kills (ci::bfe)",
+      "readBy": ["ci::bfe IL_00E8"],
+      "il": "cq::bnn IL_0045",
+      "evidence": "cq::bnn IL_0045 (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by ci::bfe IL_00E8"
+    },
+    "combatStyleEnergyIncomeAll": {
+      "initial": 0, "combine": "sum", "meaning": "flat energy per new wave (ci::bfw)",
+      "readBy": ["ci::bfw IL_002F"],
+      "il": "cq::bnn IL_0050",
+      "evidence": "cq::bnn IL_0050 (reset to 0 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by ci::bfw IL_002F"
+    },
+    "combatStyleRangeAll": {
+      "initial": 0, "combine": "sum",
+      "meaning": "range sum of every hero (cl::bkx), so also the reach of every synergy",
+      "readBy": ["cl::bkx IL_0019"],
+      "il": "cq::bnn IL_0057",
+      "evidence": "cq::bnn IL_0057 (reset to 0 before the team is summed), loop 1 IL_03EF-IL_0538 (one term per active instance with the style); read by cl::bkx IL_0019"
+    },
+    "combatStyleSkillCooldownAll": {
+      "initial": 1, "combine": "product", "meaning": "global skill cooldown factor (cl::blx)",
+      "readBy": ["cl::blx IL_0078"],
+      "il": "cq::bnn IL_0062",
+      "evidence": "cq::bnn IL_0062 (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by cl::blx IL_0078"
+    },
+    "combatStyleInstantSpellChanceAll": {
+      "initial": 0, "combine": "sum",
+      "meaning": "chance in percent that a cast spell resets its cooldown (ci::bic → cf::bbi), only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)",
+      "readBy": ["ci::bic IL_0008"],
+      "il": "cq::bnn IL_006D",
+      "evidence": "cq::bnn IL_006D (reset to 0 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by ci::bic IL_0008"
+    },
+    "combatStyleEnergyIncomePctAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "multiplier of the summed energy income per wave (ci::bfw)",
+      "readBy": ["ci::bfw IL_0359"],
+      "il": "cq::bnn IL_0074",
+      "evidence": "cq::bnn IL_0074 (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by ci::bfw IL_0359"
+    },
+    "combatStyleSkillPowerPctAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "multiplier of the skill power of every hero (cl::blr)",
+      "readBy": ["cl::blr IL_00DE"],
+      "il": "cq::bnn IL_007F",
+      "evidence": "cq::bnn IL_007F (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by cl::blr IL_00DE"
+    },
+    "combatStyleMasteryPowerPctAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "skill mastery power (ci::bcd → cf.masteryPower)",
+      "readBy": ["ci::bcd IL_000C"],
+      "il": "cq::bnn IL_008A",
+      "evidence": "cq::bnn IL_008A (reset to 1 before the team is summed), loop 3 IL_100B-IL_1216 (one term per active instance with the style); read by ci::bcd IL_000C"
+    },
+    "combatStyleMilestoneBonusAll": {
+      "initial": 1, "combine": "product",
+      "meaning": "every milestone amount of every hero, global and personal, before rounding (ci::bcy)",
+      "readBy": ["ci::bcy IL_000C"],
+      "il": "cq::bnn IL_0095",
+      "evidence": "cq::bnn IL_0095 (reset to 1 before the team is summed), loop 1 IL_03EF-IL_0538 (one term per active instance with the style); read by ci::bcy IL_000C"
+    }
+  },
+  "personalEffects": {
+    "damage": {"readBy": "cl::bkr", "appliesTo": "hit", "meaning": "damage of each hit of this instance"},
+    "attackSpeed": {"readBy": "cl::bkt", "appliesTo": "stat", "meaning": "attack speed of this instance"},
+    "range": {"readBy": "cl::bkw", "appliesTo": "stat", "meaning": "added to the range sum of this instance (rangeRule), as a fraction of its base range"},
+    "splashDamage": {
+      "readBy": "by::zt", "appliesTo": "hit",
+      "meaning": "added to the share of each hit of this instance that is dealt to the enemies within cl::bms(3) of the target; only while bt.settingsSplashDmg is on (by::zt IL_11BE)"
+    },
+    "critChance": {"readBy": "cl::bky", "appliesTo": "hit", "meaning": "crit chance of this instance, percentage points"},
+    "critDamage": {"readBy": "cl::bla", "appliesTo": "hit", "meaning": "crit damage multiplier of this instance"},
+    "superCritChance": {"readBy": "cl::blc", "appliesTo": "hit", "meaning": "super crit chance of this instance, percentage points"},
+    "superCritDamage": {"readBy": "cl::ble", "appliesTo": "hit", "meaning": "super crit damage multiplier of this instance"},
+    "ultraCritChance": {"readBy": "cl::blg", "appliesTo": "hit", "meaning": "ultra crit chance of this instance, percentage points"},
+    "ultraCritDamage": {"readBy": "cl::bli", "appliesTo": "hit", "meaning": "ultra crit damage multiplier of this instance"},
+    "bossDamage": {"readBy": "cl::blo", "appliesTo": "hit", "meaning": "damage of this instance against bosses"},
+    "skillPower": {"readBy": "cl::blr", "appliesTo": "skill", "meaning": "skill power of this instance, points"},
+    "skillDuration": {"readBy": "cl::blt", "appliesTo": "skill", "meaning": "skill duration of this instance, points"},
+    "skillCooldown": {"readBy": "cl::blw", "appliesTo": "skill", "meaning": "skill cooldown factor of this instance"},
+    "skillActiveTime": {"readBy": "cl::blv", "appliesTo": "skill", "meaning": "skill active time of this instance"},
+    "instantSkillChance": {"readBy": "cl::Update", "appliesTo": "skill", "meaning": "chance in percent that a cast of this instance resets its skill cooldown"},
+    "killGold": {"readBy": "cl::bly", "appliesTo": "kill", "meaning": "gold of the kills of this instance (the killer's style counts)"},
+    "superGoldChance": {"readBy": "cl::blz", "appliesTo": "kill", "meaning": "super gold chance of the kills of this instance, percentage points"},
+    "superGoldAmount": {"readBy": "cl::bma", "appliesTo": "kill", "meaning": "super gold amount of the kills of this instance"},
+    "ultraGoldChance": {"readBy": "cl::bmb", "appliesTo": "kill", "meaning": "ultra gold chance of the kills of this instance, percentage points"},
+    "bossGold": {"readBy": "ci::bga", "appliesTo": "bossKill", "meaning": "gold of the boss kills of this instance"},
+    "killExp": {"readBy": "ci::bfe", "appliesTo": "kill", "meaning": "kill exp multiplier of the kills of this instance"},
+    "superExpChance": {"readBy": "ci::bff", "appliesTo": "kill", "meaning": "super exp chance of the kills of this instance, percentage points"},
+    "superExpAmount": {"readBy": "ci::bfg", "appliesTo": "kill", "meaning": "super exp amount of the kills of this instance"},
+    "ultraExpChance": {"readBy": "ci::bfh", "appliesTo": "kill", "meaning": "ultra exp chance of the kills of this instance, percentage points"},
+    "bossExp": {"readBy": "ci::bgb", "appliesTo": "bossKill", "meaning": "exp of the boss kills of this instance"},
+    "ownSynergyAmounts": {"readBy": "ci::bcz", "appliesTo": "stat", "meaning": "amount of every synergy this instance owns, global and personal, before the amount is rounded (aggregation.json amount.synergy)"},
+    "ownMilestoneAmounts": {"readBy": "ci::bcx", "appliesTo": "stat", "meaning": "amount of every milestone of this instance, global and personal, before the amount is rounded (aggregation.json amount.milestone)"}
+  },
+  "instanceRule": {
+    "rule": "The style is read from cp.combatStyle of each active instance, and the style panel writes the selected instance; the style is per instance, not per hero type.",
+    "evidence": "cq::bnn IL_03FD (heroData of each active instance), cl::bkr IL_00D5 (this.heroData), df::clickedActivateButton IL_0038-IL_0049 (stores the chosen style into the selected hero's heroData)"
+  },
+  "defaultOnBuild": {
+    "rule": "A build first takes back a removed instance of the same hero from cq.listRemovedHeroes; that instance keeps its own heroData, so its own style. Only when there is none does it clone the hero of the build button with Object.Instantiate, and the new instance starts with that hero's style (the sample hero setting). A preset load sets the style from the preset and runs the unlock check.",
+    "status": "inferred",
+    "reason": "the reuse path, the clone call and the preset path are read from the IL; that Object.Instantiate copies the serialized heroData, style included, is engine behaviour (and the in-game text \"All future heroes built will inherit these new settings\"), not traced in IL. The model takes the style of every instance as an input, so no value depends on it.",
+    "evidence": "cm::buttonBuild IL_00A3-IL_0101 (an instance of cq.listRemovedHeroes with the same heroId is taken back), IL_011C-IL_013B (only when none: Object.Instantiate(thisHero.gameObject)); gi::bvz IL_02E4-IL_02E9 (style from the preset) IL_02F5 (cq::bob); df::clickedActivateButton IL_0049 (the style panel writes the hero it shows)"
+  },
+  "unlockRule": {
+    "rule": "A style is in effect only while the rank of the hero type (prefabHero.heroData.rank) is at least the rankReq of the style cell; below it cq::bob sets the instance back to balanced. The player rank plays no part. The ranks are scene data of the style cells (unlockRank, from game-data combatStyleUnlockRanks), not IL constants; there is no cell for value 8.",
+    "source": "src/data/game-data.json combatStyleUnlockRanks",
+    "evidence": "cq::bob IL_0026-IL_003F (rankReq of the style cell whose style matches the instance), IL_005B-IL_006B (prefabHero.heroData.rank), IL_0071 (rank >= rankReq keeps the style), IL_0073-IL_007A (else combatStyle = 0)"
+  },
+  "rangeRule": {
+    "method": "cl::bkw",
+    "formula": "range = 4 × baseRangeRatio × (1 + 0.02 × (heroRarity − 1)) × rangeSum × rangeSlider",
+    "arithmetic": {"precision": "float32", "rule": "cl::bkw and cl::bkx return Single and keep every factor, term and sum in Single; the reach test squares Single distances", "il": {"range": "cl::bkw IL_0000", "sum": "cl::bkx IL_0000"}, "evidence": "cl::bkw (System.Single) IL_0000 (ldc.r4 4), cl::bkx (System.Single) IL_0000 (ldc.r4 1), cl::bmk IL_002B-IL_0066 (Single dx² + dz² against range²)"},
+    "rangeSum": "1 + the team terms summed by cl::bkx + the terms of the instance added in cl::bkw; every term adds a fraction of the base range (+0.03 is +3 % of the base range), no term multiplies",
+    "units": {
+      "range": "scene units on the ground plane (distance in X and Z), the units of the extracted placement positions; the range panel shows the value with the suffix \"m\" (da::adjRangeSlider IL_0025)",
+      "baseRangeRatio": "dimensionless stat of the hero (game-data heroes[].baseRangeRatio, serialized cl.baseRangeRatio; no code writes it)",
+      "heroRarity": "whole number from 1 (game-data heroes[].rarity, serialized cl.heroRarity; no code writes it)",
+      "rangeSum": "dimensionless; starts at 1 and every term adds a fraction of the base range",
+      "rangeSlider": "fraction 0 to 1 of the full range this instance is set to use (cp.rangeSlider of the instance); 1 means the full range"
+    },
+    "constants": {
+      "baseRange": {"value": 4, "unit": "scene units per unit of baseRangeRatio", "il": "cl::bkw IL_0000", "evidence": "cl::bkw IL_0000 (4) × IL_0006 (cl.baseRangeRatio)"},
+      "rarityStep": {
+        "value": 0.02,
+        "unit": "fraction of the base range per rarity step above 1",
+        "il": "cl::bkw IL_001F",
+        "evidence": "cl::bkw IL_0011 (1 +) IL_0017-IL_001D (cl.heroRarity − 1) IL_001F (× 0.02) IL_0026 (× the base)"
+      },
+      "rangeSumStart": {"value": 1, "unit": "range sum without any term", "il": "cl::bkx IL_0000", "evidence": "cl::bkx IL_0000 (1); cl::bkw IL_0028 (cl::bkx() starts the sum) IL_0112 (× the sum)"}
+    },
+    "terms": [
+      {
+        "id": "milestoneRangeAll", "level": "team", "op": "add", "loads": "cq::milestoneRangeAll",
+        "unit": "fraction of the base range; each reached range_global milestone of every active instance adds its amount × 0.01f",
+        "source": "aggregation.json effects.range_global", "il": "cl::bkx IL_000C",
+        "evidence": "cl::bkx IL_000C (+ cq.milestoneRangeAll); cq::bnn IL_0614-IL_0623 (milestone amount × 0.01 added)"
+      },
+      {
+        "id": "combatStyleRangeAll", "level": "team", "op": "add", "perInstance": 0.03, "loads": "cq::combatStyleRangeAll",
+        "unit": "fraction of the base range; +0.03 per active tycoon instance",
+        "source": "styles.tycoon.team", "il": "cl::bkx IL_0019",
+        "evidence": "cl::bkx IL_0019 (+ cq.combatStyleRangeAll); cq::bnn IL_0428 (combatStyle == 21) IL_044A (+ 0.03), loop 1"
+      },
+      {
+        "id": "prestigeRange", "level": "account", "op": "add", "reads": "bt::prestigeRange", "perLevel": 0.01,
+        "unit": "fraction of the base range per level of bt.prestigeRange",
+        "il": "cl::bkx IL_002C",
+        "evidence": "cl::bkx IL_0026 (bt.prestigeRange) IL_002C (× 0.01)"
+      },
+      {
+        "id": "techRange", "level": "account", "op": "add", "reads": "bt::techRange", "perLevel": 0.02,
+        "unit": "fraction of the base range per level of bt.techRange",
+        "il": "cl::bkx IL_0040",
+        "evidence": "cl::bkx IL_003A (bt.techRange) IL_0040 (× 0.02)"
+      },
+      {
+        "id": "runeRange", "level": "account", "op": "add", "reads": "bt::runeRange", "perLevel": 0.02,
+        "unit": "fraction of the base range per level of bt.runeRange",
+        "il": "cl::bkx IL_0054",
+        "evidence": "cl::bkx IL_004E (bt.runeRange) IL_0054 (× 0.02)"
+      },
+      {
+        "id": "challengeNoPerksWave50k", "level": "account", "op": "add", "reads": "bt::bgChal_noPerksSpellsSkills_wave50k", "value": 0.25,
+        "unit": "fraction of the base range while bt.bgChal_noPerksSpellsSkills_wave50k is set",
+        "il": "cl::bkx IL_0069",
+        "evidence": "cl::bkx IL_0061 (bt.bgChal_noPerksSpellsSkills_wave50k) IL_0069 (+ 0.25)"
+      },
+      {
+        "id": "mapPerkRange", "level": "map", "op": "add", "reads": "ci::bjn", "perLevel": 0.01,
+        "unit": "fraction of the base range per point of ci::bjn(perk) of the equipped range perk of the current map: map1_range on map 0, map3_range on map 2, map4_range on map 3",
+        "il": "cl::bkx IL_0096, cl::bkx IL_00CC, cl::bkx IL_0102",
+        "evidence": "cl::bkx IL_0070-IL_0090 (map 0, perk 0) IL_0096 (× 0.01), IL_00A3-IL_00C6 (map 2, perk 16) IL_00CC, IL_00D9-IL_00FC (map 3, perk 27) IL_0102"
+      },
+      {
+        "id": "astralMapPerkRange", "level": "map", "op": "add", "reads": "cf::mapPerkBonus", "value": 0.2,
+        "unit": "fraction of the base range: cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_synergyGroup7) × ci::bfv() × 0.2 on map 6 with the astral group 6 (misc); the factors are in aggregation.json astralScaling",
+        "il": "cl::bkx IL_0151",
+        "evidence": "cl::bkx IL_010C-IL_0124 (map 6, hr.astralMapPerks == 6) IL_0126-IL_013D (1 + 0.1 × group 7) IL_014B (ci::bfv) IL_0151 (× 0.2)"
+      },
+      {
+        "id": "wavePerkRange", "level": "run", "op": "add", "reads": "bt::wavePerkRange", "value": 0.05,
+        "unit": "fraction of the base range: 0.05 × cf.wavePerkEffect × bt.wavePerkRange while that wave perk is held",
+        "il": "cl::bkx IL_0167",
+        "evidence": "cl::bkx IL_0159-IL_0164 (bt.wavePerkRange > 0) IL_0167 (0.05 × cf.wavePerkEffect × level)"
+      },
+      {
+        "id": "challengeHighestWaveMap3b", "level": "account", "op": "add", "reads": "bt::bgChalHighestWaveMap3b", "value": 0.1,
+        "unit": "fraction of the base range while bt.bgChalHighestWaveMap3b is set",
+        "il": "cl::bkx IL_0192",
+        "evidence": "cl::bkx IL_018A (bt.bgChalHighestWaveMap3b) IL_0192 (+ 0.1)"
+      },
+      {
+        "id": "milestoneRangeSolo", "level": "instance", "op": "add", "loads": "cl::milestoneRangeSolo",
+        "unit": "fraction of the base range; each reached range_personal milestone of this instance adds its amount × 0.01f",
+        "source": "aggregation.json effects.range_personal",
+        "il": "cl::bkw IL_0030",
+        "evidence": "cl::bkw IL_0030 (+ cl.milestoneRangeSolo); cl::bkk IL_0073 (reset to 0) IL_02D0-IL_02DE (milestone amount × 0.01 added, before the range is computed at IL_045C)"
+      },
+      {
+        "id": "rankRange", "level": "heroType", "op": "add", "reads": "cp::rankRange", "perLevel": 0.01,
+        "unit": "fraction of the base range per level of the rankRange attribute of the hero type (active attribute preset)",
+        "source": "hero-attributes.json rankAttributes.rankRange",
+        "il": "cl::bkw IL_0049",
+        "evidence": "cl::bkw IL_0038-IL_0043 (prefabHero.heroData.rankRange) IL_0049 (× 0.01)"
+      },
+      {
+        "id": "combatStyleRange", "level": "instance", "op": "add", "reads": "cp::combatStyle",
+        "unit": "fraction of the base range from the style of this instance: longshot +0.3, synergizer +0.35, economist −0.35; the other styles add nothing",
+        "source": "styles.<style>.personal entries with effect range",
+        "il": "cl::bkw IL_0060, cl::bkw IL_0079, cl::bkw IL_0092",
+        "evidence": "cl::bkw IL_0057 (combatStyle == 2) IL_0060 (+ 0.3), IL_006F (== 11) IL_0079 (+ 0.35), IL_0088 (== 14) IL_0092 (− 0.35)"
+      },
+      {
+        "id": "placementRange", "level": "slot", "op": "add", "reads": "ci::bjo", "perLevel": 0.01,
+        "unit": "fraction of the base range per percent of the range bonus of the map slot this instance stands on: ci::bjo(range, placementNum); 0 off the map and while bt.statHighestWave < 25000",
+        "il": "cl::bkw IL_00AC",
+        "evidence": "cl::bkw IL_009A (MapPlacementBonus 3 = range) IL_009B-IL_00A6 (ci::bjo(range, heroData.placementNum)) IL_00AC (× 0.01); ci::bjo IL_0000-IL_0005 (slot < 0 → 0) IL_000B-IL_001D (statHighestWave < 25000 → 0)"
+      },
+      {
+        "id": "skillRangeHero35", "level": "temporary", "op": "add", "reads": "cl::skillActiveTime", "value": 0.25,
+        "perSkillPower": {"value": 0.02, "il": "cl::bkw IL_00D4", "evidence": "cl::bkw IL_00D4 (0.02 × cl.skillPower)"},
+        "unit": "fraction of the base range: 0.25 + 0.02 × skillPower while hero id 35 (warden) has its skill active",
+        "il": "cl::bkw IL_00CF",
+        "evidence": "cl::bkw IL_00B4 (only when called with true) IL_00B8-IL_00CC (skillActiveTime > 0 and heroId == 35) IL_00CF (0.25)"
+      },
+      {
+        "id": "rangeSpell", "level": "temporary", "op": "add", "reads": "cf::spellHeroRangeActiveTime", "value": 0.1,
+        "unit": "fraction of the base range: 0.1 × ci::bdg(bt.spellHeroRange, 1) while the hero range spell is active",
+        "il": "cl::bkw IL_0109",
+        "evidence": "cl::bkw IL_00E4-IL_00F3 (cf.spellHeroRangeActiveTime > 0) IL_0100 (ci::bdg) IL_0109 (× 0.1)"
+      }
+    ],
+    "evaluate": {
+      "levels": ["team", "instance", "heroType", "account", "map", "slot"],
+      "excluded": ["run", "temporary"],
+      "rule": "A steady-state evaluation applies the terms of these levels. Account, map and slot terms come from the account and are 0 for a new account (a perk or slot bonus only counts when it is equipped and owned). The run and temporary terms are left out (notModelled)."
+    },
+    "absent": {
+      "synergy": "no synergy changes range: cq::bnp and cl::bkl have no range branch (aggregation.json range_global and range_personal have no synergy path) and no game-data synergy has a range effect",
+      "ascension": "no ascension upgrade is read by cl::bkw or cl::bkx",
+      "evidence": "cl::bkw IL_0000-IL_0113 and cl::bkx IL_0000-IL_019A (whole bodies, every field they read is a term above); cq::bnp and cl::bkl (no store into a range field)"
+    },
+    "synergyReach": {
+      "rule": "The reach of the synergies an instance owns is its full range from cl::bkw(true), temporary terms included, times its own range slider. It is computed in cq::bnn loop 3, after loop 1 summed combatStyleRangeAll and loop 2 summed milestoneRangeAll for the whole team, so every active tycoon counts whatever the hero order.",
+      "includesTemporary": true, "il": "cl::bkk IL_045C",
+      "evidence": "cl::bkk IL_045B (true) IL_045C (cl::bkw) IL_0462-IL_046C (× heroData.rangeSlider) IL_046D (stored as cl.range); cq::bnn IL_03EF-IL_0538 (loop 1), IL_054D-IL_0D2F (loop 2), IL_0D60 (cl::bkk in loop 3)"
+    },
+    "inRange": {
+      "rule": "A member is in reach when (dx² + dz²) <= range² between the member position and the owner position, the boundary included; only the owner's range counts. The owner itself must be active and placed (placementNum >= 0).",
+      "il": "cl::bmk IL_0063",
+      "evidence": "cl::bmk IL_000E-IL_0029 (the method owner active and placementNum >= 0), IL_002B-IL_0055 (dx² + dz² on X and Z), IL_0057-IL_0062 (cl.range × cl.range), IL_0063-IL_0066 (not greater); cl::bkk IL_0637-IL_063E (owner.bli(member position))"
+    }
+  },
+  "styles": {
+    "balanced": {"enumValue": 0, "unlockRank": 0, "team": [], "personal": []},
+    "attacker": {
+      "enumValue": 1, "unlockRank": 0,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 1.5, "appliesTo": "hit", "il": "cl::bkr IL_00E3", "evidence": "cl::bkr IL_00DA (combatStyle == 1) IL_00E3 (× 1.5)"},
+        {"effect": "killGold", "op": "mul", "value": 0.75, "appliesTo": "kill", "il": "cl::bly IL_0070", "evidence": "cl::bly IL_0067 (combatStyle == 1) IL_0070 (× 0.75)"}
+      ]
+    },
+    "longshot": {
+      "enumValue": 2, "unlockRank": 0,
+      "team": [],
+      "personal": [
+        {"effect": "attackSpeed", "op": "mul", "value": 0.75, "appliesTo": "stat", "il": "cl::bkt IL_0056", "evidence": "cl::bkt IL_004D (combatStyle == 2) IL_0056 (× 0.75)"},
+        {"effect": "range", "op": "add", "value": 0.3, "appliesTo": "stat", "il": "cl::bkw IL_0060", "evidence": "cl::bkw IL_0057 (combatStyle == 2) IL_0060 (+ 0.3)"}
+      ]
+    },
+    "skiller": {
+      "enumValue": 3, "unlockRank": 5,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 0.75, "appliesTo": "hit", "il": "cl::bkr IL_0107", "evidence": "cl::bkr IL_00FE (combatStyle == 3) IL_0107 (× 0.75)"},
+        {"effect": "skillCooldown", "op": "mul", "value": 0.75, "appliesTo": "skill", "il": "cl::blw IL_006E", "evidence": "cl::blw IL_0065 (combatStyle == 3) IL_006E (× 0.75)"}
+      ]
+    },
+    "goldFarmer": {
+      "enumValue": 4, "unlockRank": 10,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 0.65, "appliesTo": "hit", "il": "cl::bkr IL_012B", "evidence": "cl::bkr IL_0122 (combatStyle == 4) IL_012B (× 0.65)"},
+        {"effect": "killGold", "op": "mul", "value": 1.5, "appliesTo": "kill", "il": "cl::bly IL_008F", "evidence": "cl::bly IL_0086 (combatStyle == 4) IL_008F (× 1.5)"}
+      ]
+    },
+    "crowdControl": {
+      "enumValue": 5, "unlockRank": 15,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 1.25, "appliesTo": "hit", "il": "cl::bkr IL_014F", "evidence": "cl::bkr IL_0146 (combatStyle == 5) IL_014F (× 1.25)"},
+        {"effect": "attackSpeed", "op": "mul", "value": 0.75, "appliesTo": "stat", "il": "cl::bkt IL_006E", "evidence": "cl::bkt IL_0065 (combatStyle == 5) IL_006E (× 0.75)"},
+        {"effect": "splashDamage", "op": "add", "value": 0.1, "appliesTo": "hit", "il": "by::zt IL_1150", "evidence": "by::zt IL_1146 (combatStyle == 5) IL_1150 (+ 0.1)"}
+      ]
+    },
+    "expFarmer": {
+      "enumValue": 6, "unlockRank": 20,
+      "team": [],
+      "personal": [
+        {"effect": "skillCooldown", "op": "mul", "value": 0.9, "appliesTo": "skill", "il": "cl::blw IL_0086", "evidence": "cl::blw IL_007D (combatStyle == 6) IL_0086 (× 0.9)"},
+        {"effect": "killGold", "op": "mul", "value": 0.75, "appliesTo": "kill", "il": "cl::bly IL_00AE", "evidence": "cl::bly IL_00A5 (combatStyle == 6) IL_00AE (× 0.75)"},
+        {"effect": "killExp", "op": "mul", "value": 1.25, "appliesTo": "kill", "il": "ci::bfe IL_0021", "evidence": "ci::bfe IL_0018 (combatStyle == 6) IL_0021 (× 1.25)"}
+      ]
+    },
+    "heavyHitter": {
+      "enumValue": 7, "unlockRank": 25,
+      "team": [],
+      "personal": [
+        {"effect": "attackSpeed", "op": "mul", "value": 0.75, "appliesTo": "stat", "il": "cl::bkt IL_0086", "evidence": "cl::bkt IL_007D (combatStyle == 7) IL_0086 (× 0.75)"},
+        {"effect": "critChance", "op": "add", "value": 15, "appliesTo": "hit", "il": "cl::bky IL_0049", "evidence": "cl::bky IL_0040 (combatStyle == 7) IL_0049 (+ 15)"},
+        {"effect": "critDamage", "op": "mul", "value": 1.75, "appliesTo": "hit", "il": "cl::bla IL_0057", "evidence": "cl::bla IL_004E (combatStyle == 7) IL_0057 (× 1.75)"}
+      ]
+    },
+    "kingSlayer": {
+      "enumValue": 9, "unlockRank": 35,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 1.75, "appliesTo": "hit", "il": "cl::bkr IL_0174", "evidence": "cl::bkr IL_016A (combatStyle == 9) IL_0174 (× 1.75)"},
+        {"effect": "bossDamage", "op": "mul", "value": 1.25, "appliesTo": "hit", "il": "cl::blo IL_001F", "evidence": "cl::blo IL_0015 (combatStyle == 9) IL_001F (× 1.25)"},
+        {"effect": "killGold", "op": "mul", "value": 0.65, "appliesTo": "kill", "il": "cl::bly IL_00CE", "evidence": "cl::bly IL_00C4 (combatStyle == 9) IL_00CE (× 0.65)"}
+      ]
+    },
+    "magus": {
+      "enumValue": 10, "unlockRank": 50,
+      "team": [],
+      "personal": [
+        {"effect": "attackSpeed", "op": "mul", "value": 0.65, "appliesTo": "stat", "il": "cl::bkt IL_009F", "evidence": "cl::bkt IL_0095 (combatStyle == 10) IL_009F (× 0.65)"},
+        {"effect": "skillPower", "op": "add", "value": 3, "appliesTo": "skill", "il": "cl::blr IL_0069", "evidence": "cl::blr IL_005F (combatStyle == 10) IL_0069 (+ 3)"},
+        {"effect": "skillCooldown", "op": "mul", "value": 0.75, "appliesTo": "skill", "il": "cl::blw IL_009F", "evidence": "cl::blw IL_0095 (combatStyle == 10) IL_009F (× 0.75)"}
+      ]
+    },
+    "synergizer": {
+      "enumValue": 11, "unlockRank": 75,
+      "team": [],
+      "personal": [
+        {"effect": "range", "op": "add", "value": 0.35, "appliesTo": "stat", "il": "cl::bkw IL_0079", "evidence": "cl::bkw IL_006F (combatStyle == 11) IL_0079 (+ 0.35)"},
+        {"effect": "skillCooldown", "op": "mul", "value": 1.4, "appliesTo": "skill", "il": "cl::blw IL_00B8", "evidence": "cl::blw IL_00AE (combatStyle == 11) IL_00B8 (× 1.4)"},
+        {
+          "effect": "ownSynergyAmounts", "op": "mul", "value": 1.1, "appliesTo": "stat", "il": "ci::bcz IL_14C1",
+          "evidence": "ci::bcz IL_14B7 (combatStyle == 11) IL_14C1 (× 1.1), on the owner of the synergy (arg 0 of ci::bcz)"
+        }
+      ]
+    },
+    "goldProducer": {
+      "enumValue": 12, "unlockRank": 100,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 0.4, "appliesTo": "hit", "il": "cl::bkr IL_0199", "evidence": "cl::bkr IL_018F (combatStyle == 12) IL_0199 (× 0.4)"},
+        {"effect": "killGold", "op": "mul", "value": 2, "appliesTo": "kill", "il": "cl::bly IL_00EE", "evidence": "cl::bly IL_00E4 (combatStyle == 12) IL_00EE (× 2)"},
+        {"effect": "superGoldChance", "op": "add", "value": 5, "appliesTo": "kill", "il": "cl::blz IL_004A", "evidence": "cl::blz IL_0040 (combatStyle == 12) IL_004A (+ 5)"}
+      ]
+    },
+    "expProducer": {
+      "enumValue": 13, "unlockRank": 125,
+      "team": [],
+      "personal": [
+        {"effect": "skillPower", "op": "add", "value": -5, "appliesTo": "skill", "il": "cl::blr IL_007E", "evidence": "cl::blr IL_0074 (combatStyle == 13) IL_007E (− 5)"},
+        {"effect": "killExp", "op": "mul", "value": 1.4, "appliesTo": "kill", "il": "ci::bfe IL_003D", "evidence": "ci::bfe IL_0033 (combatStyle == 13) IL_003D (× 1.4)"},
+        {"effect": "superExpChance", "op": "add", "value": 5, "appliesTo": "kill", "il": "ci::bff IL_00F3", "evidence": "ci::bff IL_00E9 (combatStyle == 13) IL_00F3 (+ 5)"}
+      ]
+    },
+    "economist": {
+      "enumValue": 14, "unlockRank": 150,
+      "team": [
+        {"field": "combatStyleKillGoldAll", "op": "mul", "value": 1.1, "il": "cq::bnn IL_1022", "evidence": "cq::bnn IL_1012 (combatStyle == 14) IL_1022 (× 1.1), loop 3"},
+        {"field": "combatStyleEnergyIncomeAll", "op": "add", "value": 1, "il": "cq::bnn IL_1034", "evidence": "cq::bnn IL_1012 (combatStyle == 14) IL_1034 (+ 1), loop 3"}
+      ],
+      "personal": [{"effect": "range", "op": "add", "value": -0.35, "appliesTo": "stat", "il": "cl::bkw IL_0092", "evidence": "cl::bkw IL_0088 (combatStyle == 14) IL_0092 (− 0.35)"}]
+    },
+    "legionnaire": {
+      "enumValue": 15, "unlockRank": 175,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 3, "appliesTo": "hit", "il": "cl::bkr IL_01BE", "evidence": "cl::bkr IL_01B4 (combatStyle == 15) IL_01BE (× 3)"},
+        {"effect": "superCritChance", "op": "add", "value": 10, "appliesTo": "hit", "il": "cl::blc IL_0053", "evidence": "cl::blc IL_0049 (combatStyle == 15) IL_0053 (+ 10)"},
+        {"effect": "superCritDamage", "op": "mul", "value": 1.5, "appliesTo": "hit", "il": "cl::ble IL_006B", "evidence": "cl::ble IL_0061 (combatStyle == 15) IL_006B (× 1.5)"},
+        {"effect": "killExp", "op": "mul", "value": 0.5, "appliesTo": "kill", "il": "ci::bfe IL_0056", "evidence": "ci::bfe IL_004C (combatStyle == 15) IL_0056 (× 0.5)"}
+      ]
+    },
+    "archmage": {
+      "enumValue": 16, "unlockRank": 200,
+      "team": [],
+      "personal": [
+        {"effect": "skillPower", "op": "add", "value": 5, "appliesTo": "skill", "il": "cl::blr IL_0093", "evidence": "cl::blr IL_0089 (combatStyle == 16) IL_0093 (+ 5)"},
+        {"effect": "skillDuration", "op": "add", "value": 3, "appliesTo": "skill", "il": "cl::blt IL_001B", "evidence": "cl::blt IL_0011 (combatStyle == 16) IL_001B (+ 3)"},
+        {"effect": "skillCooldown", "op": "mul", "value": 0.65, "appliesTo": "skill", "il": "cl::blw IL_00D1", "evidence": "cl::blw IL_00C7 (combatStyle == 16) IL_00D1 (× 0.65)"},
+        {"effect": "killGold", "op": "mul", "value": 0.25, "appliesTo": "kill", "il": "cl::bly IL_010E", "evidence": "cl::bly IL_0104 (combatStyle == 16) IL_010E (× 0.25)"}
+      ]
+    },
+    "goldFactory": {
+      "enumValue": 17, "unlockRank": 225,
+      "team": [],
+      "personal": [
+        {"effect": "skillCooldown", "op": "mul", "value": 1.5, "appliesTo": "skill", "il": "cl::blw IL_00EA", "evidence": "cl::blw IL_00E0 (combatStyle == 17) IL_00EA (× 1.5)"},
+        {"effect": "killGold", "op": "mul", "value": 3, "appliesTo": "kill", "il": "cl::bly IL_012B", "evidence": "cl::bly IL_0121 (combatStyle == 17) IL_012B (× 3)"},
+        {"effect": "superGoldChance", "op": "add", "value": 10, "appliesTo": "kill", "il": "cl::blz IL_005F", "evidence": "cl::blz IL_0055 (combatStyle == 17) IL_005F (+ 10)"},
+        {"effect": "superGoldAmount", "op": "mul", "value": 1.25, "appliesTo": "kill", "il": "cl::bma IL_005B", "evidence": "cl::bma IL_0051 (combatStyle == 17) IL_005B (× 1.25)"}
+      ]
+    },
+    "capitalist": {
+      "enumValue": 18, "unlockRank": 250,
+      "team": [
+        {"field": "combatStyleKillGoldAll", "op": "mul", "value": 1.25, "il": "cq::bnn IL_1057", "evidence": "cq::bnn IL_1047 (combatStyle == 18) IL_1057 (× 1.25), loop 3"},
+        {"field": "combatStyleEnergyIncomeAll", "op": "add", "value": 3, "il": "cq::bnn IL_1069", "evidence": "cq::bnn IL_1047 (combatStyle == 18) IL_1069 (+ 3), loop 3"}
+      ],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 0.25, "appliesTo": "hit", "il": "cl::bkr IL_01E3", "evidence": "cl::bkr IL_01D9 (combatStyle == 18) IL_01E3 (× 0.25)"},
+        {"effect": "killExp", "op": "mul", "value": 1.5, "appliesTo": "kill", "il": "ci::bfe IL_006F", "evidence": "ci::bfe IL_0065 (combatStyle == 18) IL_006F (× 1.5)"}
+      ]
+    },
+    "commander": {
+      "enumValue": 19, "unlockRank": 300,
+      "team": [
+        {"field": "combatStyleSynergyAll", "op": "mul", "value": 1.04, "il": "cq::bnn IL_0412", "evidence": "cq::bnn IL_0402 (combatStyle == 19) IL_0412 (× 1.04), loop 1"},
+        {"field": "combatStyleDamageAll", "op": "mul", "value": 1.25, "il": "cq::bnn IL_108C", "evidence": "cq::bnn IL_107C (combatStyle == 19) IL_108C (× 1.25), loop 3"},
+        {"field": "combatStyleKillGoldAll", "op": "mul", "value": 1.25, "il": "cq::bnn IL_109E", "evidence": "cq::bnn IL_107C (combatStyle == 19) IL_109E (× 1.25), loop 3"},
+        {"field": "combatStyleSkillPowerAll", "op": "add", "value": 2, "il": "cq::bnn IL_10B0", "evidence": "cq::bnn IL_107C (combatStyle == 19) IL_10B0 (+ 2), loop 3"}
+      ],
+      "personal": [{"effect": "attackSpeed", "op": "mul", "value": 0.5, "appliesTo": "stat", "il": "cl::bkt IL_00B8", "evidence": "cl::bkt IL_00AE (combatStyle == 19) IL_00B8 (× 0.5)"}]
+    },
+    "terminator": {
+      "enumValue": 20, "unlockRank": 750,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 5, "appliesTo": "hit", "il": "cl::bkr IL_0208", "evidence": "cl::bkr IL_01FE (combatStyle == 20) IL_0208 (× 5)"},
+        {"effect": "ultraCritDamage", "op": "mul", "value": 3, "appliesTo": "hit", "il": "cl::bli IL_0037", "evidence": "cl::bli IL_002D (combatStyle == 20) IL_0037 (× 3)"},
+        {"effect": "skillPower", "op": "add", "value": 10, "appliesTo": "skill", "il": "cl::blr IL_00A8", "evidence": "cl::blr IL_009E (combatStyle == 20) IL_00A8 (+ 10)"},
+        {"effect": "killExp", "op": "mul", "value": 0.25, "appliesTo": "kill", "il": "ci::bfe IL_0088", "evidence": "ci::bfe IL_007E (combatStyle == 20) IL_0088 (× 0.25)"},
+        {
+          "effect": "ownSynergyAmounts", "op": "mul", "value": 1.15, "appliesTo": "stat", "il": "ci::bcz IL_14DA",
+          "evidence": "ci::bcz IL_14D0 (combatStyle == 20) IL_14DA (× 1.15), on the owner of the synergy (arg 0 of ci::bcz)"
+        }
+      ]
+    },
+    "tycoon": {
+      "enumValue": 21, "unlockRank": 1250,
+      "team": [
+        {"field": "combatStyleSynergyAll", "op": "mul", "value": 1.05, "il": "cq::bnn IL_0438", "evidence": "cq::bnn IL_0428 (combatStyle == 21) IL_0438 (× 1.05), loop 1"},
+        {"field": "combatStyleRangeAll", "op": "add", "value": 0.03, "il": "cq::bnn IL_044A", "evidence": "cq::bnn IL_0428 (combatStyle == 21) IL_044A (+ 0.03), loop 1"},
+        {"field": "combatStyleKillGoldAll", "op": "mul", "value": 1.35, "il": "cq::bnn IL_10FA", "evidence": "cq::bnn IL_10EA (combatStyle == 21) IL_10FA (× 1.35), loop 3"},
+        {"field": "combatStyleRankExpAll", "op": "mul", "value": 1.05, "il": "cq::bnn IL_110C", "evidence": "cq::bnn IL_10EA (combatStyle == 21) IL_110C (× 1.05), loop 3"},
+        {"field": "combatStyleEnergyIncomeAll", "op": "add", "value": 5, "il": "cq::bnn IL_111E", "evidence": "cq::bnn IL_10EA (combatStyle == 21) IL_111E (+ 5), loop 3"}
+      ],
+      "personal": [{"effect": "damage", "op": "mul", "value": 0.05, "appliesTo": "hit", "il": "cl::bkr IL_022D", "evidence": "cl::bkr IL_0223 (combatStyle == 21) IL_022D (× 0.05)"}]
+    },
+    "expFactory": {
+      "enumValue": 22, "unlockRank": 500,
+      "team": [{"field": "combatStyleAttSpeedAll", "op": "mul", "value": 1.15, "il": "cq::bnn IL_10D3", "evidence": "cq::bnn IL_10C3 (combatStyle == 22) IL_10D3 (× 1.15), loop 3"}],
+      "personal": [
+        {
+          "effect": "skillActiveTime", "op": "div", "value": 2, "appliesTo": "skill", "il": "cl::blv IL_0404",
+          "evidence": "cl::blv IL_03FA (combatStyle == 22) IL_0404 (÷ 2), IL_040C-IL_041F (not below baseSkillActiveTime)",
+          "floorAtBase": true
+        },
+        {"effect": "superExpChance", "op": "add", "value": 10, "appliesTo": "kill", "il": "ci::bff IL_0108", "evidence": "ci::bff IL_00FE (combatStyle == 22) IL_0108 (+ 10)"},
+        {"effect": "ultraExpChance", "op": "add", "value": 3, "appliesTo": "kill", "il": "ci::bfh IL_0035", "evidence": "ci::bfh IL_002B (combatStyle == 22) IL_0035 (+ 3)"},
+        {"effect": "bossExp", "op": "mul", "value": 2, "appliesTo": "bossKill", "il": "ci::bgb IL_0052", "evidence": "ci::bgb IL_0048 (combatStyle == 22) IL_0052 (× 2)"}
+      ]
+    },
+    "grandArcanist": {
+      "enumValue": 23, "unlockRank": 2000,
+      "team": [
+        {"field": "combatStyleSkillPowerAll", "op": "add", "value": 8, "il": "cq::bnn IL_1141", "evidence": "cq::bnn IL_1131 (combatStyle == 23) IL_1141 (+ 8), loop 3"},
+        {"field": "combatStyleSkillCooldownAll", "op": "mul", "value": 0.9, "il": "cq::bnn IL_114F", "evidence": "cq::bnn IL_1131 (combatStyle == 23) IL_114F (× 0.9), loop 3"},
+        {"field": "combatStyleInstantSpellChanceAll", "op": "add", "value": 1, "il": "cq::bnn IL_1161", "evidence": "cq::bnn IL_1131 (combatStyle == 23) IL_1161 (+ 1), loop 3"}
+      ],
+      "personal": [
+        {"effect": "skillDuration", "op": "add", "value": 10, "appliesTo": "skill", "il": "cl::blt IL_0030", "evidence": "cl::blt IL_0026 (combatStyle == 23) IL_0030 (+ 10)"},
+        {"effect": "instantSkillChance", "op": "add", "value": 10, "appliesTo": "skill", "il": "cl::Update IL_03F3", "evidence": "cl::Update IL_03E9 (combatStyle == 23) IL_03F3 (+ 10)"},
+        {"effect": "killGold", "op": "mul", "value": 0.05, "appliesTo": "kill", "il": "cl::bly IL_0148", "evidence": "cl::bly IL_013E (combatStyle == 23) IL_0148 (× 0.05)"}
+      ]
+    },
+    "industrialist": {
+      "enumValue": 24, "unlockRank": 2500,
+      "team": [],
+      "personal": [
+        {"effect": "killGold", "op": "mul", "value": 0.01, "appliesTo": "kill", "il": "cl::bly IL_0165", "evidence": "cl::bly IL_015B (combatStyle == 24) IL_0165 (× 0.01)"},
+        {"effect": "killExp", "op": "mul", "value": 1.4, "appliesTo": "kill", "il": "ci::bfe IL_00A1", "evidence": "ci::bfe IL_0097 (combatStyle == 24) IL_00A1 (× 1.4)"},
+        {"effect": "superExpChance", "op": "add", "value": 15, "appliesTo": "kill", "il": "ci::bff IL_011E", "evidence": "ci::bff IL_0114 (combatStyle == 24) IL_011E (+ 15)"},
+        {"effect": "superExpAmount", "op": "mul", "value": 1.75, "appliesTo": "kill", "il": "ci::bfg IL_0046", "evidence": "ci::bfg IL_003C (combatStyle == 24) IL_0046 (× 1.75)"},
+        {"effect": "ultraExpChance", "op": "add", "value": 5, "appliesTo": "kill", "il": "ci::bfh IL_004A", "evidence": "ci::bfh IL_0040 (combatStyle == 24) IL_004A (+ 5)"},
+        {"effect": "bossExp", "op": "mul", "value": 2, "appliesTo": "bossKill", "il": "ci::bgb IL_006B", "evidence": "ci::bgb IL_0061 (combatStyle == 24) IL_006B (× 2)"}
+      ]
+    },
+    "commerceBaron": {
+      "enumValue": 25, "unlockRank": 3000,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 0.01, "appliesTo": "hit", "il": "cl::bkr IL_024F", "evidence": "cl::bkr IL_0245 (combatStyle == 25) IL_024F (× 0.01)"},
+        {"effect": "killGold", "op": "mul", "value": 6, "appliesTo": "kill", "il": "cl::bly IL_0182", "evidence": "cl::bly IL_0178 (combatStyle == 25) IL_0182 (× 6)"},
+        {"effect": "superGoldChance", "op": "add", "value": 25, "appliesTo": "kill", "il": "cl::blz IL_0075", "evidence": "cl::blz IL_006B (combatStyle == 25) IL_0075 (+ 25)"},
+        {"effect": "superGoldAmount", "op": "mul", "value": 2, "appliesTo": "kill", "il": "cl::bma IL_0074", "evidence": "cl::bma IL_006A (combatStyle == 25) IL_0074 (× 2)"},
+        {"effect": "ultraGoldChance", "op": "add", "value": 10, "appliesTo": "kill", "il": "cl::bmb IL_004A", "evidence": "cl::bmb IL_0040 (combatStyle == 25) IL_004A (+ 10)"},
+        {"effect": "bossGold", "op": "mul", "value": 3.5, "appliesTo": "bossKill", "il": "ci::bga IL_005B", "evidence": "ci::bga IL_0051 (combatStyle == 25) IL_005B (× 3.5)"}
+      ]
+    },
+    "annihilator": {
+      "enumValue": 26, "unlockRank": 3500,
+      "team": [],
+      "personal": [
+        {"effect": "damage", "op": "mul", "value": 8.5, "appliesTo": "hit", "il": "cl::bkr IL_0271", "evidence": "cl::bkr IL_0267 (combatStyle == 26) IL_0271 (× 8.5)"},
+        {"effect": "superCritChance", "op": "add", "value": 35, "appliesTo": "hit", "il": "cl::blc IL_0069", "evidence": "cl::blc IL_005F (combatStyle == 26) IL_0069 (+ 35)"},
+        {"effect": "superCritDamage", "op": "mul", "value": 3.5, "appliesTo": "hit", "il": "cl::ble IL_0088", "evidence": "cl::ble IL_007E (combatStyle == 26) IL_0088 (× 3.5)"},
+        {"effect": "ultraCritChance", "op": "add", "value": 10, "appliesTo": "hit", "il": "cl::blg IL_0053", "evidence": "cl::blg IL_0049 (combatStyle == 26) IL_0053 (+ 10)"},
+        {"effect": "killExp", "op": "mul", "value": 0.1, "appliesTo": "kill", "il": "ci::bfe IL_00BA", "evidence": "ci::bfe IL_00B0 (combatStyle == 26) IL_00BA (× 0.1)"},
+        {
+          "effect": "ownMilestoneAmounts", "op": "mul", "value": 1.25, "appliesTo": "stat", "il": "ci::bcx IL_13D4",
+          "evidence": "ci::bcx IL_13CA (combatStyle == 26) IL_13D4 (× 1.25), on the hero of the milestone (arg 2 of ci::bcx)"
+        }
+      ]
+    },
+    "businessMagnate": {
+      "enumValue": 27, "unlockRank": 4000,
+      "team": [
+        {"field": "combatStyleSynergyAll", "op": "mul", "value": 1.08, "il": "cq::bnn IL_046D", "evidence": "cq::bnn IL_045D (combatStyle == 27) IL_046D (× 1.08), loop 1"},
+        {"field": "combatStyleKillGoldAll", "op": "mul", "value": 1.75, "il": "cq::bnn IL_1184", "evidence": "cq::bnn IL_1174 (combatStyle == 27) IL_1184 (× 1.75), loop 3"},
+        {"field": "combatStyleRankExpAll", "op": "mul", "value": 1.12, "il": "cq::bnn IL_1196", "evidence": "cq::bnn IL_1174 (combatStyle == 27) IL_1196 (× 1.12), loop 3"},
+        {"field": "combatStyleEnergyIncomePctAll", "op": "mul", "value": 1.05, "il": "cq::bnn IL_11A8", "evidence": "cq::bnn IL_1174 (combatStyle == 27) IL_11A8 (× 1.05), loop 3"},
+        {"field": "combatStyleInstantSpellChanceAll", "op": "add", "value": 2, "il": "cq::bnn IL_11BA", "evidence": "cq::bnn IL_1174 (combatStyle == 27) IL_11BA (+ 2), loop 3"}
+      ],
+      "personal": [{"effect": "damage", "op": "mul", "value": 0.01, "appliesTo": "hit", "il": "cl::bkr IL_0293", "evidence": "cl::bkr IL_0289 (combatStyle == 27) IL_0293 (× 0.01)"}]
+    },
+    "grandMaster": {
+      "enumValue": 28, "unlockRank": 4500,
+      "team": [
+        {"field": "combatStyleSynergyAll", "op": "mul", "value": 1.1, "il": "cq::bnn IL_0490", "evidence": "cq::bnn IL_0480 (combatStyle == 28) IL_0490 (× 1.1), loop 1"},
+        {"field": "combatStyleMilestoneBonusAll", "op": "mul", "value": 1.1, "il": "cq::bnn IL_04A2", "evidence": "cq::bnn IL_0480 (combatStyle == 28) IL_04A2 (× 1.1), loop 1"},
+        {"field": "combatStyleDamageAll", "op": "mul", "value": 2.5, "il": "cq::bnn IL_11DA", "evidence": "cq::bnn IL_11CA (combatStyle == 28) IL_11DA (× 2.5), loop 3"},
+        {"field": "combatStyleKillGoldAll", "op": "mul", "value": 2.5, "il": "cq::bnn IL_11EC", "evidence": "cq::bnn IL_11CA (combatStyle == 28) IL_11EC (× 2.5), loop 3"},
+        {"field": "combatStyleSkillPowerPctAll", "op": "mul", "value": 1.05, "il": "cq::bnn IL_11FE", "evidence": "cq::bnn IL_11CA (combatStyle == 28) IL_11FE (× 1.05), loop 3"},
+        {"field": "combatStyleMasteryPowerPctAll", "op": "mul", "value": 1.05, "il": "cq::bnn IL_1210", "evidence": "cq::bnn IL_11CA (combatStyle == 28) IL_1210 (× 1.05), loop 3"}
+      ],
+      "personal": [{"effect": "attackSpeed", "op": "mul", "value": 0.1, "appliesTo": "stat", "il": "cl::bkt IL_00D1", "evidence": "cl::bkt IL_00C7 (combatStyle == 28) IL_00D1 (× 0.1)"}]
+    }
+  },
+  "notModelled": [
+    {
+      "id": "zzOld_economist",
+      "reason": "CombatStyle value 8: no live branch compares with it and no style cell has it (forensics/work master.json combatStyleUnlocks), so it cannot be chosen; its localized name is \"Balanced\"."
+    },
+    {"id": "defaultOnBuild", "reason": "the starting style of a newly cloned instance rests on the engine copy of heroData (see defaultOnBuild); the evaluator takes each instance style as an input."},
+    {"id": "wavePerkRange", "reason": "run-scoped wave perk card; it depends on the cards drawn in a run, not on the account or the team."},
+    {"id": "skillRangeHero35", "reason": "temporary: only while the warden skill is active; synergy reach is evaluated without it."},
+    {"id": "rangeSpell", "reason": "temporary: only while the hero range spell is active; synergy reach is evaluated without it."}
+  ]
+}

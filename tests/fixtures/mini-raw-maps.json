@@ -1,0 +1,65 @@
+{
+  "maps": [
+    {
+      "index": 0,
+      "key": "meadow",
+      "nameEn": "Meadow",
+      "image": "maps/0.webp",
+      "size": { "w": 100, "h": 60 },
+      "placements": [
+        { "num": 0, "world": { "x": -3, "y": 0.5, "z": 1 }, "px": { "x": 20, "y": 22 } },
+        { "num": 1, "world": { "x": 0, "y": 0.5, "z": -2 }, "px": { "x": 50, "y": 46 } },
+        { "num": 2, "world": { "x": 3, "y": 0.5, "z": 1 }, "px": { "x": 80, "y": 22 } }
+      ],
+      "path": [
+        { "world": { "x": -4.5, "y": -0.5, "z": 0 }, "px": { "x": 5, "y": 30 } },
+        { "world": { "x": 0, "y": -0.5, "z": 0 }, "px": { "x": 50, "y": 30 } },
+        { "world": { "x": 4.5, "y": -0.5, "z": 0 }, "px": { "x": 95, "y": 30 } }
+      ],
+      "paths": [
+        [
+          { "world": { "x": -4.5, "y": -0.5, "z": 0 }, "px": { "x": 5, "y": 30 } },
+          { "world": { "x": 0, "y": -0.5, "z": 0 }, "px": { "x": 50, "y": 30 } },
+          { "world": { "x": 4.5, "y": -0.5, "z": 0 }, "px": { "x": 95, "y": 30 } }
+        ]
+      ],
+      "markers": [{ "x": 20.2, "y": 21.9 }, { "x": 49.8, "y": 46.1 }, { "x": 80.1, "y": 22.2 }],
+      "calibration": { "swap": false, "sx": 10, "sy": -8, "tx": 50, "ty": 30, "meanError": 0.3, "maxError": 0.6, "yRef": 0.5 }
+    },
+    {
+      "index": 1,
+      "key": "canyon",
+      "nameEn": "Canyon",
+      "image": "maps/1.webp",
+      "size": { "w": 100, "h": 60 },
+      "placements": [
+        { "num": 0, "world": { "x": -4, "y": 0.5, "z": 2 }, "px": { "x": 9, "y": 14 } },
+        { "num": 1, "world": { "x": 1, "y": 0.5, "z": -2 }, "px": { "x": 54, "y": 42 } },
+        { "num": 2, "world": { "x": 4, "y": 0.5, "z": 2 }, "px": { "x": 81, "y": 14 } }
+      ],
+      "path": [
+        { "world": { "x": -4.5, "y": -0.5, "z": 0 }, "px": { "x": 4.5, "y": 28 } },
+        { "world": { "x": 0, "y": -0.5, "z": 0 }, "px": { "x": 45, "y": 28 } },
+        { "world": { "x": 4.5, "y": -0.5, "z": 0 }, "px": { "x": 85.5, "y": 28 } }
+      ],
+      "paths": [
+        [
+          { "world": { "x": -4.5, "y": -0.5, "z": 0 }, "px": { "x": 4.5, "y": 28 } },
+          { "world": { "x": 0, "y": -0.5, "z": 0 }, "px": { "x": 45, "y": 28 } },
+          { "world": { "x": 4.5, "y": -0.5, "z": 0 }, "px": { "x": 85.5, "y": 28 } }
+        ],
+        [
+          { "world": { "x": 0, "y": -0.5, "z": 3 }, "px": { "x": 45, "y": 7 } },
+          { "world": { "x": 0, "y": -0.5, "z": -3 }, "px": { "x": 45, "y": 49 } }
+        ]
+      ],
+      "markers": [{ "x": 9.1, "y": 14.2 }, { "x": 53.9, "y": 41.8 }, { "x": 81.2, "y": 13.9 }],
+      "calibration": { "swap": false, "sx": 9, "sy": -7, "tx": 45, "ty": 28, "meanError": 0.4, "maxError": 0.8, "yRef": 0.5 }
+    }
+  ],
+  "heroes": {
+    "alpha": { "head": "heroes/alpha-head.webp", "full": "heroes/alpha-full.webp", "rangeWorld": 3.6 },
+    "beta": { "head": "heroes/beta-head.webp", "full": "heroes/beta-full.webp", "rangeWorld": 4.2 },
+    "gamma": { "head": "heroes/gamma-head.webp", "full": "heroes/gamma-full.webp", "rangeWorld": 5 }
+  }
+}

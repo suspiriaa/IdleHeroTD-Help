@@ -1,0 +1,151 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64", "family": "economy",
+  "notes": ["Skills whose goal is exp, gold or energy. Vocabulary, targets and copy rules: skills.json."],
+  "skills": {
+    "hunter": {
+      "enumValue": 25, "skillTitle": "Gold Lust",
+      "goal": ["gold"],
+      "effect": {
+        "kind": "mark", "applies": "killGold", "op": "mul", "a": 3, "b": 0.2, "formula": "a + b*sp", "target": "castTarget", "readAt": "death",
+        "duplicates": "each", "duplicatesIl": "cl::bmm IL_000B", "il": "cl::bmo IL_101B", "sink": "cl::bmo IL_107D",
+        "evidence": "cl::bmo IL_100F (heroId 25) IL_101B (3) IL_1020 (0.2) IL_107D (by.hunterSkillGoldAmt of the target); by::baa IL_00E7 (marked) IL_00F5 (kill gold × the mark, also Crusader hit gold)"
+      },
+      "timing": {
+        "cooldownBase": 20, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_02F4"}
+      },
+      "duplicates": "each", "evidence": "cl::bmo IL_101B, cl::bmm IL_000B"
+    },
+    "archer": {
+      "enumValue": 27, "skillTitle": "Exp Bonus",
+      "goal": ["exp"],
+      "effect": {
+        "kind": "mark", "applies": "killExp", "op": "mul", "a": 3, "b": 0.2, "formula": "a + b*sp", "target": "castTarget", "readAt": "death",
+        "duplicates": "each", "duplicatesIl": "cl::bmm IL_0024", "il": "cl::bmo IL_11A6", "sink": "cl::bmo IL_11B9",
+        "evidence": "cl::bmo IL_1199 (heroId 27) IL_11A6 (3) IL_11AB (0.2) IL_11B9 (by.archerSkillExpAmt of the target); by::bac IL_0095 (marked) IL_00A3 (kill exp × the mark)"
+      },
+      "timing": {
+        "cooldownBase": 20, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_031A"}
+      },
+      "duplicates": "each", "evidence": "cl::bmo IL_11A6, cl::bmm IL_0024"
+    },
+    "arbalest": {
+      "enumValue": 29, "skillTitle": "Energy Source",
+      "goal": ["energy"],
+      "effect": {
+        "kind": "mark", "applies": "killEnergy", "op": "add", "a": 1, "b": 1, "formula": "energy", "target": "castTarget", "readAt": "death",
+        "duplicates": "each", "duplicatesIl": "cl::bmm IL_003D", "il": "cq::bnw IL_0011", "sink": "cl::bmo IL_12AC", "callSite": "cl::bmo IL_12A7",
+        "pct": {"value": 0.01, "il": "cq::bnw IL_0028"},
+        "note": "pct is the float 0.01 the IL stores as the double 0.009999999776482582",
+        "evidence": "cl::bmo IL_1299 (heroId 29) IL_12A7 (cq::bnw) IL_12AC (by.arbalestSkillEnergyAmt of the target); cq::bnw IL_0011 (1 + sp) IL_001E (to double) IL_0021 (ci::bfw) IL_0028 (0.01) IL_003B (avgEnergySuperUltraBonus) IL_0049 (at least 1) IL_005F (Math.Round); by::zt IL_37C0 (added at death)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_0340"}
+      },
+      "duplicates": "each", "evidence": "cq::bnw IL_0011, cl::bmo IL_12A7"
+    },
+    "rogue": {
+      "enumValue": 31, "skillTitle": "Gold Aura",
+      "goal": ["gold"],
+      "effect": {
+        "kind": "aura", "applies": "killGold", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "enemiesInRange", "readAt": "death",
+        "duplicates": "max", "duplicatesIl": "by::bag IL_02D5", "il": "by::bag IL_02B8", "sink": "by::bag IL_02DA",
+        "evidence": "by::bag IL_02AF (heroId 31) IL_02B8 (1.5) IL_02BD (0.05) IL_02D5 (kept when larger) IL_02DA; by::baa IL_0106 (in the aura) IL_0114 (kill gold × the aura)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_035A"}
+      },
+      "duplicates": "max", "evidence": "by::bag IL_02B8"
+    },
+    "ballista": {
+      "enumValue": 32, "skillTitle": "Exp Aura",
+      "goal": ["exp"],
+      "effect": {
+        "kind": "aura", "applies": "killExp", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "enemiesInRange", "readAt": "death",
+        "duplicates": "max", "duplicatesIl": "by::bag IL_032F", "il": "by::bag IL_0312", "sink": "by::bag IL_0334",
+        "evidence": "by::bag IL_0309 (heroId 32) IL_0312 (1.5) IL_0317 (0.05) IL_032F (kept when larger) IL_0334; by::bac IL_00AC (in the aura) IL_00BA (kill exp × the aura)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0373"}
+      },
+      "duplicates": "max", "evidence": "by::bag IL_0312"
+    },
+    "crusader": {
+      "enumValue": 33, "skillTitle": "Golden Arrows",
+      "goal": ["gold"],
+      "effect": {
+        "kind": "self", "applies": "hitGold", "op": "mul", "a": 0.5, "b": 0.05, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "by::zt IL_0E5C", "sink": "by::zt IL_1093",
+        "evidence": "by::zt IL_0E50 (heroId 33) IL_0E5C (0.5) IL_0E61 (0.05) IL_0E74 (by::baa of the crusader, no boss bonus) IL_0E80 IL_1093 (bt.resGold_big): every skill hit pays (0.5 + 0.05·sp) × the kill gold of the hit enemy, with its super and ultra gold rolls"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0389"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_0E5C"
+    },
+    "captain": {
+      "enumValue": 34, "skillTitle": "Energy Aura",
+      "goal": ["energy"],
+      "effect": {
+        "kind": "aura", "applies": "killEnergy", "op": "add", "a": 1, "b": 0.25, "formula": "energy", "target": "enemiesInRange", "readAt": "death",
+        "duplicates": "max", "duplicatesIl": "by::bag IL_0381", "il": "cq::bnx IL_0011", "sink": "by::bag IL_0386", "callSite": "by::bag IL_0372",
+        "pct": {"value": 0.01, "il": "cq::bnx IL_002E"},
+        "note": "pct is the float 0.01 the IL stores as the double 0.009999999776482582",
+        "evidence": "by::bag IL_0362 (heroId 34) IL_0372 (cq::bnx) IL_0381 (kept when larger) IL_0386; cq::bnx IL_0011 (1) IL_0016 (0.25) IL_0024 (to double) IL_0027 (ci::bfw) IL_002E (0.01) IL_0041 (avgEnergySuperUltraBonus) IL_004F (at least 1) IL_0065 (Math.Round); by::zt IL_37D6 (added at death)"
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_039F"}
+      },
+      "duplicates": "max", "evidence": "cq::bnx IL_0011, by::bag IL_0372"
+    },
+    "sovereign": {
+      "enumValue": 38, "skillTitle": "Jackpot",
+      "goal": ["gold"],
+      "effect": {
+        "kind": "aura", "applies": "superGoldAmount", "op": "mul", "a": 1.25, "b": 0.01, "formula": "a + b*sp", "target": "enemiesInRange",
+        "readAt": "death", "duplicates": "max", "duplicatesIl": "by::bag IL_0262", "il": "by::bag IL_0245", "sink": "by::bag IL_0280",
+        "evidence": "by::bag IL_023C (heroId 38) IL_0245 (1.25) IL_024A (0.01) IL_0262 (kept when larger) IL_0280; ci::bex IL_01AC (super gold amount × the aura)",
+        "also": [
+          {
+            "applies": "superGoldChance", "op": "add", "a": 5, "b": 0.2, "formula": "round(a + b*sp)", "target": "enemiesInRange", "readAt": "death",
+            "duplicates": "max", "duplicatesIl": "by::bag IL_0262", "il": "by::bag IL_0265", "sink": "by::bag IL_0278", "roundIl": "ci::bew IL_0119",
+            "evidence": "by::bag IL_0265 (5) IL_026A (0.2) IL_0278 (stored with the largest amount, from the same sovereign); ci::bew IL_0114 IL_0119 (rounded half up where the chance is read)"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_02B5"}
+      },
+      "duplicates": "max", "evidence": "by::bag IL_0245"
+    },
+    "veteran": {
+      "enumValue": 41, "skillTitle": "Exp Share",
+      "goal": ["exp"],
+      "effect": {
+        "kind": "aura", "applies": "superExpChance", "op": "add", "a": 5, "b": 0.2, "formula": "a + round(b*sp)", "target": "enemiesInRange",
+        "readAt": "death", "duplicates": "max", "duplicatesIl": "by::bag IL_03E2", "il": "by::bag IL_03C4", "sink": "by::bag IL_03E7",
+        "evidence": "by::bag IL_03BB (heroId 41) IL_03C4 (5) IL_03C5 (0.2) IL_03D2 (ci::bby) IL_03E2 (kept when larger) IL_03E7; ci::bff IL_0136 (added in the super exp roll)",
+        "also": [
+          {
+            "applies": "expShareChance", "op": "value", "a": 5, "b": 0.5, "formula": "a + round(b*sp)", "target": "enemiesInRange", "readAt": "death",
+            "duplicates": "max", "duplicatesIl": "by::bag IL_03E2", "il": "by::bag IL_03ED", "sink": "by::bag IL_0401",
+            "evidence": "by::bag IL_03ED (5) IL_03EE (0.5) IL_03FB (ci::bby) IL_0401 (stored with the largest super exp chance, from the same veteran); by::zt IL_3F1D (chance > 0) IL_3F2B (Random.Range(0, 100)) IL_3F31 IL_3F36 (compared with the chance; the killer exp is given to every other hero in that veteran range)"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_03E1"}
+      },
+      "duplicates": "max", "evidence": "by::bag IL_03C4"
+    }
+  },
+  "notModelled": []
+}

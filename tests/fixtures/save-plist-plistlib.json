@@ -1,0 +1,18 @@
+{
+  "note": "Property lists written by Python's plistlib (an independent writer) around a made-up save; NewUserData is a string in binaryString and xml, the bytes of the text plus a NUL in binaryData.",
+  "save": {
+    "statHighestWave": {
+      "currentCryptoKey": 111111,
+      "hiddenValue": 222222,
+      "fakeValue": 321,
+      "fakeValueActive": true,
+      "inited": true
+    },
+    "listHeroDataPrefabs": [],
+    "lastVersionPlayed": 17.1,
+    "onMapNum": 2
+  },
+  "binaryString": "YnBsaXN0MDDWAQIDBAUGBwgJEBESZgBBAHkAYQByACABH1tIaWdoZXN0V2F2ZV8QFk5TV2luZG93IEZyYW1lIEV4YW1wbGVbTmV3VXNlckRhdGFZUHJlc3RpZ2VzXxAUVW5pdHlHcmFwaGljc1F1YWxpdHlnAGQAZQEfAGUAcgAgJxMQyNIKCwwNUXhReRABog4PUWEJXxDYSDRzSUFBQUFBQUFBQ2syTU1RdkNNQkJHLzh2TlFVZ2RoR3lpUTBHVVRuVVFoN085MnNPWWxNdEZLS1gvWGF3T3Z1MTk4TDRKa3FLV2ZPOHA2UmxmQkc2Q0pvdFEwSjJNZzhZRGplRHNnb0dlMjVaQ2pUNFR1R0xCUUljUCtrM3J3djc1dGxIK1BLcGtNc0NCbGRxdnpRWThKeTFKNGg0Vks2RU9id25jNVdyQVk5S2FKSEVNbGNmeGs5ak55aHFJNFlqREtUL0JGZk1iZDd4WExMZ0FBQUE9CCNADAAAAAAAAAAIABUAIgAuAEcAUwBdAHQAgwCFAIoAjACOAJAAkwCVAJYBcQFyAAAAAAAAAgEAAAAAAAAAEwAAAAAAAAAAAAAAAAAAAXs=",
+  "binaryData": "YnBsaXN0MDDWAQIDBAUGBwgJEBESZgBBAHkAYQByACABH1tIaWdoZXN0V2F2ZV8QFk5TV2luZG93IEZyYW1lIEV4YW1wbGVbTmV3VXNlckRhdGFZUHJlc3RpZ2VzXxAUVW5pdHlHcmFwaGljc1F1YWxpdHlnAGQAZQEfAGUAcgAgJxMQyNIKCwwNUXhReRABog4PUWEJTxDZSDRzSUFBQUFBQUFBQ2syTU1RdkNNQkJHLzh2TlFVZ2RoR3lpUTBHVVRuVVFoN085MnNPWWxNdEZLS1gvWGF3T3Z1MTk4TDRKa3FLV2ZPOHA2UmxmQkc2Q0pvdFEwSjJNZzhZRGplRHNnb0dlMjVaQ2pUNFR1R0xCUUljUCtrM3J3djc1dGxIK1BLcGtNc0NCbGRxdnpRWThKeTFKNGg0Vks2RU9id25jNVdyQVk5S2FKSEVNbGNmeGs5ak55aHFJNFlqREtUL0JGZk1iZDd4WExMZ0FBQUE9AAgjQAwAAAAAAAAACAAVACIALgBHAFMAXQB0AIMAhQCKAIwAjgCQAJMAlQCWAXIBcwAAAAAAAAIBAAAAAAAAABMAAAAAAAAAAAAAAAAAAAF8",
+  "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>Ayar ğ</key>\n\t<string>değer ✓</string>\n\t<key>HighestWave</key>\n\t<integer>200</integer>\n\t<key>NSWindow Frame Example</key>\n\t<dict>\n\t\t<key>x</key>\n\t\t<integer>1</integer>\n\t\t<key>y</key>\n\t\t<array>\n\t\t\t<string>a</string>\n\t\t\t<true/>\n\t\t</array>\n\t</dict>\n\t<key>NewUserData</key>\n\t<string>H4sIAAAAAAAACk2MMQvCMBBG/8vNQUgdhGyiQ0GUTnUQh7O92sOYlMtFKKX/XawOvu198L4JkqKWfO8p6RlfBG6CJotQ0J2Mg8YDjeDsgoGe25ZCjT4TuGLBQIcP+k3rwv75tlH+PKpkMsCBldqvzQY8Jy1J4h4VK6EObwnc5WrAY9KaJHEMlcfxk9jNyhqI4YjDKT/BFfMbd7xXLLgAAAA=</string>\n\t<key>Prestiges</key>\n\t<false/>\n\t<key>UnityGraphicsQuality</key>\n\t<real>3.5</real>\n</dict>\n</plist>\n"
+}

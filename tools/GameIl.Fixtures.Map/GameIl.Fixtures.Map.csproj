@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    One source file, two builds of a small "game": -p:Variant=Old or -p:Variant=New defines the
+    compile symbol VARIANT_OLD or VARIANT_NEW, and each build gets its own bin/ and obj/ folders.
+    Plain `dotnet build` builds Old. The il-map tests map the Old build onto the New one.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GameIl.Fixtures.Map</AssemblyName>
+    <RootNamespace>GameIl.Fixtures.Map</RootNamespace>
+    <!-- The classes carry lowercase names on purpose, like the game's obfuscated classes. -->
+    <NoWarn>$(NoWarn);CS8981</NoWarn>
+
+    <Variant Condition="'$(Variant)' == ''">Old</Variant>
+    <DefineConstants>$(DefineConstants);VARIANT_$(Variant.ToUpperInvariant())</DefineConstants>
+    <OutputPath>bin/$(Variant)/</OutputPath>
+    <IntermediateOutputPath>obj/$(Variant)/</IntermediateOutputPath>
+  </PropertyGroup>
+
+</Project>

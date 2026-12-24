@@ -1,0 +1,485 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "Skill power, skill timing, uptime and the mastery power. sp = round((G + P) × M): G = terms with scope global (the same for every hero of the team), P = personal (this hero instance), M = the product of the multiplier terms.",
+    "A term reads the field `loads` (or calls `calls`) at il.read, holds its constant at il.k when it has one, and is combined into the running value at il.apply; form says how, and forms gives the arithmetic (add, sub, mul, div from the read or constant to il.apply) each op of the form shows in the IL. source names the save field or the other table (styles.json, aggregation.json, hero-attributes.json) that gives the field its value.",
+    "masteryPower and the timing sections of skill-timing.json (duration, activeTime, cooldown, cooldownSpeed, instantChance) use the same term shape and forms; their formula line says how the terms combine. The mastery rules (unlock rank, levels, ascension) are in skill-mastery.json.",
+    "Terms with notModelled name an entry of notModelled: their constant is verified but the evaluator leaves them out (run-scoped cards, events, spells). The astral terms take cf.mapPerkBonus and ci.bfa from aggregation.json astralScaling (scaling).",
+    "symbols defines the letters used here and in the skill tables. All times are game seconds (cf.adjDeltaTime). arithmetic says which values are float32 and which double."
+  ],
+  "formula": "sp = round((G + P) * M)",
+  "rounding": {
+    "method": "ci::bby", "il": "cl::blr IL_0214",
+    "rule": "half up for positive values, applied once to the float32 product; ci::bby(x) is ceil(x) when x rem 1 >= 0.5 and floor(x) otherwise, so a negative non-integer always rounds down (floors): bbp(−5.25) = −6",
+    "evidence": "cl::blr IL_0005 (cl::bls(false): G as an integer, without its own percent block) IL_00D6 (G + P as a float32) IL_0214 (ci::bby) IL_0219; ci::bby IL_0001 (1) IL_0006 (rem) IL_0007 (0.5) IL_000C IL_000F (Ceil) IL_0017 (Floor)"
+  },
+  "arithmetic": {
+    "rule": "Skill power, mastery power and the skill values are float32 (Single): every literal is an ldc.r4, cl::blr converts G + P to Single (conv.r4) and multiplies Singles, ci::bcd returns a Single product, and the mastery round forms are ci.bbp of a float32 product such as ci.bbp(5f × mp × L). Compute with Math.fround after every multiplication and addition, every literal as Math.fround(literal), and apply ci::bby last. doubles names the exceptions: kind core, the a + b·sp core itself is double; kind after, the float32 core is widened and the rest is double. A float32 value that multiplies a double stat (crit damage, for example) is widened exactly and needs no exception.",
+    "il": {"spSingle": "cl::blr IL_00D6", "mpSingle": "ci::bcd IL_00E3", "masteryRound": "cl::bmo IL_0875"},
+    "doubles": [
+      {"hero": "samurai", "kind": "core", "rule": "0.3499999940395355 + 0.03 × (double)sp, then a BigDouble", "il": "cl::Update IL_070E", "widen": "cl::Update IL_0726"},
+      {"hero": "ninja", "kind": "core", "rule": "5.0 + 0.5 × (double)sp, then a BigDouble", "il": "by::zt IL_02AC", "widen": "by::zt IL_02C4"},
+      {
+        "hero": "arbalest", "kind": "after",
+        "rule": "energy: a + b·sp in float32, widened to double before the bfb product, Math.Round half to even",
+        "il": "cq::bnw IL_001E", "widen": "cq::bnw IL_001E", "round": "cq::bnw IL_005F"
+      },
+      {
+        "hero": "captain", "kind": "after",
+        "rule": "energy: a + b·sp in float32, widened to double before the bfb product, Math.Round half to even",
+        "il": "cq::bnx IL_0024", "widen": "cq::bnx IL_0024", "round": "cq::bnx IL_0065"
+      }
+    ],
+    "examples": [
+      {
+        "case": "sp with G + P = 25, combatStyleSkillPowerPctAll 1 and runeMasterSkillPowerPct 6",
+        "gp": 25, "rune": 6, "float32Product": 26.499998092651367, "sp": 26, "doubleProduct": 26.5, "doubleSp": 27
+      },
+      {
+        "case": "round(perLevel·mp·L) with perLevel 1, prestigeMasteryPower 36, ultimusMasterySkillPower 5, L = 5 (ci.bbp(L × mp))",
+        "prestige": 36, "ultimus": 5, "L": 5, "float32Product": 8.5, "rounded": 9, "doubleProduct": 8.499999999999998, "doubleRounded": 8
+      },
+      {"case": "a negative skill power: expProducer −5 alone with grandMaster × 1.05", "gp": -5, "styleMultiplier": 1.05, "float32Product": -5.25, "sp": -6}
+    ],
+    "evidence": "cl::blr IL_00D6 (conv.r4) IL_00E3 (Single mul) IL_0214 (ci::bby(Single)); ci::bcd IL_00E3 (returns Single); cl::bmo IL_0875 (ci::bby of a Single product); doubles: cl::Update IL_070E IL_0726, by::zt IL_02AC IL_02C4, cq::bnw IL_001E IL_005F, cq::bnx IL_0024 IL_0065",
+    "status": "verified"
+  },
+  "terms": [
+    {
+      "id": "combatStyleTeam", "scope": "global", "op": "add", "form": "field",
+      "source": "styles.json aggregate combatStyleSkillPowerAll (commander +2, grandArcanist +8 per active instance)",
+      "styleField": "combatStyleSkillPowerAll", "loads": "cq::combatStyleSkillPowerAll", "perLevel": 1,
+      "il": {"read": "cl::bls IL_0008", "apply": "cl::bls IL_000D"},
+      "evidence": "cl::bls IL_0008"
+    },
+    {
+      "id": "milestoneGlobal", "scope": "global", "op": "add", "form": "field",
+      "source": "aggregation.json skillPower_global, milestones of the team (cq.milestoneSkillPowerAll)",
+      "loads": "cq::milestoneSkillPowerAll", "perLevel": 1,
+      "il": {"read": "cl::bls IL_0015", "apply": "cl::bls IL_001A"},
+      "evidence": "cl::bls IL_0015"
+    },
+    {
+      "id": "synergyGlobal", "scope": "global", "op": "add", "form": "field",
+      "source": "aggregation.json skillPower_global, active synergies (cq.synergySkillPowerAll)",
+      "loads": "cq::synergySkillPowerAll", "perLevel": 1,
+      "il": {"read": "cl::bls IL_0022", "apply": "cl::bls IL_0027"},
+      "evidence": "cl::bls IL_0022"
+    },
+    {
+      "id": "prestigeSkillPower", "scope": "global", "op": "add", "form": "field", "source": "account level bt.prestigeSkillPower",
+      "loads": "bt::prestigeSkillPower", "perLevel": 1,
+      "il": {"read": "cl::bls IL_002F", "apply": "cl::bls IL_0034"},
+      "evidence": "cl::bls IL_002F"
+    },
+    {
+      "id": "prestigeSkillPower2", "scope": "global", "op": "add", "form": "perLevel*level", "source": "account level bt.prestigeSkillPower2",
+      "loads": "bt::prestigeSkillPower2", "perLevel": 2,
+      "il": {"read": "cl::bls IL_003C", "k": "cl::bls IL_0041", "apply": "cl::bls IL_0043"},
+      "evidence": "cl::bls IL_003C IL_0041 (2)"
+    },
+    {
+      "id": "tournSkillPower", "scope": "global", "op": "add", "form": "field", "source": "account level bt.tournSkillPower",
+      "loads": "bt::tournSkillPower", "perLevel": 1,
+      "il": {"read": "cl::bls IL_004B", "apply": "cl::bls IL_0050"},
+      "evidence": "cl::bls IL_004B"
+    },
+    {
+      "id": "ticketSkillPower", "scope": "global", "op": "add", "form": "perLevel*level", "source": "account level bt.ticketSkillPower",
+      "loads": "bt::ticketSkillPower", "perLevel": 3,
+      "il": {"read": "cl::bls IL_0058", "k": "cl::bls IL_005D", "apply": "cl::bls IL_005F"},
+      "evidence": "cl::bls IL_0058 IL_005D (3)"
+    },
+    {
+      "id": "gemsSkillPower", "scope": "global", "op": "add", "form": "field", "source": "account level bt.gemsSkillPower",
+      "loads": "bt::gemsSkillPower", "perLevel": 1,
+      "il": {"read": "cl::bls IL_0067", "apply": "cl::bls IL_006C"},
+      "evidence": "cl::bls IL_0067"
+    },
+    {
+      "id": "masterySkillPower", "scope": "global", "op": "add", "form": "perLevel*level", "source": "account level bt.masterySkillPower",
+      "loads": "bt::masterySkillPower", "perLevel": 5,
+      "il": {"read": "cl::bls IL_0074", "k": "cl::bls IL_0079", "apply": "cl::bls IL_007B"},
+      "evidence": "cl::bls IL_0074 IL_0079 (5)"
+    },
+    {
+      "id": "chalMageKills", "scope": "global", "op": "add", "form": "value if flag", "source": "challenge flag bt.chalMageKills",
+      "loads": "bt::chalMageKills", "value": 3,
+      "il": {"read": "cl::bls IL_0082", "k": "cl::bls IL_008A", "apply": "cl::bls IL_008B"},
+      "evidence": "cl::bls IL_0082 IL_008A (3)"
+    },
+    {
+      "id": "chalSkillKills", "scope": "global", "op": "add", "form": "value if flag", "source": "challenge flag bt.chalSkillKills",
+      "loads": "bt::chalSkillKills", "value": 1,
+      "il": {"read": "cl::bls IL_0092", "k": "cl::bls IL_009A", "apply": "cl::bls IL_009B"},
+      "evidence": "cl::bls IL_0092 IL_009A (1)"
+    },
+    {
+      "id": "lbIconGems5", "scope": "global", "op": "add", "form": "value if flag", "source": "icon flag bt.lbIconGems5", "loads": "bt::lbIconGems5",
+      "value": 3,
+      "il": {"read": "cl::bls IL_00A2", "k": "cl::bls IL_00AA", "apply": "cl::bls IL_00AB"},
+      "evidence": "cl::bls IL_00A2 IL_00AA (3)"
+    },
+    {
+      "id": "bgChalTotalRanks100k", "scope": "global", "op": "add", "form": "value if flag",
+      "source": "background challenge flag bt.bgChal_totalRanks_100k",
+      "loads": "bt::bgChal_totalRanks_100k", "value": 8,
+      "il": {"read": "cl::bls IL_00B2", "k": "cl::bls IL_00BA", "apply": "cl::bls IL_00BB"},
+      "evidence": "cl::bls IL_00B2 IL_00BA (8)"
+    },
+    {
+      "id": "fontColorChallenge9", "scope": "global", "op": "add", "form": "value if flag",
+      "source": "font colour challenge 9 completed (bt.fontColorChallengeCompleted[9])",
+      "loads": "bt::fontColorChallengeCompleted", "index": 9, "value": 10,
+      "il": {"read": "cl::bls IL_00C2", "index": "cl::bls IL_00C7", "k": "cl::bls IL_00D1", "apply": "cl::bls IL_00D3"},
+      "evidence": "cl::bls IL_00C2 IL_00C7 (index 9) IL_00D1 (10)"
+    },
+    {
+      "id": "wavePerkCard", "scope": "global", "op": "add", "form": "round(perLevel*effect*level)",
+      "source": "wave perk card level bt.wavePerkSkillPower × cf.wavePerkEffect, rounded with ci::bby",
+      "loads": "bt::wavePerkSkillPower", "perLevel": 1,
+      "il": {"read": "cl::bls IL_00F8", "k": "cl::bls IL_00E3", "apply": "cl::bls IL_0104"},
+      "notModelled": "wavePerkCard",
+      "evidence": "cl::bls IL_00DA (level > 0) IL_00E3 (1) IL_00ED (cf.wavePerkEffect) IL_00F8 IL_00FF (ci::bby)"
+    },
+    {
+      "id": "event4", "scope": "global", "op": "add", "form": "event",
+      "source": "event type 4 while active: (int) ci.biw(3, true)",
+      "calls": "ci::bjr", "perLevel": 1,
+      "il": {"read": "cl::bls IL_0122", "apply": "cl::bls IL_0128"},
+      "notModelled": "event4",
+      "evidence": "cl::bls IL_010B (event active) IL_011C (type 4) IL_0122 (ci::bjr)"
+    },
+    {
+      "id": "milestonePersonal", "scope": "personal", "op": "add", "form": "field",
+      "source": "aggregation.json skillPower_personal, own milestones (cl.milestoneSkillPowerSolo)",
+      "loads": "cl::milestoneSkillPowerSolo", "perLevel": 1,
+      "il": {"read": "cl::blr IL_000E", "apply": "cl::blr IL_0013"},
+      "evidence": "cl::blr IL_000E"
+    },
+    {
+      "id": "rankSkillPower", "scope": "personal", "op": "add", "form": "field",
+      "source": "hero-attributes.json rankSkillPower (rank attribute of the hero type)",
+      "loads": "cp::rankSkillPower", "perLevel": 1,
+      "il": {"read": "cl::blr IL_0021", "apply": "cl::blr IL_0026"},
+      "evidence": "cl::blr IL_0021"
+    },
+    {
+      "id": "rankSkillPower2", "scope": "personal", "op": "add", "form": "perLevel*level",
+      "source": "hero-attributes.json rankSkillPower2, counted from hero rank 500",
+      "loads": "cp::rankSkillPower2", "perLevel": 2,
+      "il": {"read": "cl::blr IL_0047", "k": "cl::blr IL_004C", "apply": "cl::blr IL_004E"},
+      "evidence": "cl::blr IL_0034 (ci::bdv gate) IL_0047 IL_004C (2)"
+    },
+    {
+      "id": "synergyPersonal", "scope": "personal", "op": "add", "form": "field",
+      "source": "aggregation.json skillPower_personal, own active synergies (cl.synergySkillPowerSolo)",
+      "loads": "cl::synergySkillPowerSolo", "perLevel": 1,
+      "il": {"read": "cl::blr IL_0052", "apply": "cl::blr IL_0057"},
+      "evidence": "cl::blr IL_0052"
+    },
+    {
+      "id": "styleMagus", "scope": "personal", "op": "add", "form": "value if style", "source": "own combat style magus (styles.json)",
+      "style": "magus", "loads": "cp::combatStyle", "value": 3,
+      "il": {"read": "cl::blr IL_005F", "k": "cl::blr IL_0069", "apply": "cl::blr IL_006A"},
+      "evidence": "cl::blr IL_005F IL_0064 (style 10) IL_0069 (+3)"
+    },
+    {
+      "id": "styleExpProducer", "scope": "personal", "op": "add", "form": "value if style",
+      "source": "own combat style expProducer (styles.json)",
+      "style": "expProducer", "loads": "cp::combatStyle", "value": -5,
+      "il": {"read": "cl::blr IL_0074", "k": "cl::blr IL_007E", "apply": "cl::blr IL_007F"},
+      "evidence": "cl::blr IL_0074 IL_0079 (style 13) IL_007E IL_007F (−5)"
+    },
+    {
+      "id": "styleArchmage", "scope": "personal", "op": "add", "form": "value if style",
+      "source": "own combat style archmage (styles.json)",
+      "style": "archmage", "loads": "cp::combatStyle", "value": 5,
+      "il": {"read": "cl::blr IL_0089", "k": "cl::blr IL_0093", "apply": "cl::blr IL_0094"},
+      "evidence": "cl::blr IL_0089 IL_008E (style 16) IL_0093 (+5)"
+    },
+    {
+      "id": "styleTerminator", "scope": "personal", "op": "add", "form": "value if style",
+      "source": "own combat style terminator (styles.json)",
+      "style": "terminator", "loads": "cp::combatStyle", "value": 10,
+      "il": {"read": "cl::blr IL_009E", "k": "cl::blr IL_00A8", "apply": "cl::blr IL_00AA"},
+      "evidence": "cl::blr IL_009E IL_00A3 (style 20) IL_00A8 (+10)"
+    },
+    {
+      "id": "spellTier1", "scope": "global", "op": "add", "form": "spell",
+      "source": "hero skill power spell, tier 1, while it is active: + min(level, 15) (ci::bdg)",
+      "loads": "bt::spellHeroSkillPower", "perLevel": 1,
+      "il": {"read": "cl::blr IL_00C5", "apply": "cl::blr IL_00D3"},
+      "notModelled": "heroSpells",
+      "evidence": "cl::blr IL_00B4 (spell active) IL_00C5 IL_00CB (ci::bdg tier 1)"
+    },
+    {
+      "id": "combatStyleMultiplier", "scope": "multiplier", "op": "mul", "form": "field",
+      "source": "styles.json aggregate combatStyleSkillPowerPctAll (× 1.05 per active grandMaster)",
+      "styleField": "combatStyleSkillPowerPctAll", "loads": "cq::combatStyleSkillPowerPctAll", "perLevel": 1,
+      "il": {"read": "cl::blr IL_00DE", "apply": "cl::blr IL_00E3"},
+      "evidence": "cl::blr IL_00DE"
+    },
+    {
+      "id": "runeMaster", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*level",
+      "source": "account level bt.runeMasterSkillPowerPct",
+      "loads": "bt::runeMasterSkillPowerPct", "perLevel": 0.01,
+      "il": {"read": "cl::blr IL_00F0", "k": "cl::blr IL_00F6", "apply": "cl::blr IL_00FD"},
+      "evidence": "cl::blr IL_00F0 IL_00F6 (0.01)"
+    },
+    {
+      "id": "map1Perk", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*perk",
+      "source": "map 1 with perk 4 equipped: ci.bis(4) percent",
+      "calls": "ci::bjn", "perLevel": 0.01,
+      "il": {"read": "cl::blr IL_0124", "k": "cl::blr IL_012A", "apply": "cl::blr IL_0131"},
+      "evidence": "cl::blr IL_0104 (map 1) IL_0110 (perk 4 equipped) IL_0124 (ci::bjn) IL_012A (0.01)"
+    },
+    {
+      "id": "astralSkills", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*astral",
+      "source": "Astral map with the skills perks (hr.astralMapPerks 5): 1 + 0.05 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci.bfa(); cf.mapPerkBonus and ci.bfa as in aggregation.json astralScaling",
+      "loads": "cf::mapPerkBonus",
+      "scaling": ["aggregation.json astralScaling.mapPerkBonus", "aggregation.json astralScaling.bfa"],
+      "perLevel": 0.05,
+      "il": {"read": "cl::blr IL_0172", "k": "cl::blr IL_017F", "apply": "cl::blr IL_0186"},
+      "groupStep": {"value": 0.1, "il": "cl::blr IL_015F"},
+      "evidence": "cl::blr IL_013A (map 6) IL_0147 (perks 5) IL_0159 IL_015F (0.1) IL_0172 IL_0179 (ci::bfv) IL_017F (0.05)"
+    },
+    {
+      "id": "astralMisc", "scope": "multiplier", "op": "mul", "form": "value if map",
+      "source": "Astral map with the misc perks (hr.astralMapPerks 6)",
+      "loads": "hu::astralMapPerks", "value": 0.25,
+      "il": {"read": "cl::blr IL_019C", "k": "cl::blr IL_01A5", "apply": "cl::blr IL_01AA"},
+      "evidence": "cl::blr IL_018F (map 6) IL_019C IL_01A1 (perks 6) IL_01A5 (0.25)"
+    },
+    {
+      "id": "placementSlot", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*slotLevel",
+      "source": "placement slot bonus 6 (skill power %) of the hero slot, ci.bit(6, placementNum)",
+      "calls": "ci::bjo", "perLevel": 0.01,
+      "il": {"read": "cl::blr IL_01BE", "k": "cl::blr IL_01C4", "apply": "cl::blr IL_01CB"},
+      "evidence": "cl::blr IL_01B2 (bonus 6) IL_01B9 (cp.placementNum) IL_01BE (ci::bjo) IL_01C4 (0.01)"
+    },
+    {
+      "id": "spellTier3", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*(level - 20)",
+      "source": "hero skill power spell, tier 3, while it is active (ci::bdg)",
+      "loads": "bt::spellHeroSkillPower", "perLevel": 0.02,
+      "il": {"read": "cl::blr IL_01E6", "k": "cl::blr IL_020A", "apply": "cl::blr IL_0211"},
+      "notModelled": "heroSpells",
+      "evidence": "cl::blr IL_01E6 IL_01EB (above 20) IL_01FA (ci::bdg tier 3) IL_020A (0.02)"
+    }
+  ],
+  "masteryPower": {
+    "formula": "mp = combatStyleMasteryPowerPctAll × (1 + 0.01 × prestigeMasteryPower) × (1 + 0.05 × ultimusMasterySkillPower) × (1 + 0.01 × runeMasterMasterySkillPower) × 1.1 [bgChal_allMastery_10] × map perk, a float32 product (ci::bcd returns Single)",
+    "terms": [
+      {
+        "id": "combatStyleTeam", "scope": "multiplier", "op": "mul", "form": "field",
+        "source": "styles.json aggregate combatStyleMasteryPowerPctAll (× 1.05 per active grandMaster)",
+        "styleField": "combatStyleMasteryPowerPctAll", "loads": "cq::combatStyleMasteryPowerPctAll", "perLevel": 1,
+        "il": {"read": "ci::bcd IL_000C", "apply": "ci::bcd IL_0011"},
+        "evidence": "ci::bcd IL_000C"
+      },
+      {
+        "id": "prestigeMasteryPower", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*level",
+        "source": "account level bt.prestigeMasteryPower", "loads": "bt::prestigeMasteryPower", "perLevel": 0.01,
+        "il": {"read": "ci::bcd IL_001E", "k": "ci::bcd IL_0024", "apply": "ci::bcd IL_002B"},
+        "evidence": "ci::bcd IL_001E IL_0024 (0.01)"
+      },
+      {
+        "id": "ultimusMasterySkillPower", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*level",
+        "source": "account level bt.ultimusMasterySkillPower",
+        "loads": "bt::ultimusMasterySkillPower", "perLevel": 0.05,
+        "il": {"read": "ci::bcd IL_0038", "k": "ci::bcd IL_003E", "apply": "ci::bcd IL_0045"},
+        "evidence": "ci::bcd IL_0038 IL_003E (0.05)"
+      },
+      {
+        "id": "runeMasterMasterySkillPower", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*level",
+        "source": "account level bt.runeMasterMasterySkillPower",
+        "loads": "bt::runeMasterMasterySkillPower", "perLevel": 0.01,
+        "il": {"read": "ci::bcd IL_0052", "k": "ci::bcd IL_0058", "apply": "ci::bcd IL_005F"},
+        "evidence": "ci::bcd IL_0052 IL_0058 (0.01)"
+      },
+      {
+        "id": "bgChalAllMastery10", "scope": "multiplier", "op": "mul", "form": "value if flag",
+        "source": "background challenge flag bt.bgChal_allMastery_10",
+        "loads": "bt::bgChal_allMastery_10", "value": 1.1,
+        "il": {"read": "ci::bcd IL_0066", "k": "ci::bcd IL_006E", "apply": "ci::bcd IL_0073"},
+        "evidence": "ci::bcd IL_0066 IL_006E (1.1)"
+      },
+      {
+        "id": "map1Perk", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*perk",
+        "source": "map 1 with perk 7 equipped: ci.bis(7) percent",
+        "calls": "ci::bjn", "perLevel": 0.01,
+        "il": {"read": "ci::bcd IL_009A", "k": "ci::bcd IL_00A0", "apply": "ci::bcd IL_00A7"},
+        "evidence": "ci::bcd IL_007A (map 1) IL_008B (perk 7) IL_009A (ci::bjn) IL_00A0 (0.01)"
+      },
+      {
+        "id": "map2Perk", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*perk",
+        "source": "map 2 with perk 15 equipped: ci.bis(15) percent",
+        "calls": "ci::bjn", "perLevel": 0.01,
+        "il": {"read": "ci::bcd IL_00D3", "k": "ci::bcd IL_00D9", "apply": "ci::bcd IL_00E0"},
+        "evidence": "ci::bcd IL_00B0 (map 2) IL_00C2 (perk 15) IL_00D3 (ci::bjn) IL_00D9 (0.01)"
+      }
+    ],
+    "status": "verified",
+    "evidence": "ci::bcd IL_0000-IL_00E3; stored as cf.masteryPower by cf::bba"
+  },
+  "symbols": {
+    "sp": {
+      "meaning": "skill power of the hero instance (integer)",
+      "field": "cl::skillPower", "status": "verified",
+      "evidence": "cl::blr IL_0214 (rounded result); read as cl.skillPower by every skill, for example by::bag IL_031D"
+    },
+    "L": {
+      "meaning": "skill mastery level of the hero type, 0..10, shared by its copies",
+      "field": "cp::skillMasteryLevel", "status": "verified",
+      "evidence": "cl::blv IL_01A5 (prefabHero.heroData.skillMasteryLevel); cl::bme IL_020B (at most 10)"
+    },
+    "mp": {"meaning": "mastery power (float32)", "field": "cf::masteryPower", "status": "verified", "evidence": "ci::bcd IL_00E3 (masteryPower section); read as cf.masteryPower, for example by::zt IL_3326"},
+    "D": {"meaning": "skill duration points (integer)", "field": "cl::skillDuration", "status": "verified", "evidence": "cl::blt IL_007E (duration section)"},
+    "A": {
+      "meaning": "active time of a cast, seconds = cl::blv()",
+      "field": "cl::skillActiveTime", "il": "cl::bmo IL_0270", "status": "verified",
+      "evidence": "cl::bmo IL_026B (skillActiveMaxTime) IL_0270; cl::blv IL_0425 (activeTime section)"
+    },
+    "C": {
+      "meaning": "cooldown set by a cast, seconds = cl::blw()",
+      "field": "cl::skillCooldownTime", "il": "cl::bmo IL_027C", "status": "verified",
+      "evidence": "cl::bmo IL_0277 (skillCooldownMaxTime) IL_027C; cl::blw IL_0136 (cooldown section)"
+    },
+    "p": {
+      "meaning": "instant cooldown chance as a share (p% / 100), rolled once when the active time ends",
+      "il": "cl::Update IL_049E", "status": "verified",
+      "rollRange": {"value": 100, "il": "cl::Update IL_049C", "rule": "p = min(1, max(0, p%) / 100): the roll Random.Range(0, 100) < p% succeeds for p% of its 100 outcomes", "evidence": "cl::Update IL_049C (100) IL_049E (Random.Range(0, 100)) IL_04A4 (< p%)"},
+      "evidence": "cl::Update IL_049C (100) IL_049E (Random.Range(0, 100)) IL_04A4 (< p%) IL_04AA (cooldown 0.01 s)"
+    },
+    "r": {"meaning": "speed of the cooldown (1 without buffs)", "status": "verified", "evidence": "cl::Update IL_0146 (adjDeltaTime, read once into local 0 at the top since v17.1) IL_0834 IL_084C IL_0883 (× r) IL_0890 (cooldown − dt × r)"},
+    "W": {
+      "meaning": "wait from the end of the cooldown to the next attack on a valid target",
+      "formula": "0.5 / attSpeed", "status": "inferred",
+      "reason": "the cast happens inside the attack routine (cl::bmo IL_0212), which runs once per attack interval 1 / attSpeed; with targets always present the cooldown ends at a uniformly random point of that interval, so the mean wait is half of it. That holds for the hero stats; for the aura and mark tags the wait is measured on the waves played, where the attack timer runs only while the hero has a target (goals-waves.json targeting attackTimer, cl::Update IL_0CBD IL_0DBA): the time until a live enemy has been in range for the rest of the interval (tag-timing.ts; skills.json notModelled targetAvailability).",
+      "modelChoice": {
+        "formula": "W of an aura or mark hero = the mean over 64 ready times t_k = horizon × (k + 0.5) / 64 of the time from t_k until the hero has had a live enemy in range for need = interval × (1 − cycling / 2) game seconds, interval = 1 / attSpeed (float32) and cycling = min(1, kills per wave × waves × interval / horizon); the stream is the counted waves of the one-shot race (goals.json killRules.killShare.race), one after the other, each enemy alive from its spawn to the mean death arc of its lane, taken as periodic",
+        "samples": 64,
+        "reason": "the attack timer runs only while the hero has a target and starts again from 0 after each attack (goals-waves.json targeting attackTimer), so at the end of the cooldown a hero that has just fired on an enemy it kills stands at a uniform point of its interval (half an interval to go on average) for the share of the time it spends firing on its kills, and at 0 (a whole interval to go) otherwise; 64 ready times spread over the stream give the mean wait without drawing them. The instant roll is decremented in the frame it is set (cl.cs:2886: skillCooldownTime 0.01 when the roll skips the cooldown), so at 100 frames a second or fewer the skill is ready in the next frame: the same as a cooldown of 0."
+      }
+    },
+    "attSpeed": {
+      "meaning": "attacks per second of the hero (cl.attSpeed = cl::bkt(true)); one attack, and so one chance to cast, every 1 / attSpeed game seconds",
+      "field": "cl::attSpeed", "status": "verified",
+      "evidence": "cl::Update IL_0DBA (attack timer + adjDeltaTime) IL_0DD4 (cl.hhd = 1 / attSpeed, taken off the timer) IL_0E29 (cl::bmo once per attack)"
+    },
+    "hit": {"meaning": "per-hit damage of the hero after the weakness and boss multipliers", "status": "verified", "evidence": "cl::bmo IL_01F6 (the hit passed to by::zt)"},
+    "bfb": {"meaning": "energy of a new wave, ci::bfw()", "status": "verified", "evidence": "cq::bnw IL_0021 (ci::bfw)"},
+    "esub": {"meaning": "cf.avgEnergySuperUltraBonus", "status": "verified", "evidence": "cq::bnw IL_003B (cf.avgEnergySuperUltraBonus)"}
+  },
+  "forms": {
+    "field": {
+      "meaning": "the value of the field (a level, an aggregate or the result of a call) is added, multiplied, or is the starting value (base)",
+      "ops": {"add": ["add"], "mul": ["mul"], "base": []}
+    },
+    "perLevel*level": {
+      "meaning": "perLevel × the level of the field",
+      "ops": {"add": ["mul", "add"]}
+    },
+    "value if flag": {
+      "meaning": "value when the flag field is set",
+      "ops": {"add": ["add"], "mul": ["mul"]}
+    },
+    "value if style": {
+      "meaning": "value when the hero instance has the style (a negative value is a subtraction)",
+      "ops": {"add": ["add"], "mul": ["mul"]}
+    },
+    "value if map": {
+      "meaning": "value on that map with those perks",
+      "ops": {"mul": ["mul"]}
+    },
+    "round(perLevel*effect*level)": {
+      "meaning": "round(perLevel × cf.wavePerkEffect × level)",
+      "ops": {"add": ["mul", "mul", "add"]}
+    },
+    "event": {
+      "meaning": "the value of an event bonus while the event runs",
+      "ops": {"add": ["add"]}
+    },
+    "spell": {
+      "meaning": "a spell bonus while the spell is active (ci::bdg tier value)",
+      "ops": {"add": ["add"]}
+    },
+    "1 + perLevel*level": {
+      "meaning": "× (1 + perLevel × level)",
+      "ops": {"mul": ["mul", "add", "mul"]}
+    },
+    "1 + perLevel*perk": {
+      "meaning": "× (1 + perLevel × the perk value ci.bis)",
+      "ops": {"mul": ["mul", "add", "mul"]}
+    },
+    "1 + perLevel*slotLevel": {
+      "meaning": "× (1 + perLevel × the slot bonus ci.bit)",
+      "ops": {"mul": ["mul", "add", "mul"]}
+    },
+    "1 + perLevel*(level - 20)": {
+      "meaning": "× (1 + perLevel × (level − 20))",
+      "ops": {"mul": ["mul", "add", "mul"]}
+    },
+    "1 + perLevel*astral": {
+      "meaning": "× (1 + perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci.bfa())",
+      "ops": {"mul": ["mul", "mul", "mul", "add", "mul"]}
+    },
+    "1 - perLevel*astral": {
+      "meaning": "× (1 − perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci.bfa())",
+      "ops": {"mul": ["mul", "mul", "mul", "sub", "mul"]}
+    },
+    "round(perLevel*astral)": {
+      "meaning": "+ round(perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci.bfa())",
+      "ops": {"add": ["mul", "mul", "mul", "add"]}
+    },
+    "durationScale*D": {
+      "meaning": "D × the durationScale of the hero",
+      "ops": {"add": ["add"]}
+    },
+    "perLevel*L": {
+      "meaning": "perLevel × mastery level",
+      "ops": {"add": ["mul", "add"]}
+    },
+    "round(perLevel*mp*L)": {
+      "meaning": "round(perLevel × mastery power × mastery level)",
+      "ops": {"add": ["mul", "mul", "add"]}
+    },
+    "divide by value if style, not below the base": {
+      "meaning": "A / value when the instance has the style, at least the base active time",
+      "ops": {"div": ["div"]}
+    },
+    "1 - (min(field, value) - 1)": {
+      "meaning": "× (1 − (min(product, value) − 1)): reductions of one source add instead of multiplying, at most 90 %",
+      "ops": {"mul": ["sub", "sub", "mul"]}
+    },
+    "1 - (field - 1)": {
+      "meaning": "× (1 − (product − 1)): reductions of one source add instead of multiplying",
+      "ops": {"mul": ["sub", "sub", "mul"]}
+    },
+    "1 - perLevel*level": {
+      "meaning": "× (1 − perLevel × level)",
+      "ops": {"mul": ["mul", "sub", "mul"]}
+    },
+    "1 - perLevel*perk": {
+      "meaning": "× (1 − perLevel × the perk value ci.bis)",
+      "ops": {"mul": ["mul", "sub", "mul"]}
+    },
+    "1 - perLevel*effect*level": {
+      "meaning": "× (1 − perLevel × cf.wavePerkEffect × level)",
+      "ops": {"mul": ["mul", "mul", "sub", "mul"]}
+    },
+    "1 - perLevel*slotLevel": {
+      "meaning": "× (1 − perLevel × the slot bonus ci.bit)",
+      "ops": {"mul": ["mul", "sub", "mul"]}
+    },
+    "max(C, base - perLevel*level)": {
+      "meaning": "the cooldown is at least base − perLevel × level",
+      "ops": {"floor": ["mul", "sub"]}
+    }
+  },
+  "notModelled": [
+    {"id": "wavePerkCard", "reason": "the wave perk card terms (skill power, cooldown) belong to one run and the cards drawn in it, not to the account or the team."},
+    {"id": "event4", "reason": "the event type 4 skill power only applies while a time-limited event runs."},
+    {"id": "heroSpells", "reason": "hero skill power and skill cooldown spells are outside the model; their tiers (ci::bdg) only apply while a spell is active."}
+  ]
+}

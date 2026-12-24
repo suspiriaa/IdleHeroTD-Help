@@ -1,0 +1,599 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "The skill mastery of the 42 heroes. L is the mastery level of the hero type (0..10, save cp.skillMasteryLevel, shared by its copies), mp the mastery power (skill-power.json masteryPower). A term is perLevel × L, times mp where form says so (forms), times per (pers).",
+    "applies names what the term changes; its entry lists the sinks where the game stores or applies it. sink is that instruction for each term, perIl the load (or the accumulating store) of what per counts.",
+    "duplicates says how copies combine (skills.json duplicateRules, plus type here); duplicatesIl is the instruction that decides it.",
+    "rules holds the unlock, level and ascension rules every entry follows (unlockRank, resetOnAscension). Arithmetic is float32: the round forms are ci::bby of a float32 product (skill-power.json arithmetic).",
+    "when names when a term acts (whens); a term of also takes the when of its entry unless it names its own. The stat methods read by the expected DPS cl::bkq take a switch that leaves every buff out (whens liveHits): a term behind it reaches live hits only, never the damage goal or the offline clear test."
+  ],
+  "forms": {
+    "perLevel*mp*L": "perLevel × mastery power × level",
+    "round(perLevel*mp*L)": "perLevel × mastery power × level, rounded with ci::bby (perLevel 1: round(L·mp))",
+    "roundEven(perLevel*mp*L)": "perLevel × mastery power × level in float32, widened to double and rounded half to even with System.Math.Round",
+    "perLevel*L": "perLevel × level, without the mastery power",
+    "perLevel*(L - 1)*mp": "perLevel × (level − 1) × mastery power",
+    "uniform(lo, 1 + perLevel*mp*L)": "a float drawn uniformly between lo and 1 + perLevel·mp·L at each cast",
+    "uniform(lo, perLevel*mp*L)": "a float drawn uniformly between lo and perLevel·mp·L on each hit"
+  },
+  "pers": {
+    "none": "nothing more: the term is perLevel·(mp·)L",
+    "wave": "times the wave number (bt.onWaveNum)",
+    "kills": "per kill: a kill counter of the window, or an accumulator raised at each kill (by::zt)",
+    "seconds": "an accumulator raised once per second (by::Update, cl::Update)",
+    "casts": "an accumulator raised at each cast (cl::bmo)",
+    "hits": "times the consecutive hits on the same enemy",
+    "enemies": "times a number of enemies (in range or cleaved)",
+    "strikes": "times the earlier strikes of the cast on that enemy",
+    "teleports": "times the teleports the enemy took (by.hbw)",
+    "distance": "times the distance to the target"
+  },
+  "whens": {
+    "window": {"meaning": "while the skill of the hero is active (cl.skillActiveTime > 0), or while a buff its cast wrote on another hero lasts"},
+    "cast": {"meaning": "at the cast (cl::bmo) or on the hit of the cast (by::zt)"},
+    "aura": {"meaning": "while the aura of the hero is active over the enemy (by::bag, by::Update)"},
+    "always": {"meaning": "whenever the hero is placed, active or not (its own skill timers, cl::Update)"},
+    "liveHits": {
+      "meaning": "on every live hit of the hero while its mastery level is above 0, active or not: the crit fields cl::bko stores with the switch of the stat methods set to true, which the live crit roll of by::zt reads. The expected DPS cl::bkq calls the same methods with false, so the damage goal and the offline clear test leave the term out.",
+      "il": {"expected": "cl::bkq IL_00B2", "live": "cl::bko IL_0043", "store": "cl::bko IL_0049", "roll": "by::zt IL_01BB", "switch": "cl::bli IL_0077", "refresh": "cl::bmo IL_04F9"},
+      "evidence": "cl::bkq IL_00B2 (false) IL_00B3 (cl::bli); cl::bko IL_0043 (true) IL_0044 (cl::bli) IL_0049 (cl.ultraCritDmg); cl::bli IL_0077 (the switch on the argument loaded at IL_0076: false skips to IL_0159); by::zt IL_01AF-IL_01C5 (the live ultra roll × cl.ultraCritDmg, IL_01BB); cl::bmo IL_04BC (heroId 36) IL_04F9 (a praetorian cast with mastery above 0 refreshes cl::bko)",
+      "status": "verified"
+    }
+  },
+  "applies": {
+    "bleedPerSecond": {"meaning": "bleed per second, a multiple of the hit, for 3 ticks", "sinks": ["by::hdu"]},
+    "consecutiveHitDamage": {"meaning": "hit multiplier per consecutive hit", "sinks": ["cl::bmo V_1"]},
+    "firstHitDamage": {"meaning": "skill hit multiplier", "sinks": ["by::zt"]},
+    "bonusSkillHits": {"meaning": "further hits that get the skill multiplier", "sinks": ["cl::ninjaMasteryNumBonusHits"]},
+    "executeThreshold": {"meaning": "added to the execute threshold", "sinks": ["cl::bmo V_32"]},
+    "damagePerExecute": {"meaning": "damage multiplier per execute", "sinks": ["cl::bkr"]},
+    "attackSpeedPerExecute": {"meaning": "attack speed multiplier per execute", "sinks": ["cl::bkt"]},
+    "damagePerKill": {"meaning": "damage multiplier per kill", "sinks": ["cl::bkr"]},
+    "tickDamagePerEnemy": {"meaning": "tick multiplier per enemy in range", "sinks": ["cl::Update V_5"]},
+    "splashPerConsecutiveHit": {"meaning": "splash added per consecutive hit", "sinks": ["by::zt V_8"]},
+    "superCritDamagePerKill": {"meaning": "super crit damage multiplier per kill", "sinks": ["cl::ble"]},
+    "cleaveDamagePerEnemy": {"meaning": "cleave multiplier per enemy cleaved", "sinks": ["cl::bmo V_39"]},
+    "stunSeconds": {"meaning": "stun time of a slammed enemy", "sinks": ["by::hdw"]},
+    "damageOnSlowed": {"meaning": "hit multiplier on slowed enemies", "sinks": ["by::zt"]},
+    "repeatStrikeDamage": {"meaning": "strike multiplier per earlier strike on the enemy", "sinks": ["cl/ck::MoveNext V_8"]},
+    "superCritChance": {"meaning": "super crit chance, percentage points", "sinks": ["cl::blc"]},
+    "superCritDamage": {"meaning": "super crit damage multiplier", "sinks": ["cl::ble", "cl::necromancerMasterySuperCritDmg"]},
+    "damageTakenPerSecond": {"meaning": "damage taken growth per second", "sinks": ["by::hdy", "by::hea"]},
+    "damagePerSecond": {"meaning": "damage multiplier growth per second of the buff", "sinks": ["cl::druidMasteryDmgBonus"]},
+    "damageTakenWhileStunned": {"meaning": "damage taken multiplier while stunned", "sinks": ["by::zt"]},
+    "activeSeconds": {"meaning": "seconds added to the active time", "sinks": ["cl::blv"]},
+    "tripleShotChance": {"meaning": "triple shot chance in percent", "sinks": ["cl::wizardMasteryTripleShotChance"]},
+    "damageTakenWhileConfused": {"meaning": "damage taken multiplier while confused", "sinks": ["by::zt"]},
+    "backSpeed": {"meaning": "walk-back speed multiplier", "sinks": ["by::hdc"]},
+    "ultraCritChancePerKill": {"meaning": "ultra crit chance per kill", "sinks": ["cl::battlemageMasteryUltraCritChance"]},
+    "critDamagePerKill": {"meaning": "crit damage per kill", "sinks": ["cl::spelldancerMasteryCritDmg"]},
+    "damageTakenPerTeleport": {"meaning": "damage taken multiplier per teleport", "sinks": ["by::zt"]},
+    "instantCooldownChance": {"meaning": "instant cooldown chance in percent", "sinks": ["cl::warlockMasteryInstantCdChance", "cl::Update V_2"]},
+    "splashPerSecond": {"meaning": "splash growth per second of the buff", "sinks": ["cl::templarMasterySplashBonus"]},
+    "critDamage": {"meaning": "crit damage multiplier", "sinks": ["cl::necromancerMasteryCritDmg"]},
+    "ultraCritDamage": {"meaning": "ultra crit damage multiplier", "sinks": ["cl::necromancerMasteryUltraCritDmg", "cl::bli", "cl::titanMasteryUltraCritDmg", "by::zt"]},
+    "castHitMultiplier": {"meaning": "the cast hit is replaced by itself × the value and given to the neighbours", "sinks": ["by::zt"]},
+    "markMultiplier": {"meaning": "multiplier of the mark value", "sinks": ["by::hunterSkillGoldAmt"]},
+    "extraMarks": {"meaning": "further enemies marked", "sinks": ["cl::bmo V_26"]},
+    "bleedPerTick": {"meaning": "bleed multiplier growth per tick", "sinks": ["by::hed"]},
+    "killExpPerWave": {"meaning": "multiplier of the mark per wave", "sinks": ["by::archerSkillExpAmt"]},
+    "nextWaveEnergy": {"meaning": "energy added to the next wave", "sinks": ["cf::arbalestMasteryEnergy"]},
+    "killGoldPerKill": {"meaning": "kill gold accumulator", "sinks": ["cl::rogueMasteryGold"]},
+    "killExpPerKill": {"meaning": "kill exp accumulator", "sinks": ["cl::ballistaMasteryExp"]},
+    "hitGoldPerConsecutiveHit": {"meaning": "hit gold multiplier per consecutive hit", "sinks": ["by::zt V_41"]},
+    "bossHitGold": {"meaning": "boss hit gold share", "sinks": ["by::zt V_41"]},
+    "powerMageEnergyPerKill": {"meaning": "power mage energy accumulator", "sinks": ["cl::captainMasteryPowerMageEnergy"]},
+    "damagePerDistance": {"meaning": "hit multiplier per unit of distance", "sinks": ["cl::bmo V_1"]},
+    "distanceScale": {"meaning": "divisor of the distance term", "sinks": ["cl::bmo V_35"]},
+    "ultraCritChance": {"meaning": "ultra crit chance, percentage points", "sinks": ["cl::blg", "cl::titanMasteryUltraCritChance"]},
+    "ultraGoldPerKill": {"meaning": "ultra gold accumulator", "sinks": ["cl::sovereignMasteryUltraGold"]},
+    "upperBoundChance": {"meaning": "chance in percent that the rolls take their upper bounds", "sinks": ["UnityEngine.Random::Range"]},
+    "extraStrikes": {"meaning": "further enemies struck by each skill hit", "sinks": ["cl::bmo V_42"]},
+    "superExpPerKill": {"meaning": "super exp accumulator", "sinks": ["cl::veteranMasterySuperExp"]}
+  },
+  "rules": {
+    "rule": "Every mastery effect is perLevel × mp × L of its hero type (or the stated form); L comes from the save. Progress towards the next level needs hero rank 2000 or more (and rankForLevel); ascension sets L to 0 and gives one level back each time the rank reaches rankForLevel again.",
+    "unlockRank": {
+      "value": 2000, "il": "ci::bcc IL_0003",
+      "gates": ["by::zt IL_06FA", "by::zt IL_0914", "cl::bmo IL_0667"],
+      "evidence": "ci::bcc IL_0003 (2000 for level 0); every progress call checks rank >= 2000 first, for example by::zt IL_06FA IL_06FF IL_0708 (cl::bme), cl::bmo IL_0667 IL_067B; cl::bme IL_0058 (rank >= ci.bbt(level))"
+    },
+    "rankForLevel": {
+      "values": [2000, 2100, 2250, 2400, 2550, 2700, 2900, 3100, 3300, 3500],
+      "il": "ci::bcc IL_0003",
+      "evidence": "ci::bcc IL_0003 IL_000D IL_0017 IL_0021 IL_002B IL_0035 IL_003F IL_0049 IL_0053 IL_005E"
+    },
+    "maxLevel": {"value": 10, "il": "cl::bme IL_020B", "evidence": "cl::bme IL_0201 IL_020B (10) IL_020D (no level-up at 10) IL_0228"},
+    "resetOnAscension": {"value": 0, "il": "cu::ascendHero IL_006F", "evidence": "cu::ascendHero IL_0046 (rank) IL_006F (0) IL_0075 (cp.skillMasteryLevel)"},
+    "restoreAfterAscension": {
+      "rule": "one level comes back each time the rank reaches rankForLevel of the current level, while the completions allow it",
+      "evidence": "cl::bmd IL_030D (rank) IL_0322 (level) IL_032C (ci::bcc) IL_0341 (skillMasteryTotalCompletions)"
+    },
+    "status": "verified"
+  },
+  "mastery": {
+    "militia": {
+      "formula": "each enemy the cast hits also bleeds for 3 ticks, one per second, of (that hit) × 2·mp·L; a larger bleed replaces a smaller one",
+      "when": "cast", "applies": "bleedPerSecond", "perLevel": 2, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "by::zt IL_0243",
+      "sink": "by::zt IL_028B", "duplicates": "max", "duplicatesIl": "by::zt IL_027F",
+      "ticks": {"value": 3, "il": "by::zt IL_0282"},
+      "evidence": "by::zt IL_0228 (heroId 0) IL_0243 (2) IL_027A IL_027F (kept when larger) IL_0282 (3 ticks) IL_028B; by::Update IL_06E8-IL_072B (one tick per second)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "viking": {
+      "formula": "while active, each consecutive hit on the same enemy deals × (1 + 0.01·mp·L·n), n = consecutive hits up to 500",
+      "when": "window", "applies": "consecutiveHitDamage", "perLevel": 0.01, "form": "perLevel*mp*L", "mp": true, "per": "hits",
+      "il": "cl::bmo IL_1558", "sink": "cl::bmo IL_1592", "perIl": "cl::bmo IL_1580", "duplicates": "sum",
+      "maxHits": {"value": 500, "il": "cl::bmo IL_1540"},
+      "dependsOn": ["consecutiveHits"],
+      "evidence": "cl::bmo IL_14DC (heroId 1) IL_1540 (n ≤ 500) IL_1558 (0.01) IL_1580 (n) IL_1592 (the hit)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "ninja": {
+      "formula": "skill hits × (1 + 0.25·mp·L); round(L·mp) further hits on the same target also get the skill multiplier",
+      "when": "window", "applies": "firstHitDamage", "perLevel": 0.25, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "by::zt IL_02F0",
+      "sink": "by::zt IL_031E", "duplicates": "sum",
+      "evidence": "by::zt IL_02EB (1) IL_02F0 (0.25) IL_031E",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "bonusSkillHits", "perLevel": 1, "form": "round(perLevel*mp*L)", "mp": true, "per": "none", "il": "cl::bmo IL_15ED",
+          "sink": "cl::bmo IL_15DD", "duplicates": "sum",
+          "evidence": "cl::bmo IL_15DD-IL_1608: cl.ninjaMasteryNumBonusHits < round(L·mp)"
+        }
+      ]
+    },
+    "assassin": {
+      "formula": "threshold + 0.01·L; per execute in the window, damage × (1 + 0.5·mp·L·n) and attack speed × (1 + 0.05·L·n), n reset at the window end",
+      "when": "window", "applies": "executeThreshold", "perLevel": 0.01, "form": "perLevel*L", "mp": false, "per": "none", "il": "cl::bmo IL_168E",
+      "sink": "cl::bmo IL_1695", "duplicates": "sum",
+      "evidence": "cl::bmo IL_1683 (L) IL_168E (0.01) IL_1695 (the threshold)",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "damagePerExecute", "perLevel": 0.5, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "cl::bkr IL_034F",
+          "sink": "cl::bkr IL_0389", "perIl": "cl::bkr IL_0377", "duplicates": "sum",
+          "dependsOn": ["killRateDependent"],
+          "evidence": "cl::bkr IL_034A (1) IL_034F (0.5) IL_0377 (cl.assassinMasteryNumExecutes) IL_0389"
+        },
+        {
+          "applies": "attackSpeedPerExecute", "perLevel": 0.05, "form": "perLevel*L", "mp": false, "per": "kills", "il": "cl::bkt IL_015D",
+          "sink": "cl::bkt IL_0183", "perIl": "cl::bkt IL_017A", "duplicates": "sum",
+          "dependsOn": ["killRateDependent"],
+          "evidence": "cl::bkt IL_0158 (1) IL_015D (0.05) × L × cl.assassinMasteryNumExecutes (IL_017A), no mastery power"
+        }
+      ]
+    },
+    "peacekeeper": {
+      "formula": "damage × (1 + 0.25·mp·L·k), k = kills in the window",
+      "when": "window", "applies": "damagePerKill", "perLevel": 0.25, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "cl::bkr IL_03B9",
+      "sink": "cl::bkr IL_03F3", "perIl": "cl::bkr IL_03E1", "duplicates": "sum",
+      "dependsOn": ["killRateDependent"],
+      "evidence": "cl::bkr IL_03B4 (1) IL_03B9 (0.25) × cl.peacekeeperMasteryNumKills (IL_03E1)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "samurai": {
+      "formula": "tick damage × (1 + 0.2·mp·n·L), n = enemies in range",
+      "when": "window", "applies": "tickDamagePerEnemy", "perLevel": 0.2, "form": "perLevel*mp*L", "mp": true, "per": "enemies",
+      "il": "cl::Update IL_0783", "sink": "cl::Update IL_07B9", "perIl": "cl::Update IL_0793", "duplicates": "sum",
+      "dependsOn": ["enemyCountDependent"],
+      "evidence": "cl::Update IL_074B (enemies in range) IL_077E (1) IL_0783 (0.2) IL_0793 (n) IL_07B9",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "paladin": {
+      "formula": "splash + 0.01·mp·L per consecutive hit on the same enemy (up to 500)",
+      "when": "window", "applies": "splashPerConsecutiveHit", "perLevel": 0.01, "form": "perLevel*mp*L", "mp": true, "per": "hits",
+      "il": "by::zt IL_0C94", "sink": "by::zt IL_0CC6", "perIl": "by::zt IL_0CB8", "duplicates": "sum",
+      "maxHits": {"value": 500, "il": "cl::bmo IL_1762"},
+      "dependsOn": ["consecutiveHits"],
+      "evidence": "by::zt IL_0C94 (0.01) IL_0CB8 (cl.paladinMasteryConsecHits) IL_0CC6; cl::bmo IL_1762 (n ≤ 500)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "gladiator": {
+      "formula": "super crit damage × (1 + 0.35·mp·L·n), n = kills in the window",
+      "when": "window", "applies": "superCritDamagePerKill", "perLevel": 0.35, "form": "perLevel*mp*L", "mp": true, "per": "kills",
+      "il": "cl::ble IL_00D3", "sink": "cl::ble IL_0105", "perIl": "cl::ble IL_00FB", "duplicates": "sum",
+      "dependsOn": ["killRateDependent"],
+      "evidence": "cl::ble IL_00CE (1) IL_00D3 (0.35) × cl.gladiatorSkillKills (IL_00FB)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "berserker": {
+      "formula": "cleave hits × (1 + 0.1·mp·n·L), n = enemies cleaved",
+      "when": "window", "applies": "cleaveDamagePerEnemy", "perLevel": 0.1, "form": "perLevel*mp*L", "mp": true, "per": "enemies",
+      "il": "cl::bmo IL_1B09", "sink": "cl::bmo IL_1B3F", "perIl": "cl::bmo IL_1B19", "duplicates": "sum",
+      "dependsOn": ["enemyCountDependent"],
+      "evidence": "cl::bmo IL_1ACE (count) IL_1B04 (1) IL_1B09 (0.1) IL_1B19 (n) IL_1B3F",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "chieftan": {
+      "formula": "slammed enemies are stunned 0.5·L s (immuneLimit applies); the chieftan hits on slowed enemies deal × (1 + 1.5·mp·L)",
+      "when": "cast", "applies": "stunSeconds", "perLevel": 0.5, "form": "perLevel*L", "mp": false, "per": "none", "il": "by::zt IL_046B",
+      "sink": "by::zt IL_0487", "duplicates": "latest", "duplicatesIl": "by::zt IL_0487",
+      "dependsOn": ["crowdControlEffect"],
+      "evidence": "by::zt IL_0450 (immuneLimit) IL_046B (0.5) × L IL_0487 (by.hch), no mastery power",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "damageOnSlowed", "perLevel": 1.5, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "by::zt IL_0D27",
+          "sink": "by::zt IL_0D55", "duplicates": "sum",
+          "evidence": "by::zt IL_0D12 (slowed) IL_0D22 (1) IL_0D27 (1.5) IL_0D55"
+        }
+      ]
+    },
+    "champion": {
+      "formula": "repeat strikes on the same enemy × (1 + 0.25·mp·L·n), n = earlier strikes on it (at most 100 since v17.1), in double",
+      "when": "cast", "applies": "repeatStrikeDamage", "perLevel": 0.25, "form": "perLevel*mp*L", "mp": true, "per": "strikes",
+      "il": "cl/ck::MoveNext IL_0099",
+      "factorIl": "cl/ck::MoveNext IL_019D", "sink": "cl/ck::MoveNext IL_01B8", "perIl": "cl/ck::MoveNext IL_01A3", "duplicates": "sum",
+      "callSite": "cl/cj::MoveNext IL_01FF",
+      "dependsOn": ["enemyCountDependent"],
+      "evidence": "cl/ck::MoveNext IL_0099-IL_00C5 (cl/ck.hgf = 0.25 × cf.masteryPower × L in double, once per cast: IL_0099 the 0.25) IL_019D (hgf read at each strike) IL_0193-IL_01B8 (the strike × (1 + hgf × n) in double) IL_01A3 (n = cl/ck.hgc[enemy], the strikes so far on that enemy) IL_01BA-IL_01D8 (n grows only below 100, IL_01C3; new in v17.1); started by cl::bmr from cl/cj::MoveNext IL_01FF",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "warlord": {
+      "formula": "super crit chance + round(5·mp·L), super crit damage × (1 + mp·L)",
+      "when": "window", "applies": "superCritChance", "perLevel": 5, "form": "round(perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::blc IL_00A3", "sink": "cl::blc IL_00D0", "duplicates": "sum",
+      "evidence": "cl::blc IL_00A3 (5) IL_00CA (rounded) IL_00D0",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "superCritDamage", "perLevel": 1, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "cl::ble IL_0136",
+          "sink": "cl::ble IL_0160", "duplicates": "sum",
+          "evidence": "cl::ble IL_0131 (1) IL_0136 (1) IL_0160"
+        }
+      ]
+    },
+    "apprentice": {
+      "formula": "a slowed enemy takes damage × (1 + h); h grows by 0.01·mp·L per second up to mp·L",
+      "when": "aura", "applies": "damageTakenPerSecond", "perLevel": 0.01, "form": "perLevel*mp*L", "mp": true, "per": "seconds",
+      "il": "by::Update IL_079F", "sink": "by::Update IL_07CB", "perIl": "by::Update IL_07CB", "duplicates": "type",
+      "duplicatesIl": "by::Update IL_07BE",
+      "cap": {"value": 100, "il": "by::Update IL_07FB"},
+      "evidence": "by::Update IL_06D2 (each second) IL_079F (0.01) IL_07CB (by.hcj) IL_07D0 (0.01) IL_07FB (cap 100 steps = mp·L); by::zt IL_1312 (read on every hit)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "druid": {
+      "formula": "a second damage multiplier on the buffed heroes that grows by 0.02·mp·L per second of the buff, no cap; a cast of any druid resets it (cl::bmo IL_0727)",
+      "when": "window", "applies": "damagePerSecond", "perLevel": 0.02, "form": "perLevel*mp*L", "mp": true, "per": "seconds",
+      "il": "cl::Update IL_0B86", "sink": "cl::Update IL_0BB2", "perIl": "cl::Update IL_0BB2", "duplicates": "type",
+      "duplicatesIl": "cl::Update IL_0BA5",
+      "evidence": "cl::Update IL_0B86 (0.02) added each second to cl.druidMasteryDmgBonus (IL_0BB2); cl::bmo IL_0727 (reset at the cast)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "sorcerer": {
+      "formula": "stunned enemies take × (1 + 0.2·mp·L); the active time (stun time) + 0.5·L s",
+      "when": "cast", "applies": "damageTakenWhileStunned", "perLevel": 0.2, "form": "perLevel*mp*L", "mp": true, "per": "none",
+      "il": "by::zt IL_13A9", "sink": "by::zt IL_13DB", "duplicates": "type", "duplicatesIl": "by::zt IL_13C4",
+      "evidence": "by::zt IL_137B (stunned) IL_13A4 (1) IL_13A9 (0.2) IL_13DB",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "activeSeconds", "perLevel": 0.5, "form": "perLevel*L", "mp": false, "per": "none", "il": "cl::blv IL_01B6",
+          "sink": "cl::blv IL_01D3", "duplicates": "sum",
+          "evidence": "cl::blv IL_0186 (heroId 14) IL_01B6 (0.5) × L IL_01D3, no mastery power"
+        }
+      ]
+    },
+    "witch": {
+      "formula": "a cursed enemy takes a further × (1 + h); h grows by 0.02·mp·L per second up to 2·mp·L",
+      "when": "aura", "applies": "damageTakenPerSecond", "perLevel": 0.02, "form": "perLevel*mp*L", "mp": true, "per": "seconds",
+      "il": "by::Update IL_0849", "sink": "by::Update IL_0875", "perIl": "by::Update IL_0875", "duplicates": "type",
+      "duplicatesIl": "by::Update IL_0868",
+      "cap": {"value": 100, "il": "by::Update IL_08A5"},
+      "evidence": "by::Update IL_0849 (0.02) IL_0875 (by.hcl) IL_087A (0.02) IL_08A5 (cap 100 steps = 2·mp·L); by::zt IL_1356",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "wizard": {
+      "formula": "round(5·mp·L) % chance of a triple shot for the buffed heroes",
+      "when": "window", "applies": "tripleShotChance", "perLevel": 5, "form": "round(perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::bmo IL_084E", "sink": "cl::bmo IL_087A", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_087A",
+      "evidence": "cl::bmo IL_084E (5) IL_0875 (rounded) IL_087A (written on each hero in range)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "elementalist": {
+      "formula": "confused enemies take × (1 + 0.15·mp·L) and walk back × (1 + 0.1·L) faster",
+      "when": "cast", "applies": "damageTakenWhileConfused", "perLevel": 0.15, "form": "perLevel*mp*L", "mp": true, "per": "none",
+      "il": "by::zt IL_140B", "sink": "by::zt IL_143D", "duplicates": "type", "duplicatesIl": "by::zt IL_1426",
+      "evidence": "by::zt IL_13DD (confused) IL_1406 (1) IL_140B (0.15) IL_143D",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "backSpeed", "perLevel": 0.1, "form": "perLevel*L", "mp": false, "per": "none", "il": "by::bai IL_01D3",
+          "sink": "by::bai IL_01F5", "duplicates": "type", "duplicatesIl": "by::bai IL_01E7",
+          "evidence": "by::bai IL_01CE (1) IL_01D3 (0.1) × L IL_01F5, no mastery power"
+        }
+      ]
+    },
+    "battlemage": {
+      "formula": "a buffed hero gains + 0.2·mp·L ultra crit chance per kill it lands, up to 40·mp·L; the sum is rounded half up where cl::blg reads it, and cleared when the buff ends",
+      "when": "window", "applies": "ultraCritChancePerKill", "perLevel": 0.2, "form": "perLevel*mp*L", "mp": true, "per": "kills",
+      "il": "by::zt IL_2F4D", "sink": "by::zt IL_2F90", "perIl": "by::zt IL_2F90", "duplicates": "type", "duplicatesIl": "by::zt IL_2F68",
+      "roundIl": "cl::blg IL_0106",
+      "cap": {"value": 200, "il": "by::zt IL_2F7C"},
+      "dependsOn": ["killRateDependent"],
+      "evidence": "by::zt IL_2F25 (killer buffed) IL_2F4D (0.2) IL_2F7C (cap 200 steps) IL_2F90; cl::blg IL_0101 IL_0106 (ci::bby when read); cl::Update IL_09DC (cleared at the buff end)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "spelldancer": {
+      "formula": "every buffed hero gains + 0.03·mp·L crit damage per kill of the team, up to 6·mp·L; a cast resets it (cl::bmo IL_0A39)",
+      "when": "window", "applies": "critDamagePerKill", "perLevel": 0.03, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "by::zt IL_31E3",
+      "sink": "by::zt IL_3228", "perIl": "by::zt IL_3228", "duplicates": "type", "duplicatesIl": "by::zt IL_31FE",
+      "cap": {"value": 200, "il": "by::zt IL_3215"},
+      "dependsOn": ["killRateDependent"],
+      "evidence": "by::zt IL_31D7 (buffed) IL_31E3 (0.03) IL_3215 (cap 200 steps) IL_3228",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "skymage": {
+      "formula": "teleported enemies take × (1 + 0.3·mp·L·n), n = times teleported",
+      "when": "cast", "applies": "damageTakenPerTeleport", "perLevel": 0.3, "form": "perLevel*mp*L", "mp": true, "per": "teleports",
+      "il": "by::zt IL_1469", "sink": "by::zt IL_14A3", "perIl": "by::zt IL_1491", "duplicates": "type", "duplicatesIl": "by::zt IL_1484",
+      "dependsOn": ["enemyCountDependent"],
+      "evidence": "by::zt IL_1464 (1) IL_1469 (0.3) IL_1491 (by.hbw, times teleported) IL_14A3",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "warlock": {
+      "formula": "the buffed heroes get + round(3·mp·L) % instant cooldown chance",
+      "when": "window", "applies": "instantCooldownChance", "perLevel": 3, "form": "round(perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::bmo IL_0B29", "sink": "cl::bmo IL_0B55", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0B55",
+      "evidence": "cl::bmo IL_0B29 (3) IL_0B50 (rounded) IL_0B55; read by cl::Update IL_03F9",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "templar": {
+      "formula": "splash of the buffed heroes + 0.01·mp·L per second of the buff; a cast resets it (cl::bmo IL_0C18)",
+      "when": "window", "applies": "splashPerSecond", "perLevel": 0.01, "form": "perLevel*mp*L", "mp": true, "per": "seconds",
+      "il": "cl::Update IL_0BEF", "sink": "cl::Update IL_0C1B", "perIl": "cl::Update IL_0C1B", "duplicates": "type",
+      "duplicatesIl": "cl::Update IL_0C0E",
+      "evidence": "cl::Update IL_0BEF (0.01) added each second to cl.templarMasterySplashBonus (IL_0C1B); cl::bmo IL_0C18 (reset at the cast)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "necromancer": {
+      "formula": "crit, super crit and ultra crit damage of the buffed heroes × uniform(1.05, 1 + 0.25·mp·L), uniform(1.03, 1 + 0.15·mp·L), uniform(1.01, 1 + 0.05·mp·L)",
+      "when": "window", "applies": "critDamage", "perLevel": 0.25, "form": "uniform(lo, 1 + perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::bmo IL_0D3F", "sink": "cl::bmo IL_0D59", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0D59",
+      "lo": {"value": 1.05, "il": "cl::bmo IL_0D35"},
+      "evidence": "cl::bmo IL_0D35 (1.05) IL_0D3A (1) IL_0D3F (0.25) IL_0D54 (Random.Range) IL_0D59",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "superCritDamage", "perLevel": 0.15, "form": "uniform(lo, 1 + perLevel*mp*L)", "mp": true, "per": "none", "il": "cl::bmo IL_0D6A",
+          "sink": "cl::bmo IL_0D84", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0D84",
+          "lo": {"value": 1.03, "il": "cl::bmo IL_0D60"},
+          "evidence": "cl::bmo IL_0D60 (1.03) IL_0D65 (1) IL_0D6A (0.15) IL_0D7F (Random.Range) IL_0D84"
+        },
+        {
+          "applies": "ultraCritDamage", "perLevel": 0.05, "form": "uniform(lo, 1 + perLevel*mp*L)", "mp": true, "per": "none", "il": "cl::bmo IL_0D95",
+          "sink": "cl::bmo IL_0DAF", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0DAF",
+          "lo": {"value": 1.01, "il": "cl::bmo IL_0D8B"},
+          "evidence": "cl::bmo IL_0D8B (1.01) IL_0D90 (1) IL_0D95 (0.05) IL_0DAA (Random.Range) IL_0DAF"
+        }
+      ]
+    },
+    "scout": {
+      "formula": "the cast hit becomes cast hit × 2.5·mp·L (it replaces the hit, it is not an extra hit), and every other enemy within the radius takes that same hit",
+      "when": "cast", "applies": "castHitMultiplier", "perLevel": 2.5, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "by::zt IL_0981",
+      "sink": "by::zt IL_09E4", "duplicates": "sum",
+      "radius": {"value": 4, "il": "by::zt IL_0974"},
+      "evidence": "by::zt IL_0974 (radius cl::bms(4)) IL_0981 (2.5) IL_09AE (the new hit) IL_09DB (the target itself) IL_09E4 (its hit replaced) IL_0A24 (the hit on each neighbour)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "hunter": {
+      "formula": "the mark is × (1 + 0.1·mp·L); round(L·mp) further unmarked enemies near the target are marked too",
+      "when": "cast", "applies": "markMultiplier", "perLevel": 0.1, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "cl::bmo IL_104F",
+      "sink": "cl::bmo IL_107D", "duplicates": "each", "duplicatesIl": "cl::bmm IL_000B",
+      "evidence": "cl::bmo IL_104A (1) IL_104F (0.1) IL_1077 (× the mark) IL_107D",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "extraMarks", "perLevel": 1, "form": "round(perLevel*mp*L)", "mp": true, "per": "none", "il": "cl::bmo IL_10AF",
+          "sink": "cl::bmo IL_10CA", "duplicates": "each", "duplicatesIl": "cl::bmm IL_000B",
+          "radius": {"value": 4, "il": "cl::bmo IL_10CD"},
+          "evidence": "cl::bmo IL_10AF-IL_10C5 (round(L·mp)) IL_10CA IL_10CD (radius cl::bms(4))"
+        }
+      ]
+    },
+    "forester": {
+      "formula": "tick k of a bleed × (1 + 0.25·mp·L·(k − 1))",
+      "when": "window", "applies": "bleedPerTick", "perLevel": 0.25, "form": "perLevel*mp*L", "mp": true, "per": "seconds", "il": "by::Update IL_0630",
+      "sink": "by::Update IL_065C", "perIl": "by::Update IL_065C", "duplicates": "type", "duplicatesIl": "by::Update IL_064F",
+      "evidence": "by::Update IL_060F-IL_065C (× (1 + by.hco), by.hco + 0.25·mp·L per tick)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "archer": {
+      "formula": "the mark is × (1 + 0.0002·mp·L·wave), halved against the Training Dummy",
+      "when": "cast", "applies": "killExpPerWave", "perLevel": 0.0002, "form": "perLevel*mp*L", "mp": true, "per": "wave", "il": "cl::bmo IL_11DD",
+      "sink": "cl::bmo IL_123A", "perIl": "cl::bmo IL_1209", "duplicates": "each", "duplicatesIl": "cl::bmm IL_0024",
+      "factor": {"value": 0.5, "il": "cl::bmo IL_1222"},
+      "dependsOn": ["wave"],
+      "evidence": "cl::bmo IL_11DD (0.0002) IL_1209 (bt.onWaveNum) IL_1222 (0.5 against enemyClass 4) IL_123A",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "ranger": {
+      "formula": "ultra crits of skill hits × (1 + uniform(1, 5·mp·L))",
+      "when": "window", "applies": "ultraCritDamage", "perLevel": 5, "form": "uniform(lo, perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "by::zt IL_0E09", "sink": "by::zt IL_0E46", "duplicates": "sum",
+      "lo": {"value": 1, "il": "by::zt IL_0E04"},
+      "evidence": "by::zt IL_0E04 (1) IL_0E09 (5) IL_0E2C (Random.Range) IL_0E34 (1 +) IL_0E46",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "arbalest": {
+      "formula": "each cast adds round(5·mp·L) to the energy of the next wave",
+      "when": "cast", "applies": "nextWaveEnergy", "perLevel": 5, "form": "roundEven(perLevel*mp*L)", "mp": true, "per": "casts", "il": "cl::bmo IL_12DB",
+      "sink": "cl::bmo IL_1309", "perIl": "cl::bmo IL_1309", "duplicates": "sum",
+      "evidence": "cl::bmo IL_12D6 (cf.arbalestMasteryEnergy) IL_12DB (5) IL_1302-IL_1303 (rounded: conv.r8 and System.Math.Round, half to even in double since v17.1; ci::bbp, half up on a float, before) IL_1308 (added) IL_1309, paid by cf::bbd",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "sniper": {
+      "formula": "own instant cooldown chance + round(5·mp·L) %",
+      "when": "always", "applies": "instantCooldownChance", "perLevel": 5, "form": "round(perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::Update IL_0423", "sink": "cl::Update IL_0450", "duplicates": "sum",
+      "evidence": "cl::Update IL_0401 (heroId 30) IL_0423 (5) IL_044A (rounded) IL_0450",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "rogue": {
+      "formula": "kill gold × (1 + m); m grows by 0.02·mp·L per kill in range, up to 4·mp·L, reset when the window ends",
+      "when": "window", "applies": "killGoldPerKill", "perLevel": 0.02, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "by::zt IL_32C7",
+      "sink": "by::zt IL_330C", "perIl": "by::zt IL_330C", "duplicates": "max", "duplicatesIl": "by::bag IL_02F2",
+      "cap": {"value": 200, "il": "by::zt IL_32F9"},
+      "dependsOn": ["killRateDependent"],
+      "evidence": "by::zt IL_32BE (heroId 31) IL_32C7 (0.02) IL_32F9 (cap 200 steps) IL_330C; by::bag IL_02F2 (the enemy keeps the largest); by::baa IL_0125; cl::Update IL_0323 (reset)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "ballista": {
+      "formula": "kill exp × (1 + m) on a kill of an enemy carrying a ballista tag, × (1 + 0.5·m) against the Training Dummy; m is the largest accumulator among the active ballistas covering it; a ballista's accumulator grows by 0.002·mp·L (float32) on each kill of an enemy carrying a ballista tag while its own skill is active and its own range covers the enemy, while below 100 steps, and is reset when its own active time ends",
+      "when": "window", "applies": "killExpPerKill", "perLevel": 0.002, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "by::zt IL_3320",
+      "sink": "by::zt IL_3365", "perIl": "by::zt IL_3365", "duplicates": "max", "duplicatesIl": "by::bag IL_034C",
+      "cap": {"value": 100, "il": "by::zt IL_3352"},
+      "factor": {"value": 0.5, "il": "by::bac IL_00E0"},
+      "accumulator": {
+        "field": "cl::ballistaMasteryExp",
+        "step": {"value": 0.002, "il": "by::zt IL_3320"},
+        "gate": {"il": "by::zt IL_3109-IL_3135", "rule": "the enemy carries a ballista tag (by.ballistaSkillExpAmt > 0) and the ballista type's mastery level is above 0"},
+        "each": {"il": "by::zt IL_31B2-IL_3423", "rule": "each ballista of cq.listActiveHeroes whose skill is active and whose range covers the dying enemy adds the step (IL_3311-IL_3365)", "guard": {"il": "by::zt IL_323C-IL_325A", "rule": "a hero whose skillActiveTime is not above 0 (IL_323C-IL_3248) or whose range does not cover the dying enemy, cl::bmk(by.cachedPosition) false (IL_324D-IL_325A), goes on to the next hero (IL_341C) before the sovereign, rogue, ballista, captain and veteran adds; by::bag tags the enemy under the same two tests (by::bag IL_00E2-IL_00EC, IL_010A-IL_0114; also not dragged and not class-immune, cl::bmi, the same for every copy of a type), so the copies that grow are the copies whose tag the enemy carries at its death"}},
+        "cap": {"value": 100, "il": "by::zt IL_3352", "rule": "the step is added while m < step x 100 (float32, bge.un IL_3358): 100 or 101 adds"},
+        "reset": {"il": "cl::Update IL_0332-IL_0342", "rule": "set to 0 when the ballista's own active time ends"},
+        "read": {"il": "by::bag IL_0340-IL_0358", "rule": "the enemy keeps the largest accumulator of the active ballistas covering it (comparison IL_034C); the tags are rebuilt at the death (by::zt IL_1C7C) before the accumulators grow"},
+        "timeAverage": {
+          "status": "modelChoice",
+          "rule": "a copy grows only on the kills it covers while its own skill is active (each.guard, by::zt IL_323C-IL_325A), so it starts each window at 0 and the other copies do not change it: a kill in its window reads step x min(N, n), n the float32 step count and N the kills it covered earlier in the window. The kills a copy's window covers are K ~ Poisson(lambda x A), lambda the kills per second at the death points its range covers (perWave x weight over waveSeconds, from the lane outcomes) and A its active time; m-bar = step x E[sum over k of min(k - 1, n)] / E[K]. Over the activity states of the copies covering the death point, the enemy reads the mean of the largest of the active copies' reads: E[max] = step x sum over j of 1 - prod(1 - P(X_c >= j)), P(X_c >= j) the kill-weighted law of copy c's steps, the copies taken as independent",
+          "reason": "kills arrive irregularly over a window, so their count is taken as Poisson; every ballista is a counter of its own window. Copies at different phases of their cycles reset at different times, so the largest read is taken over the laws of the reads, not over their means; copies over the same death points count the same kills, which taking them as independent leaves out. The wave simulation plays the accumulators exactly and checks this time average"
+        }
+      },
+      "reads": [
+        {"applies": "killExp", "factor": "1 + m", "il": "by::bac IL_00C2-IL_00F1"},
+        {"applies": "trainerKillExp", "factor": "1 + 0.5 m", "il": "by::bac IL_00C2-IL_00F1", "k": {"value": 0.5, "il": "by::bac IL_00E0"}}
+      ],
+      "evidence": "by::zt IL_3317 (heroId 32) IL_3320 (0.002) IL_3352 (cap 100 steps) IL_3365; by::bag IL_034C (the enemy keeps the largest); by::bac IL_00C3 IL_00E0 (0.5); cl::Update IL_033D (reset)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "crusader": {
+      "formula": "hit gold × (1 + 0.005·mp·L·n), n = consecutive hits up to 500; against a boss + 0.05·L × its kill gold",
+      "when": "window", "applies": "hitGoldPerConsecutiveHit", "perLevel": 0.005, "form": "perLevel*mp*L", "mp": true, "per": "hits",
+      "il": "by::zt IL_0EEF", "sink": "by::zt IL_0F25", "perIl": "by::zt IL_0F13", "duplicates": "sum",
+      "maxHits": {"value": 500, "il": "cl::bmo IL_1856"},
+      "dependsOn": ["consecutiveHits"],
+      "evidence": "by::zt IL_0EEA (1) IL_0EEF (0.005) IL_0F13 (cl.crusaderMasteryConsecHits) IL_0F25; cl::bmo IL_1856 (n ≤ 500)",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "bossHitGold", "perLevel": 0.05, "form": "perLevel*L", "mp": false, "per": "none", "il": "by::zt IL_0EB2",
+          "sink": "by::zt IL_0EDD", "duplicates": "sum",
+          "evidence": "by::zt IL_0E8D (enemyClass 1) IL_0EAD (by::baa) IL_0EB2 (0.05) × L IL_0EDD, no mastery power"
+        }
+      ]
+    },
+    "captain": {
+      "formula": "energy of power mages (energy bosses, enemyClass 3) killed in range × (1 + m); m grows by 0.08·mp·L per such kill, up to 2.4·mp·L, reset when the window ends",
+      "when": "window", "applies": "powerMageEnergyPerKill", "perLevel": 0.08, "form": "perLevel*mp*L", "mp": true, "per": "kills",
+      "il": "by::zt IL_3379", "sink": "by::zt IL_33BE", "perIl": "by::zt IL_33BE", "duplicates": "max", "duplicatesIl": "by::bag IL_03AA",
+      "cap": {"value": 30, "il": "by::zt IL_33AB"},
+      "dependsOn": ["timedBosses"],
+      "evidence": "by::zt IL_3138 (enemyClass 3) IL_3370 (heroId 34) IL_3379 (0.08) IL_33AB (cap 30 steps) IL_33BE; by::bag IL_03AA (the enemy keeps the largest); by::zt IL_38C9",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "warden": {
+      "formula": "skill hits × (1 + 0.3·mp·L·d / (1 − 0.025·(L − 1)·mp)), d = distance to the target",
+      "when": "window", "applies": "damagePerDistance", "perLevel": 0.3, "form": "perLevel*mp*L", "mp": true, "per": "distance",
+      "il": "cl::bmo IL_190D", "sink": "cl::bmo IL_1942", "perIl": "cl::bmo IL_1934", "duplicates": "sum",
+      "dependsOn": ["distanceDependent"],
+      "evidence": "cl::bmo IL_1870 (heroId 35) IL_18C8 (distance) IL_1908 (1) IL_190D (0.3) IL_1934 (× d) IL_1942",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "distanceScale", "perLevel": 0.025, "form": "perLevel*(L - 1)*mp", "mp": true, "per": "none", "il": "cl::bmo IL_18D4",
+          "sink": "cl::bmo IL_18FE", "duplicates": "sum",
+          "dependsOn": ["distanceDependent"],
+          "evidence": "cl::bmo IL_18CF (1) IL_18D4 (0.025) IL_18EE (L − 1) IL_18FD (1 − …) IL_18FE IL_1904 (d / …)"
+        }
+      ]
+    },
+    "praetorian": {
+      "formula": "ultra crit chance + round(3·mp·L) while active; ultra crit damage × (1 + 1.5·mp·L) on every live hit, active or not (whens liveHits: not in the expected DPS cl::bkq)",
+      "when": "window", "applies": "ultraCritChance", "perLevel": 3, "form": "round(perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::blg IL_0090", "sink": "cl::blg IL_00BD", "duplicates": "sum",
+      "evidence": "cl::blg IL_0090 (3) IL_00B7 (rounded) IL_00BD",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "ultraCritDamage", "when": "liveHits", "perLevel": 1.5, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "cl::bli IL_00A4",
+          "sink": "cl::bli IL_00CE", "duplicates": "sum",
+          "evidence": "cl::bli IL_0077 (behind the switch) IL_007D (heroId 36) IL_009F (1) IL_00A4 (1.5) IL_00CE, not gated by the active time",
+          "closedForm": {"status": "modelChoice", "reason": "the wave simulation rolls every live hit with this ultra crit damage; the closed form keeps the crit of cl::bkq in its many-hit DPS. The live ultra crit lands on about one hit in a thousand (crit × super × ultra share) and is mostly overkill, so its expectation overstates the kills: on three legionnaire praetorians with seven other heroes (Island Hideout, a neutral account of rank 3139 and level 6000, waves 12200 to 12550, 12 seeds × 40 waves at 1/60 s), mastery 10 moved the simulated gold and exp by at most 0.01 log10, while the live expectation in the many-hit DPS moved the closed form by −0.09 to +0.11 and its gap to the simulation from −0.009 to −0.086 (gold at wave 12450)."}
+        }
+      ]
+    },
+    "titan": {
+      "formula": "the buffed heroes get ultra crit chance + round(2·mp·L) and ultra crit damage × (1 + 0.5·mp·L)",
+      "when": "window", "applies": "ultraCritChance", "perLevel": 2, "form": "round(perLevel*mp*L)", "mp": true, "per": "none",
+      "il": "cl::bmo IL_05CA", "sink": "cl::bmo IL_05F6", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_05F6",
+      "evidence": "cl::bmo IL_05CA (2) IL_05F1 (rounded) IL_05F6",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "ultraCritDamage", "perLevel": 0.5, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "cl::bmo IL_0602",
+          "sink": "cl::bmo IL_062A", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_062A",
+          "evidence": "cl::bmo IL_05FD (1) IL_0602 (0.5) IL_062A"
+        }
+      ]
+    },
+    "sovereign": {
+      "formula": "ultra gold × (1 + m); m grows by 0.1·mp·L per kill in range, up to 20·mp·L, reset when the window ends",
+      "when": "window", "applies": "ultraGoldPerKill", "perLevel": 0.1, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "by::zt IL_326E",
+      "sink": "by::zt IL_32B3", "perIl": "by::zt IL_32B3", "duplicates": "max", "duplicatesIl": "by::bag IL_0298",
+      "cap": {"value": 200, "il": "by::zt IL_32A0"},
+      "dependsOn": ["killRateDependent"],
+      "evidence": "by::zt IL_3265 (heroId 38) IL_326E (0.1) IL_32A0 (cap 200 steps) IL_32B3; by::bag IL_0298 (the enemy keeps the largest); cl::Update IL_02F4 (reset)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "dicemaster": {
+      "formula": "with round(L·mp) % chance per cast the three chances take the upper bounds of their rolls (16 + 2·sp, 11 + sp, 6 + round(0.5·sp))",
+      "when": "cast", "applies": "upperBoundChance", "perLevel": 1, "form": "round(perLevel*mp*L)", "mp": true, "per": "none", "il": "cl::bmo IL_0EF7",
+      "sink": "cl::bmo IL_0EE7", "duplicates": "sum",
+      "evidence": "cl::bmo IL_0EE7 (Random.Range(0, 100)) IL_0EF7-IL_0F12 (< round(L·mp)) IL_0F17-IL_0F2A (the upper bounds are stored)",
+      "unlockRank": 2000, "resetOnAscension": true
+    },
+    "deadeye": {
+      "formula": "super crit damage × (1 + 0.5·mp·L); each skill hit also strikes round(L·mp) enemies near the target",
+      "when": "window", "applies": "superCritDamage", "perLevel": 0.5, "form": "perLevel*mp*L", "mp": true, "per": "none", "il": "cl::ble IL_01AE",
+      "sink": "cl::ble IL_01D8", "duplicates": "sum",
+      "evidence": "cl::ble IL_0187 (heroId 40) IL_01A9 (1) IL_01AE (0.5) IL_01D8",
+      "unlockRank": 2000, "resetOnAscension": true,
+      "also": [
+        {
+          "applies": "extraStrikes", "perLevel": 1, "form": "round(perLevel*mp*L)", "mp": true, "per": "none", "il": "cl::bmo IL_1BB9",
+          "sink": "cl::bmo IL_1BD4", "duplicates": "sum",
+          "evidence": "cl::bmo IL_1B77 (heroId 40) IL_1BB9-IL_1BCF (round(L·mp)) IL_1BD4"
+        }
+      ]
+    },
+    "veteran": {
+      "formula": "super exp × (1 + m) on a kill of an enemy carrying a veteran tag, × (1 + 0.5·m) for the Training Dummy's super exp of each hero; m is the largest accumulator among the active veterans covering it; a veteran's accumulator grows by 0.005·mp·L (float32) on each kill of an enemy carrying a veteran tag while its own skill is active and its own range covers the enemy, while below 100 steps, and is reset when its own active time ends",
+      "when": "window", "applies": "superExpPerKill", "perLevel": 0.005, "form": "perLevel*mp*L", "mp": true, "per": "kills", "il": "by::zt IL_33D2",
+      "sink": "by::zt IL_3417", "perIl": "by::zt IL_3417", "duplicates": "max", "duplicatesIl": "by::bag IL_0419",
+      "cap": {"value": 100, "il": "by::zt IL_3404"},
+      "accumulator": {
+        "field": "cl::veteranMasterySuperExp",
+        "step": {"value": 0.005, "il": "by::zt IL_33D2"},
+        "gate": {"il": "by::zt IL_3172-IL_319A", "rule": "the enemy carries a veteran tag (by.veteranSkillSuperExpChance > 0) and the veteran type's mastery level is above 0"},
+        "each": {"il": "by::zt IL_31B2-IL_3423", "rule": "each veteran of cq.listActiveHeroes whose skill is active and whose range covers the dying enemy adds the step (IL_33C3-IL_3417)", "guard": {"il": "by::zt IL_323C-IL_325A", "rule": "a hero whose skillActiveTime is not above 0 (IL_323C-IL_3248) or whose range does not cover the dying enemy, cl::bmk(by.cachedPosition) false (IL_324D-IL_325A), goes on to the next hero (IL_341C) before the sovereign, rogue, ballista, captain and veteran adds; by::bag tags the enemy under the same two tests (by::bag IL_00E2-IL_00EC, IL_010A-IL_0114; also not dragged and not class-immune, cl::bmi, the same for every copy of a type), so the copies that grow are the copies whose tag the enemy carries at its death"}},
+        "cap": {"value": 100, "il": "by::zt IL_3404", "rule": "the step is added while m < step x 100 (float32): 100 or 101 adds"},
+        "reset": {"il": "cl::Update IL_03AE-IL_03BE", "rule": "set to 0 when the veteran's own active time ends"},
+        "read": {"il": "by::bag IL_040D-IL_0422", "rule": "the enemy keeps the largest accumulator of the active veterans covering it (comparison IL_0419); the tags are rebuilt at the death (by::zt IL_1C7C) before the accumulators grow"},
+        "timeAverage": {
+          "status": "modelChoice",
+          "rule": "a copy grows only on the kills it covers while its own skill is active (each.guard, by::zt IL_323C-IL_325A), so it starts each window at 0 and the other copies do not change it: a kill in its window reads step x min(N, n), n the float32 step count and N the kills it covered earlier in the window. The kills a copy's window covers are K ~ Poisson(lambda x A), lambda the kills per second at the death points its range covers (perWave x weight over waveSeconds, from the lane outcomes) and A its active time; m-bar = step x E[sum over k of min(k - 1, n)] / E[K]. Over the activity states of the copies covering the death point, the enemy reads the mean of the largest of the active copies' reads: E[max] = step x sum over j of 1 - prod(1 - P(X_c >= j)), P(X_c >= j) the kill-weighted law of copy c's steps, the copies taken as independent",
+          "reason": "kills arrive irregularly over a window, so their count is taken as Poisson; every veteran is a counter of its own window. Copies at different phases of their cycles reset at different times, so the largest read is taken over the laws of the reads, not over their means; copies over the same death points count the same kills, which taking them as independent leaves out. The wave simulation plays the accumulators exactly and checks this time average"
+        }
+      },
+      "reads": [
+        {"applies": "superExpAmount", "factor": "1 + m", "il": "by::zt IL_3D88-IL_3DA5"},
+        {"applies": "trainerSuperExpAmount", "factor": "1 + 0.5 m", "il": "by::zt IL_401C-IL_403F", "k": {"value": 0.5, "il": "by::zt IL_4036"}}
+      ],
+      "evidence": "by::zt IL_33C9 (heroId 41) IL_33D2 (0.005) IL_3404 (cap 100 steps) IL_3417; by::bag IL_0419 (the enemy keeps the largest); by::zt IL_3D89, IL_4036 (0.5 for the Training Dummy); cl::Update IL_03B9 (reset)",
+      "unlockRank": 2000, "resetOnAscension": true
+    }
+  },
+  "notModelled": [{"id": "masteryProgress", "reason": "how fast the mastery level grows (progress events, cl::bmf requirements, doubling chances) is not needed by the team model, which reads L from the save."},
+    {"id": "damageMastery", "heroes": ["militia", "ninja", "warlord", "druid", "wizard", "templar", "necromancer", "forester", "ranger", "praetorian", "titan", "dicemaster", "deadeye"],
+     "reason": "the mastery terms of these heroes act on live hits only: they sit behind the switch of the stat methods (cl::blc IL_006E, cl::ble IL_0094, cl::blg IL_0058, cl::bli IL_0077) or in the hit, cast and frame code (by::zt, cl::bmo, cl::Update, by::Update). The expected DPS cl::bkq calls those methods with false (cl::bkq IL_0001, IL_001E, IL_003B, IL_0080, IL_0088, IL_009D, IL_00B2, IL_017B), so the damage goal and the offline clear test leave them out, as the game does. In live play they extend a skill buff of the window or a bleed that the race and the wave simulation leave out too (goals.json notModelled temporaryBuffs): militia and forester bleed, ninja first hit and bonus hits, warlord super crit, druid damage per second, wizard triple shot, templar splash, necromancer crit tiers, ranger ultra crit of skill hits, the praetorian and titan ultra crit chance of the window, dicemaster upper bound, deadeye super crit damage and extra strikes. They would change kill shares and leaks for gold, exp and energy, never the damage goal (roadmap.md). The scout cast hit (castHitMultiplier) is played by the race and the simulation, the praetorian ultra crit damage of live hits (whens liveHits) by the simulation (its closedForm model choice)."}]
+}

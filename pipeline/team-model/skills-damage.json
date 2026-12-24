@@ -1,0 +1,519 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64", "family": "damage",
+  "notes": ["Skills whose goal is damage (some also other). Vocabulary, targets and copy rules: skills.json."],
+  "skills": {
+    "militia": {
+      "enumValue": 0, "skillTitle": "Spin Attack",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "burst", "applies": "castDamage", "op": "mul", "a": 3, "b": 0.3, "formula": "a + b*sp", "target": "enemiesInRangeAtCast",
+        "readAt": "cast", "duplicates": "sum", "il": "cl/cj::MoveNext IL_0087", "sink": "cl/cj::MoveNext IL_00A4",
+        "evidence": "cl/cj::MoveNext IL_007B (heroId 0) IL_0087 (3) IL_008C (0.3) IL_00A4 (the cast hit): hit × (3 + 0.3·sp) on every enemy of cl.listEnemiesInRange (IL_00AA-IL_00D1, crits allowed)"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_000D"}
+      },
+      "duplicates": "sum",
+      "evidence": "cl::bmo IL_14C6 (militia/chieftan/champion/skymage cast through cl::bmq), cl/cj::MoveNext IL_0087"
+    },
+    "viking": {
+      "enumValue": 1, "skillTitle": "Berserk",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "attackSpeed", "op": "mul", "a": 2, "b": 0.1, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "cl::bkt IL_0119", "sink": "cl::bkt IL_012D",
+        "evidence": "cl::bkt IL_0110 (heroId 1) IL_0119 (2) IL_011E (0.1) IL_012C IL_012D: attack speed × (2 + 0.1·sp) while active"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0018"}
+      },
+      "duplicates": "sum", "evidence": "cl::bkt IL_0119, cl::bmo IL_1558"
+    },
+    "ninja": {
+      "enumValue": 2, "skillTitle": "Sneak Attack",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "firstHitDamage", "op": "mul", "a": 5, "b": 0.5, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "by::zt IL_02AC", "sink": "by::zt IL_02D1",
+        "evidence": "by::zt IL_02A0 (heroId 2) IL_02AC (5) IL_02B5 (0.5) IL_02D1 (the hit): the first skill hit on each new target × (5 + 0.5·sp), after crit (cl::bmo IL_15A4-IL_15D5 picks the new target)"
+      },
+      "timing": {
+        "cooldownBase": 20, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0030"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_02AC, cl::bmo IL_1599"
+    },
+    "assassin": {
+      "enumValue": 3, "skillTitle": "Execute",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "executeThreshold", "op": "value", "a": 0.1, "b": 0.01, "formula": "min(a + b*sp, cap)", "target": "self",
+        "readAt": "hit", "duplicates": "sum", "il": "cl::bmo IL_1639", "sink": "cl::bmo IL_164C",
+        "cap": {"value": 0.6, "il": "cl::bmo IL_1650"},
+        "factor": {"value": 0.5, "il": "cl::bmo IL_16A1"},
+        "dependsOn": ["enemyHpDependent"],
+        "evidence": "cl::bmo IL_162E (heroId 3) IL_1639 (0.1) IL_163E (0.01) IL_1650 (0.6 cap) IL_16A1 (× 0.5 against an enemy that is not normal) IL_16BE (compared with currHp / maxHp): a hit at or below the threshold deals the current HP (by::zt IL_034F-IL_0363)"
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0048"}
+      },
+      "duplicates": "sum", "evidence": "cl::bmo IL_1639, by::zt IL_0346"
+    },
+    "peacekeeper": {
+      "enumValue": 4, "skillTitle": "Incarcerate",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "missingHpDamage", "op": "mul", "a": 0.05, "b": 0.005, "formula": "1 + missing*(a + b*sp)", "target": "self",
+        "readAt": "hit", "duplicates": "sum", "il": "by::zt IL_0C1F", "sink": "by::zt IL_0C4F",
+        "dependsOn": ["enemyHpDependent"],
+        "evidence": "by::zt IL_0BE8 (heroId 4) IL_0BF3 (currHp) IL_0C1D (missing = 100 − floor(100 × currHp / maxHp)) IL_0C1F (0.05) IL_0C24 (0.005) IL_0C4F: each skill hit × (1 + (0.05 + 0.005·sp) × missing)"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0060"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_0C1F, cl::bkr IL_03B9"
+    },
+    "samurai": {
+      "enumValue": 5, "skillTitle": "Immolation",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "pulse", "applies": "tickDamage", "op": "mul", "a": 0.35, "b": 0.03, "formula": "a + b*sp", "target": "enemiesInRangeAtTick",
+        "readAt": "tick", "duplicates": "sum", "il": "cl::Update IL_070E", "sink": "cl::Update IL_073D",
+        "interval": {"value": 1, "il": "cl::Update IL_0704"},
+        "targets": {"value": 50, "il": "cl::Update IL_0754"},
+        "note": "a and b are doubles in the IL: 0.3499999940395355 (the float 0.35) and 0.03, with the skill power widened to double (skill-power.json arithmetic.doubles)",
+        "evidence": "cl::Update IL_06DF (heroId 5) IL_0704 (1 s between ticks) IL_070E (0.35) IL_0717 (0.03) IL_0733 (× cl.damage) IL_073D IL_0754 (at most 50 enemies): every second while active each enemy in range takes damage × (0.35 + 0.03·sp)"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0078"}
+      },
+      "duplicates": "sum", "evidence": "cl::Update IL_070E"
+    },
+    "paladin": {
+      "enumValue": 6, "skillTitle": "Splash",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "splash", "op": "add", "a": 0.5, "b": 0.03, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "by::zt IL_0C66", "sink": "by::zt IL_0C7A",
+        "radius": {"value": 3, "il": "by::zt IL_11D8"},
+        "evidence": "by::zt IL_0C59 (heroId 6) IL_0C66 (0.5) IL_0C6B (0.03) IL_0C79 IL_0C7A: splash share + (0.5 + 0.03·sp); splash hits the enemies within cl::bms(3) of the target (by::zt IL_11D8) only while bt.settingsSplashDmg is on (by::zt IL_11BE)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0090"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_0C66"
+    },
+    "gladiator": {
+      "enumValue": 7, "skillTitle": "Killjoy",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "killStackDamage", "op": "mul", "a": 0.4, "b": 0.04, "formula": "1 + n*(a + b*sp)", "target": "self",
+        "readAt": "hit", "duplicates": "sum", "il": "cl::bkr IL_040F", "sink": "cl::bkr IL_042E",
+        "dependsOn": ["killRateDependent"],
+        "evidence": "cl::bkr IL_03FA (heroId 7) IL_0409 (n = cl.gladiatorSkillKills) IL_040F (0.4) IL_0414 (0.04) IL_042E: damage × (1 + n × (0.4 + 0.04·sp)), n reset at the window end (cl::Update IL_0241)"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_00A8"}
+      },
+      "duplicates": "sum", "evidence": "cl::bkr IL_040F"
+    },
+    "berserker": {
+      "enumValue": 8, "skillTitle": "Cleave",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "cleaveTargets", "op": "count", "a": 1, "b": 0.3, "formula": "round(a + b*sp)", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "cl::bmo IL_1A0B", "sink": "cl::bmo IL_1A23",
+        "radiusSquared": {"value": 16, "il": "cl::bmo IL_1A8E"},
+        "targets": {"value": 50, "il": "cl::bmo IL_1AD7"},
+        "evidence": "cl::bmo IL_19F0 (heroId 8) IL_1A0B (1) IL_1A10 (0.3) IL_1A1E (ci::bby) IL_1A23: each skill hit also strikes round(1 + 0.3·sp) other enemies whose squared distance to the target is at most 16 (IL_1A8E), at most 50 (IL_1AD7)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_00C0"}
+      },
+      "duplicates": "sum", "evidence": "cl::bmo IL_1A0B"
+    },
+    "chieftan": {
+      "enumValue": 9, "skillTitle": "Ground Slam",
+      "goal": ["damage", "other"],
+      "effect": {
+        "kind": "burst", "applies": "castDamage", "op": "mul", "a": 2.5, "b": 0.25, "formula": "a + b*sp", "target": "enemiesInRangeAtCast",
+        "readAt": "cast", "duplicates": "sum", "il": "cl/cj::MoveNext IL_0116", "sink": "cl/cj::MoveNext IL_0133",
+        "evidence": "cl/cj::MoveNext IL_0108 (heroId 9) IL_0116 (2.5) IL_011B (0.25) IL_0133: hit × (2.5 + 0.25·sp) on every enemy in range (IL_0139-IL_0160)",
+        "also": [
+          {
+            "applies": "slow", "op": "value", "a": 0.15, "b": 0.01, "formula": "min(a + b*sp, cap)", "target": "enemiesInRangeAtCast",
+            "readAt": "move", "duplicates": "latest", "duplicatesIl": "by::zt IL_0424", "il": "by::zt IL_03F4", "sink": "by::zt IL_0424",
+            "cap": {"value": 0.75, "il": "by::zt IL_040B"},
+            "dependsOn": ["crowdControlEffect"],
+            "evidence": "by::zt IL_03DD (heroId 9) IL_03EA (not on by::zs enemies) IL_03F4 (0.15) IL_03F9 (0.01) IL_040B (0.75 cap) IL_0424 (by.hbp overwritten) IL_042C (slow time = the chieftan active time); by::bai IL_00EB (speed × (1 − slow))"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 3, "durationScale": 0.5, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_00D8"}
+      },
+      "duplicates": "sum",
+      "evidence": "cl/cj::MoveNext IL_0116, by::zt IL_03F4, cl::blv IL_00E9 (duration share × 0.5)"
+    },
+    "champion": {
+      "enumValue": 10, "skillTitle": "Lightning Storm",
+      "goal": ["damage", "other"],
+      "effect": {
+        "kind": "burst", "applies": "strikes", "op": "count", "a": 8, "b": 0.5, "formula": "round(a + b*sp)", "target": "enemiesInRangeAtCast",
+        "readAt": "cast", "duplicates": "sum", "il": "cl/cj::MoveNext IL_019B", "sink": "cl/cj::MoveNext IL_01B3",
+        "spread": {"value": 3, "il": "cl/cj::MoveNext IL_01E2"},
+        "evidence": "cl/cj::MoveNext IL_0197 (heroId 10) IL_019B (8) IL_01A0 (0.5) IL_01AE (ci::bby) IL_01B3 IL_01E2 (spread over 3 s) IL_01FF (cl::bmr): round(8 + 0.5·sp) strikes on random enemies of those in range at the cast",
+        "also": [
+          {
+            "applies": "strikeDamage", "op": "mul", "a": 1, "b": 0.1, "formula": "a + b*sp", "target": "enemiesInRangeAtCast", "readAt": "cast",
+            "duplicates": "sum", "il": "cl/cj::MoveNext IL_01B5", "sink": "cl/cj::MoveNext IL_01DD",
+            "stun": {"value": 1, "il": "by::zt IL_04F5"},
+            "dependsOn": ["crowdControlEffect"],
+            "evidence": "cl/cj::MoveNext IL_01B5 (1) IL_01BA (0.1) IL_01DD: each strike hit × (1 + 0.1·sp), crits allowed; by::zt IL_04F5 (stun 1 s, immuneLimit IL_04D2)"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 3, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_00F7"}
+      },
+      "duplicates": "sum", "evidence": "cl/cj::MoveNext IL_019B"
+    },
+    "warlord": {
+      "enumValue": 11, "skillTitle": "Avatar",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "damage", "op": "mul", "a": 2, "b": 0.1, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "cl::bkr IL_043C", "sink": "cl::bkr IL_0459",
+        "evidence": "cl::bkr IL_0432 (heroId 11) IL_043C (2) IL_0441 (0.1) IL_0459",
+        "also": [
+          {
+            "applies": "attackSpeed", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "self", "readAt": "hit", "duplicates": "sum",
+            "il": "cl::bkt IL_0191", "sink": "cl::bkt IL_01A5",
+            "evidence": "cl::bkt IL_0187 (heroId 11) IL_0191 (1.5) IL_0196 (0.05) IL_01A5"
+          },
+          {
+            "applies": "splash", "op": "add", "a": 0.1, "b": 0.01, "formula": "a + b*sp", "target": "self", "readAt": "hit", "duplicates": "sum",
+            "il": "by::zt IL_0D67", "sink": "by::zt IL_0D7B",
+            "radius": {"value": 3, "il": "by::zt IL_11D8"},
+            "evidence": "by::zt IL_0D5C (heroId 11) IL_0D67 (0.1) IL_0D6C (0.01) IL_0D7B; splash radius by::zt IL_11D8"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0104"}
+      },
+      "duplicates": "sum",
+      "evidence": "cl::bkr IL_043C, cl::bkt IL_0191, by::zt IL_0D67"
+    },
+    "druid": {
+      "enumValue": 13, "skillTitle": "Damage Boost",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "team", "applies": "damage", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "heroesInRange", "readAt": "hit",
+        "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0710", "il": "cl::bmo IL_06FD", "sink": "cl::bmo IL_0710",
+        "evidence": "cl::bmo IL_06D7 (heroId 13) IL_06FD (1.5) IL_0702 (0.05) IL_0710 (written on each hero in range); cl::bkr IL_04B1 (buffed) IL_04BF (× the buff)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0168"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_06FD"
+    },
+    "witch": {
+      "enumValue": 15, "skillTitle": "Curse",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "aura", "applies": "damageTaken", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "enemiesInRange", "readAt": "hit",
+        "duplicates": "max", "duplicatesIl": "by::bag IL_01E0", "il": "by::bag IL_01C3", "sink": "by::bag IL_01E8",
+        "evidence": "by::bag IL_01BA (heroId 15) IL_01C3 (1.5) IL_01C8 (0.05) IL_01E0 (kept when larger) IL_01E8; by::zt IL_1337 (cursed) IL_1345 (every hit on the enemy × the curse)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_01DA"}
+      },
+      "duplicates": "max", "evidence": "by::bag IL_01C3"
+    },
+    "wizard": {
+      "enumValue": 16, "skillTitle": "Speed Boost",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "team", "applies": "attackSpeed", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "heroesInRange", "readAt": "hit",
+        "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0815", "il": "cl::bmo IL_0802", "sink": "cl::bmo IL_0815",
+        "evidence": "cl::bmo IL_07D6 (heroId 16) IL_0802 (1.5) IL_0807 (0.05) IL_0815 (written on each hero in range); cl::bkt IL_01EB (buffed) IL_01F9 (× the buff)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_01F3"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_0802"
+    },
+    "battlemage": {
+      "enumValue": 18, "skillTitle": "Critical Boost",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "team", "applies": "critChance", "op": "add", "a": 1, "b": 1, "formula": "a + b*sp", "target": "heroesInRange", "readAt": "hit",
+        "duplicates": "latest", "duplicatesIl": "cl::bmo IL_091F", "il": "cl::bmo IL_0917", "sink": "cl::bmo IL_091F",
+        "inGameText": {"value": 15, "il": "cq::bnt IL_0CC6"},
+        "note": "the code adds 1 + sp (cl::bmo IL_0917 ldc.i4.1); the in-game skill text says 15 + sp (cq::bnt IL_0CC6). The code value is the one modelled.",
+        "evidence": "cl::bmo IL_08F1 (heroId 18) IL_0917 (1) IL_0919 (+ sp) IL_091F (written on each hero in range); cl::bky IL_0071 (buffed) IL_007B (added to the crit chance)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_022B"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_0917"
+    },
+    "spelldancer": {
+      "enumValue": 19, "skillTitle": "Power Boost",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "team", "applies": "critDamage", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "heroesInRange", "readAt": "hit",
+        "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0A22", "il": "cl::bmo IL_0A0F", "sink": "cl::bmo IL_0A22",
+        "evidence": "cl::bmo IL_09EC (heroId 19) IL_0A0F (1.5) IL_0A14 (0.05) IL_0A22 (written on each hero in range); cl::bla IL_0066 (buffed) IL_0074 (× the buff)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0244"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_0A0F"
+    },
+    "templar": {
+      "enumValue": 22, "skillTitle": "Splash Boost",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "team", "applies": "splash", "op": "add", "a": 0.1, "b": 0.01, "formula": "a + b*sp", "target": "heroesInRange", "readAt": "hit",
+        "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0C02", "il": "cl::bmo IL_0BEF", "sink": "cl::bmo IL_0C02",
+        "radius": {"value": 3, "il": "by::zt IL_11D8"},
+        "evidence": "cl::bmo IL_0BCC (heroId 22) IL_0BEF (0.1) IL_0BF4 (0.01) IL_0C02 (written on each hero in range); by::zt IL_1120 (added to the splash share)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0283"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_0BEF"
+    },
+    "necromancer": {
+      "enumValue": 23, "skillTitle": "Chaos",
+      "goal": ["damage", "other"],
+      "effect": {
+        "kind": "team", "applies": "damage", "op": "mul", "a": 1.5, "b": 0.05, "formula": "uniform(lo, a + b*sp)", "target": "heroesInRange",
+        "readAt": "hit", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0CE2", "il": "cl::bmo IL_0C97", "sink": "cl::bmo IL_0CE2",
+        "lo": {"value": 1.25, "il": "cl::bmo IL_0CD6"},
+        "evidence": "cl::bmo IL_0C8B (heroId 23) IL_0C97 (1.5) IL_0C9C (0.05) IL_0CD6 (1.25) IL_0CDD (Random.Range) IL_0CE2 (written on each hero in range)",
+        "also": [
+          {
+            "applies": "attackSpeed", "op": "mul", "a": 1.5, "b": 0.05, "formula": "uniform(lo, a + b*sp)", "target": "heroesInRange", "readAt": "hit",
+            "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0CF5", "il": "cl::bmo IL_0C97", "sink": "cl::bmo IL_0CF5",
+            "lo": {"value": 1.25, "il": "cl::bmo IL_0CE9"},
+            "evidence": "cl::bmo IL_0CE9 (1.25) IL_0CF0 (Random.Range) IL_0CF5; its own roll"
+          },
+          {
+            "applies": "cooldownSpeed", "op": "mul", "a": 1.5, "b": 0.05, "formula": "uniform(lo, a + b*sp)", "target": "heroesInRange",
+            "readAt": "tick", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0D08", "il": "cl::bmo IL_0C97", "sink": "cl::bmo IL_0D08",
+            "lo": {"value": 1.25, "il": "cl::bmo IL_0CFC"},
+            "evidence": "cl::bmo IL_0CFC (1.25) IL_0D03 (Random.Range) IL_0D08; cl::Update IL_0847 (× the cooldown tick)"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_029C"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_0C97"
+    },
+    "scout": {
+      "enumValue": 24, "skillTitle": "Pierce Shot",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "burst", "applies": "castDamage", "op": "mul", "a": 7.5, "b": 0.75, "formula": "a + b*sp", "target": "castTarget", "readAt": "cast",
+        "duplicates": "sum", "il": "by::zt IL_093A", "sink": "by::zt IL_0957",
+        "evidence": "by::zt IL_092D (heroId 24) IL_093A (7.5) IL_093F (0.75) IL_0957: the cast hit × (7.5 + 0.75·sp), after crit"
+      },
+      "timing": {
+        "cooldownBase": 20, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_02E7"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_093A"
+    },
+    "forester": {
+      "enumValue": 26, "skillTitle": "Bleed",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "dot", "applies": "bleedPerSecond", "op": "mul", "a": 1.5, "b": 0.15, "formula": "a + b*sp", "target": "castTarget", "readAt": "tick",
+        "duplicates": "max", "duplicatesIl": "by::zt IL_0A96", "il": "by::zt IL_0A65", "sink": "by::zt IL_0AA6",
+        "evidence": "by::zt IL_0A5C (heroId 26) IL_0A65 (1.5) IL_0A6A (0.15) IL_0A82 (× the cast hit) IL_0A91 (cem: the larger bleed replaces) IL_0AA6; by::Update IL_05AC-IL_066F (a tick each second while the forester is active)"
+      },
+      "timing": {
+        "cooldownBase": 20, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0301"}
+      },
+      "duplicates": "max", "evidence": "by::zt IL_0A65"
+    },
+    "ranger": {
+      "enumValue": 28, "skillTitle": "Gamble Shot",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "hitDamage", "op": "mul", "a": 1.5, "b": 0.25, "formula": "1 + uniform(0, a + b*sp)", "target": "self",
+        "readAt": "hit", "duplicates": "sum", "il": "by::zt IL_0DB1", "sink": "by::zt IL_0DE7",
+        "evidence": "by::zt IL_0DA5 (heroId 28) IL_0DB1 (1.5) IL_0DB6 (0.25) IL_0DC6 (0) IL_0DCD (Random.Range) IL_0DD5 (1 +) IL_0DE7: each skill hit × (1 + uniform(0, 1.5 + 0.25·sp))"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0327"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_0DB1"
+    },
+    "sniper": {
+      "enumValue": 30, "skillTitle": "Explosive Shot",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "burst", "applies": "castDamage", "op": "mul", "a": 5, "b": 0.5, "formula": "a + b*sp", "target": "castTargetAndNear",
+        "readAt": "cast", "duplicates": "sum", "il": "by::zt IL_0AF1", "sink": "by::zt IL_0B13",
+        "radius": {"value": 4, "il": "by::zt IL_0B15"},
+        "evidence": "by::zt IL_0AE5 (heroId 30) IL_0AF1 (5) IL_0AF6 (0.5) IL_0B13 IL_0B15 (radius cl::bms(4)): the cast hit × (5 + 0.5·sp) on the target (after crit) and the same on every enemy near it"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_034D"}
+      },
+      "duplicates": "sum", "evidence": "by::zt IL_0AF1"
+    },
+    "warden": {
+      "enumValue": 35, "skillTitle": "Gatling Gun",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "attackSpeed", "op": "mul", "a": 2, "b": 0.1, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "cl::bkt IL_01B3", "sink": "cl::bkt IL_01C7",
+        "evidence": "cl::bkt IL_01A9 (heroId 35) IL_01B3 (2) IL_01B8 (0.1) IL_01C7",
+        "also": [
+          {
+            "applies": "damage", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "self", "readAt": "hit", "duplicates": "sum",
+            "il": "cl::bkr IL_0467", "sink": "cl::bkr IL_0484",
+            "evidence": "cl::bkr IL_045D (heroId 35) IL_0467 (1.5) IL_046C (0.05) IL_0484"
+          },
+          {
+            "applies": "range", "op": "add", "a": 0.25, "b": 0.02, "formula": "a + b*sp", "target": "self", "readAt": "hit", "duplicates": "sum",
+            "il": "cl::bkw IL_00CF", "sink": "cl::bkw IL_00E3",
+            "evidence": "cl::bkw IL_00C5 (heroId 35) IL_00CF (0.25) IL_00D4 (0.02) IL_00E2 (added to the range sum) IL_00E3"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_03B5"}
+      },
+      "duplicates": "sum",
+      "evidence": "cl::bkt IL_01B3, cl::bkr IL_0467, cl::bkw IL_00CF"
+    },
+    "praetorian": {
+      "enumValue": 36, "skillTitle": "Ion Blades",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "superCritChance", "op": "add", "a": 10, "b": 1, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "cl::blc IL_00DE", "sink": "cl::blc IL_00E8",
+        "evidence": "cl::blc IL_00D4 (heroId 36) IL_00DE (10) IL_00E1 (+ sp) IL_00E7 IL_00E8",
+        "also": [
+          {
+            "applies": "superCritDamage", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+            "duplicates": "sum", "il": "cl::ble IL_016E", "sink": "cl::ble IL_0183",
+            "evidence": "cl::ble IL_0164 (heroId 36) IL_016E (1.5) IL_0173 (0.05) IL_0183"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_011D"}
+      },
+      "duplicates": "sum", "evidence": "cl::blc IL_00DE, cl::ble IL_016E"
+    },
+    "titan": {
+      "enumValue": 37, "skillTitle": "Super Aura",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "team", "applies": "superCritChance", "op": "add", "a": 5, "b": 0.2, "formula": "round(a + b*sp)", "target": "heroesInRange",
+        "readAt": "hit", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0566", "il": "cl::bmo IL_054E", "sink": "cl::bmo IL_0566",
+        "evidence": "cl::bmo IL_0525 (heroId 37) IL_054E (5) IL_0553 (0.2) IL_0561 (ci::bby) IL_0566 (written on each hero in range); cl::blc IL_00FF (buffed) IL_0109 (added to the super crit chance)",
+        "also": [
+          {
+            "applies": "superCritDamage", "op": "mul", "a": 1.25, "b": 0.01, "formula": "a + b*sp", "target": "heroesInRange", "readAt": "hit",
+            "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0580", "il": "cl::bmo IL_056D", "sink": "cl::bmo IL_0580",
+            "evidence": "cl::bmo IL_056D (1.25) IL_0572 (0.01) IL_0580; cl::ble IL_01DA (buffed) IL_01E8 (× the buff)"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_0136"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_054E"
+    },
+    "dicemaster": {
+      "enumValue": 39, "skillTitle": "Feeling Lucky",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "critChance", "op": "add", "a": 16, "b": 2, "formula": "uniformInt(lo, a + b*sp)", "target": "self",
+        "readAt": "hit", "duplicates": "sum", "il": "cl::bmo IL_0E71", "sink": "cl::bmo IL_0EA8",
+        "lo": {"value": 5, "il": "cl::bmo IL_0EA0"},
+        "evidence": "cl::bmo IL_0E65 (heroId 39) IL_0E71 (16) IL_0E73 (2) IL_0EA0 (5) IL_0EA3 (Random.Range, upper bound excluded) IL_0EA8; cl::bky IL_0069",
+        "also": [
+          {
+            "applies": "superCritChance", "op": "add", "a": 11, "b": 1, "formula": "uniformInt(lo, a + b*sp)", "target": "self", "readAt": "hit",
+            "duplicates": "sum", "il": "cl::bmo IL_0E7E", "sink": "cl::bmo IL_0EB6",
+            "lo": {"value": 3, "il": "cl::bmo IL_0EAE"},
+            "evidence": "cl::bmo IL_0E7E (11) IL_0E81 (+ sp) IL_0EAE (3) IL_0EB1 (Random.Range) IL_0EB6; cl::blc IL_00F7"
+          },
+          {
+            "applies": "ultraCritChance", "op": "add", "a": 6, "b": 0.5, "formula": "uniformInt(lo, a + round(b*sp))", "target": "self",
+            "readAt": "hit", "duplicates": "sum", "il": "cl::bmo IL_0E89", "sink": "cl::bmo IL_0EC4",
+            "lo": {"value": 1, "il": "cl::bmo IL_0EBC"},
+            "evidence": "cl::bmo IL_0E89 (6) IL_0E8A (0.5) IL_0E97 (ci::bby) IL_0EBC (1) IL_0EBF (Random.Range) IL_0EC4; cl::blg IL_00CC"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_02CE"}
+      },
+      "duplicates": "sum", "evidence": "cl::bmo IL_0E71"
+    },
+    "deadeye": {
+      "enumValue": 40, "skillTitle": "Divine Aim",
+      "goal": ["damage"],
+      "effect": {
+        "kind": "self", "applies": "damage", "op": "mul", "a": 2.5, "b": 0.15, "formula": "a + b*sp", "target": "self", "readAt": "hit",
+        "duplicates": "sum", "il": "cl::bkr IL_0492", "sink": "cl::bkr IL_04AF",
+        "evidence": "cl::bkr IL_0488 (heroId 40) IL_0492 (2.5) IL_0497 (0.15) IL_04AF",
+        "also": [
+          {
+            "applies": "attackSpeed", "op": "mul", "a": 1.75, "b": 0.1, "formula": "a + b*sp", "target": "self", "readAt": "hit", "duplicates": "sum",
+            "il": "cl::bkt IL_01D5", "sink": "cl::bkt IL_01E9",
+            "evidence": "cl::bkt IL_01CB (heroId 40) IL_01D5 (1.75) IL_01DA (0.1) IL_01E9"
+          },
+          {
+            "applies": "ultraCritChance", "op": "add", "a": 3, "b": 0.3, "formula": "a + round(b*sp)", "target": "self", "readAt": "hit",
+            "duplicates": "sum", "il": "cl::blg IL_00E0", "sink": "cl::blg IL_00F5",
+            "evidence": "cl::blg IL_00D6 (heroId 40) IL_00E0 (3) IL_00E1 (0.3) IL_00EE (ci::bby) IL_00F5"
+          }
+        ]
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_03CB"}
+      },
+      "duplicates": "sum",
+      "evidence": "cl::bkr IL_0492, cl::bkt IL_01D5, cl::blg IL_00E0"
+    }
+  },
+  "notModelled": []
+}

@@ -1,0 +1,49 @@
+{
+  "fields": {
+    "heroData": {
+      "neutral": "object",
+      "why": "FxAmounts.RealSynergy reads hero.heroData only to reach combatStyle; any non-null object will do."
+    },
+    "combatStyle": {
+      "neutral": 0,
+      "probes": "enum:all",
+      "why": "RealSynergy compares it with FxStyle.Synergist (2) and adds 10% on a match; 0 (Balanced) adds nothing."
+    },
+    "bonus": {
+      "neutral": 0,
+      "probes": [10, 100],
+      "why": "FxHelpers.Multiplier returns 1 + bonus / 100 and the amount is multiplied by it; 0 gives a multiplier of 1."
+    },
+    "challengeFlags": {
+      "neutral": "falseList",
+      "why": "RealSynergy multiplies by 1.25 when challengeFlags[2] is true; all false: no challenge completed."
+    },
+    "equippedPerks": {
+      "neutral": "emptyList",
+      "probes": "enum:each",
+      "why": "RealSynergy's foreach doubles the amount for an equipped Doubler and needs perkCells for Leveled; empty: no perk equipped."
+    },
+    "perkCells": {
+      "neutral": "unmodeled",
+      "why": "Stands in for the game's asset-built perk cells: there is no honest neutral value, so reading it is refused."
+    },
+    "listMilestoneUpgrades": {
+      "neutral": "emptyList",
+      "why": "FxEvalCases.ReadsPastEnd indexes it; empty, so any index is out of range."
+    }
+  },
+  "statics": {
+    "Instance": "object"
+  },
+  "externalCalls": {
+    "System.Collections.Generic.List`1::get_Item": "listGetItem",
+    "System.Collections.Generic.List`1::get_Count": "listCount",
+    "System.Collections.Generic.List`1::GetEnumerator": "listGetEnumerator",
+    "System.Collections.Generic.List`1/Enumerator::MoveNext": "enumeratorMoveNext",
+    "System.Collections.Generic.List`1/Enumerator::get_Current": "enumeratorCurrent",
+    "System.IDisposable::Dispose": "noop",
+    "System.Console::WriteLine": "noop",
+    "System.MathF::Ceiling": "ceil",
+    "System.MathF::Floor": "floor"
+  }
+}

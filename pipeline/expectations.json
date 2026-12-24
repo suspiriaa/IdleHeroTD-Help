@@ -1,0 +1,25 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "steamBuildId": "27529388",
+  "label": "v17.1",
+  "unityVersion": "6000.3.28f1",
+  "heroCount": 42,
+  "synergyCount": 638,
+  "ownedSynergyCount": 672,
+  "milestoneLevelCount": 20,
+  "combatStyleCellCount": 28,
+  "mapCount": 7,
+  "placementsPerMap": 10,
+  "heroArtCount": 42,
+  "upgradeCellCounts": {
+    "research": 45,
+    "prestige": 56,
+    "tech": 27,
+    "supremeTech": 26,
+    "tournament": 39,
+    "weekly": 38,
+    "ultimus": 62,
+    "gems": 24,
+    "mastery": 30
+  }
+}

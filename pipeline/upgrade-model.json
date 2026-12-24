@@ -1,0 +1,1822 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "units": "perLevel is the constant exactly as the game code uses it: a fraction for damage, gold, hpScale, levelCost and flatHp, percentage points for hpSkip (ci.bie returns a percent that cf::bbd compares with Random.Range(0, 100)). Every value in percent carries unit: \"percent\".",
+  "effects": {
+    "damage": "global damage × (1 + level × k), k = perLevel × (1 + bonusLevel × perLevelBonus.perLevel) when perLevelBonus is set (cl::bks)",
+    "damageTriangular": "global damage × perLevel × level(level + 1) / 2 when level > 0 (cl::bks)",
+    "gold": "kill gold × (1 + level × k), k as for damage (cf::bbh)",
+    "goldTriangular": "kill gold × perLevel × level(level + 1) / 2 when level > 0 (cf::bbh)",
+    "hpScale": "HP growth factor ci.bhx = product of (1 − level × perLevel) (cf::bbd)",
+    "levelCost": "hero level cost growth factor ci.bhy = product of (1 − level × perLevel) (dl::bpv)",
+    "hpSkip": "skip chance ci.bie in percent = sum of level × perLevel (cf::bbd)",
+    "flatHp": "spawn HP factor ci.ber = product of (1 − level × perLevel) (by::zm)"
+  },
+  "gateKinds": {
+    "minWave": "statHighestWave >= wave",
+    "flag": "the boolean save field is true",
+    "prereq": "the save field (level of another cell of the same tree) >= minLevel",
+    "waveByLevel": "statHighestWave >= base + perLevel × the upgrade's current level (replaces the cell waveReq)",
+    "heroRank": "the largest heroField over the JSON hero entries of listField >= minRank",
+    "outOfScope": "the guide never proposes this upgrade: a model choice, the upgrade is outside the guide's scope",
+    "all": "every condition holds",
+    "il": "every leaf names in `il` the instruction(s) a local test re-reads: the constant for minWave and heroRank, the field load for flag and prereq, base then perLevel for waveByLevel; an outOfScope leaf names none"
+  },
+  "formulas": {
+    "enemyHp": {
+      "startHp": 10,
+      "flatAdd": 4,
+      "growth": {"default": 0.04, "every5": 0.1, "every10": 0.25},
+      "bands": [[100, 0.7], [200, 0.8], [300, 0.9], [500, 1], [750, 0.9], [1000, 0.8], [1500, 0.6], [2000, 0.5], [3000, 0.4], [null, 0.3]],
+      "bandLimit": "exclusive: a band applies while the wave is below its limit; the open band applies from 3000",
+      "waveNumber": "the growth and the band use the new wave number, after the increment",
+      "growthPrecedence": ["every10", "every5", "default"],
+      "skipRoll": "made only while the run advances from a wave above statCurrRunHighestWave; a hit leaves the next wave's HP unchanged",
+      "skipChanceUnit": "percent",
+      "ruleEvidence": "cf::bbd IL_0DEB (onWaveNum incremented before the growth), IL_0E0B-IL_0E2A (wave % 10 tested before wave % 5), IL_0E42-IL_0E44 (wave < 100 for the first band, bge skips it; the same pattern for every limit), IL_0276 (skip roll only when onWaveNum > statCurrRunHighestWave), IL_032E (Random.Range(0, 100) < ci.bie()), IL_0F8E (a hit skips the HP update); IL_0256-IL_101C (one wave per call, or up to argument 2 waves when argument 1 is set; the HP is kept in a local and stored at IL_1028 after the loop)",
+      "il": {
+        "startHp": "cf::prestigeEnd IL_04BE",
+        "flatAdd": "cf::bbd IL_0F92",
+        "growth.default": "cf::bbd IL_0DF5",
+        "growth.every10": "cf::bbd IL_0E10",
+        "growth.every5": "cf::bbd IL_0E2C",
+        "bands.0.0": "cf::bbd IL_0E42",
+        "bands.0.1": "cf::bbd IL_0E48",
+        "bands.1.0": "cf::bbd IL_0E64",
+        "bands.1.1": "cf::bbd IL_0E6D",
+        "bands.2.0": "cf::bbd IL_0E89",
+        "bands.2.1": "cf::bbd IL_0E92",
+        "bands.3.0": "cf::bbd IL_0EAE",
+        "bands.3.1": "cf::bbd IL_0EB7",
+        "bands.4.0": "cf::bbd IL_0ED3",
+        "bands.4.1": "cf::bbd IL_0EDC",
+        "bands.5.0": "cf::bbd IL_0EF8",
+        "bands.5.1": "cf::bbd IL_0F01",
+        "bands.6.0": "cf::bbd IL_0F1A",
+        "bands.6.1": "cf::bbd IL_0F23",
+        "bands.7.0": "cf::bbd IL_0F3C",
+        "bands.7.1": "cf::bbd IL_0F45",
+        "bands.8.0": "cf::bbd IL_0F5E",
+        "bands.8.1": "cf::bbd IL_0F67",
+        "bands.9.1": "cf::bbd IL_0F73"
+      },
+      "evidence": "cf::bbd IL_0DF5 (0.04), IL_0E10 (0.25 when wave % 10 == 0), IL_0E2C (0.1 when wave % 5 == 0), IL_0E42-IL_0F73 (band factor by wave), IL_0F7D (× ci.bhx, read once at IL_01C3), IL_0F90-IL_0FAE (HP = Round((HP + 4) × (1 + g)), skipped when the skip roll hit, IL_0F8E), IL_1028 (stored to baseEnemyHp_big after the wave loop); cf::prestigeEnd IL_04BE (HP 10 at run start)"
+    },
+    "heroLevel": {
+      "dpsStart": 10,
+      "dpsAdd": 10,
+      "dpsGrowth": 1.05,
+      "costAdd": 10,
+      "costGrowthPerBhd": 0.065,
+      "il": {
+        "dpsAdd": "dl::.ctor IL_0001",
+        "dpsGrowth": "dl::.ctor IL_0010",
+        "costAdd": "dl::bpv IL_01F4",
+        "costGrowthPerBhd": "dl::bpv IL_0116"
+      },
+      "scene": {
+        "dpsStart": "heroData.levelDps_big",
+        "file": "hero-level-start.json",
+        "rule": "every hero data object of the scene starts at level 1 with levelDps_big {mantissa 1, exponent 1} = 10 (and levelCost_big 10); a built hero is a copy of it, and each level then adds dpsAdd, multiplies by dpsGrowth and rounds with BigDouble::cfc"
+      },
+      "evidence": "dl::bpv IL_0116 (cost growth 1 + 0.065 × ci.bhy), IL_01F4 (cost + 10), IL_01CC / IL_01DC (dps + baseDmgIncrease, × baseDmgScale); dl::.ctor IL_0001 (baseDmgIncrease 10), IL_0010 (baseDmgScale 1.05); cq::bnz IL_005D-IL_0077 (n free levels at once: level += n), IL_00A5-IL_0118 (the same step n times, each rounded with BigDouble::cfc); cm::buttonBuild IL_011C-IL_013B (a new hero is an Object.Instantiate copy of the prefab and its heroData, whose scene data holds level 1 and levelDps_big 10)"
+    },
+    "hpScalePerLevel": {
+      "value": 0.005,
+      "il": {"value": "ci::bhx IL_0015, ci::bhx IL_002D, ci::bhx IL_0045"},
+      "evidence": "ci::bhx IL_0015, IL_002D, IL_0045"
+    },
+    "levelCostPerLevel": {
+      "value": 0.005,
+      "il": {"value": "ci::bhy IL_0015, ci::bhy IL_002D, ci::bhy IL_0045, ci::bhy IL_005D"},
+      "evidence": "ci::bhy IL_0015, IL_002D, IL_0045, IL_005D"
+    },
+    "flatHpPerLevel": {
+      "value": 0.03,
+      "il": {"value": "ci::ber IL_0017, ci::ber IL_0031, ci::ber IL_004B"},
+      "evidence": "ci::ber IL_0017, IL_0031, IL_004B"
+    },
+    "hpSkipPerLevel": {
+      "tournament": 0.5,
+      "unit": "percent",
+      "il": {"tournament": "ci::bie IL_0012"},
+      "evidence": "ci::bie IL_0012 (0.5 per tournEnemyHpSkipChance level); cf::bbd IL_032E (Random.Range(0, 100) < ci.bie(), read at IL_01B9)"
+    },
+    "shield": {
+      "startWave": 500,
+      "blockSize": 50,
+      "shieldPct": [[1500, 25], [2500, 50], [3500, 75], [5000, 95], [null, 99]],
+      "unit": "percent",
+      "il": {
+        "startWave": "cf::bbd IL_0525",
+        "blockSize": "cf::bbd IL_052E",
+        "shieldPct.0.0": "cf::bbb IL_0029",
+        "shieldPct.0.1": "cf::bbb IL_0030",
+        "shieldPct.1.0": "cf::bbb IL_0044",
+        "shieldPct.1.1": "cf::bbb IL_004B",
+        "shieldPct.2.0": "cf::bbb IL_005F",
+        "shieldPct.2.1": "cf::bbb IL_0066",
+        "shieldPct.3.0": "cf::bbb IL_007A",
+        "shieldPct.3.1": "cf::bbb IL_0081",
+        "shieldPct.4.1": "cf::bbb IL_0086"
+      },
+      "evidence": "cf::bbd IL_0525 (from wave 500), IL_052E (every wave with wave % 50 == 0 picks the strong and weak class and calls cf::bbb); cf::bbb IL_000F-IL_0086 (X by wave), IL_008C ci::beu and IL_009F ci::bev scale the shield and weakness amounts"
+    }
+  },
+  "currencies": {
+    "gold": {
+      "saveField": "resGold_big",
+      "kind": "big",
+      "rateField": "currGoldPerHour_big",
+      "bestRateField": "bestGoldPerHour_big",
+      "icon": "gold",
+      "evidence": "dl::bpv IL_00DF (hero levels are the only gold sink besides leaderboard icons)"
+    },
+    "energy": {
+      "saveField": "resEnergy_double",
+      "kind": "double",
+      "rateField": "currEnergyPerHour",
+      "bestRateField": "bestEnergyPerHour",
+      "icon": "energyPrice",
+      "evidence": "ii::clickedUpgradeButton IL_0006 (research spend)"
+    },
+    "gems": {
+      "saveField": "resGems",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "gems",
+      "evidence": "hx::clickedUpgradeButton IL_001E (gems spend)"
+    },
+    "prestigePoints": {
+      "saveField": "resPrestigePoints_big",
+      "kind": "big",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "prestige",
+      "evidence": "if::clickedUpgradeButton IL_0006 (prestige spend)"
+    },
+    "tech": {
+      "saveField": "resTechPts",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tech",
+      "evidence": "iw::clickedUpgradeButton IL_0013 (tech spend, isSupremeCell false)"
+    },
+    "techSupreme": {
+      "saveField": "resTechSupremePts",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "techSupreme",
+      "evidence": "iw::clickedUpgradeButton IL_0036 (tech spend, isSupremeCell true)"
+    },
+    "tournamentPoints": {
+      "saveField": "resTournPts",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tournament",
+      "evidence": "ix::clickedUpgradeButton IL_0006 (tournament spend)"
+    },
+    "tickets": {
+      "saveField": "resWeeklyTickets",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tickets",
+      "evidence": "jd::clickedUpgradeButton IL_0006 (weekly spend)"
+    },
+    "tokensBlue": {
+      "saveField": "resTokensBlue",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tokenBlue",
+      "evidence": "ja::clickedUpgradeButton IL_000E (tokenColor 0)"
+    },
+    "tokensRed": {
+      "saveField": "resTokensRed",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tokenRed",
+      "evidence": "ja::clickedUpgradeButton IL_003D (tokenColor 1)"
+    },
+    "tokensGreen": {
+      "saveField": "resTokensGreen",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tokenGreen",
+      "evidence": "ja::clickedUpgradeButton IL_0069 (tokenColor 2)"
+    },
+    "tokensSupreme": {
+      "saveField": "resTokensSupreme",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "tokenSupreme",
+      "evidence": "ja::clickedUpgradeButton IL_0095 (tokenColor 3)"
+    },
+    "masteryPoints": {
+      "saveField": "resMasteryPoints",
+      "kind": "int",
+      "rateField": null,
+      "bestRateField": null,
+      "icon": "mastery",
+      "evidence": "ia::clickedUpgradeButton IL_0006 (mastery spend)"
+    }
+  },
+  "rates": {
+    "gold": {
+      "current": "currGoldPerHour_big",
+      "best": "bestGoldPerHour_big",
+      "kind": "big",
+      "evidence": "bt::yx IL_01B7, bt::yx IL_0008 (stored by bt::yx, called from cf::bbd)"
+    },
+    "energy": {
+      "current": "currEnergyPerHour",
+      "best": "bestEnergyPerHour",
+      "kind": "double",
+      "evidence": "bt::yx IL_01C3, bt::yx IL_00DA (stored by bt::yx, called from cf::bbd)"
+    },
+    "exp": {
+      "current": "currExpPerHour",
+      "best": "bestExpPerHour",
+      "kind": "double",
+      "evidence": "bt::yx IL_01CF, bt::yx IL_0126 (stored by bt::yx, called from cf::bbd)"
+    },
+    "waves": {
+      "current": "currWavesPerHour",
+      "best": null,
+      "kind": "int",
+      "evidence": "bt::yx IL_012C (stored by bt::yx, called from cf::bbd)"
+    }
+  },
+  "trees": {
+    "research": {
+      "cellRole": "researchCell",
+      "currency": "energy",
+      "costRule": "research",
+      "evidence": "ii::ccb (live clone, 6 callers, il::updPanel among them) reads each cell's level; ii::clickedUpgradeButton IL_0006 spends energy; every cell's upgrade button calls its own ii::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "round(baseCost * n^multCost) per level n: the product in float (Mathf.Pow, float multiply), widened to double, rounded with Math.Round; a bulk purchase sums the levels in double and rounds after each level",
+        "rankExpMultCost": {"cellUpgrade": "rank exp", "base": 1.5, "levelDivisor": 10000, "maxAdd": 0.5},
+        "il": {
+          "rankExpMultCost.base": "ii::ccb IL_0C10",
+          "rankExpMultCost.levelDivisor": "ii::ccb IL_0BF7",
+          "rankExpMultCost.maxAdd": "ii::ccb IL_0C08"
+        },
+        "evidence": "ii::ccb IL_0C25-IL_0C47 (baseCost * Mathf.Pow(n, multCost) in float, conv.r8, added to the double total, Math.Round); IL_0D5C-IL_0D79 (the same for the affordable count); IL_0BF7-IL_0C10 (rank exp: multCost = 1.5 + min(n / 10000, 0.5))"
+      }
+    },
+    "prestige": {
+      "cellRole": "prestigeCell",
+      "currency": "prestigePoints",
+      "costRule": "prestige",
+      "evidence": "if::cbv (live clone, 5 callers) reads each cell's level; if::clickedUpgradeButton IL_0006 spends prestige points; every cell's upgrade button calls its own if::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "baseCost * n^multCost, or baseCost * multCost^(n - 1) when the cell has overrideFormulaEndGameUpgrade; BigDouble, rounded at the end",
+        "thresholds": [{"fractionOfMax": 0.5, "factor": 3}, {"fractionOfMax": 0.8, "factor": 8}],
+        "stacking": "multiply: two separate ifs, so a level at or above both thresholds pays × 3 × 8",
+        "cumulativeFactors": [{"fromFractionOfMax": 0.5, "factor": 3}, {"fromFractionOfMax": 0.8, "factor": 24}],
+        "thresholdRounding": "ci::bby: round half up of maxLevel * fraction; the factor applies when n >= that level",
+        "largeMax": {"whenMaxLevelAbove": 999, "perLevel": 0.001, "whenLevelAbove": 1},
+        "overrideField": "overrideFormulaEndGameUpgrade",
+        "killExpMultCost": {"cellUpgrade": "rank exp", "base": 6, "levelDivisor": 10000, "maxAdd": 1.5},
+        "il": {
+          "thresholds.0.fractionOfMax": "if::cbv IL_0D6B",
+          "thresholds.0.factor": "if::cbv IL_0E68",
+          "thresholds.1.fractionOfMax": "if::cbv IL_0D7E",
+          "thresholds.1.factor": "if::cbv IL_0E7C",
+          "largeMax.whenMaxLevelAbove": "if::cbv IL_0E8F",
+          "largeMax.whenLevelAbove": "if::cbv IL_0E98",
+          "largeMax.perLevel": "if::cbv IL_0EA5",
+          "killExpMultCost.base": "if::cbv IL_0DFE",
+          "killExpMultCost.levelDivisor": "if::cbv IL_0DE5",
+          "killExpMultCost.maxAdd": "if::cbv IL_0DF6"
+        },
+        "evidence": "if::cbv IL_0D6B / IL_0D7E (ci::bby(maxLevel * 0.5), ci::bby(maxLevel * 0.8)), IL_0DD7 (× 3), IL_0DEB (× 8), IL_0DFE-IL_0E14 (× (1 + 0.001 n) when maxLevel > 999 and n > 1), IL_0D7B-IL_0DC4 (override: multCost^(n-1)), IL_0D54-IL_0D6D (rank exp: multCost = 6 + min(n / 10000, 1.5)); ci::bby IL_0000-IL_001D"
+      }
+    },
+    "tech": {
+      "cellRole": "techCell",
+      "currency": "tech",
+      "costRule": "tech",
+      "evidence": "iv::cdg (live clone, 1 caller, iw::updPanel) reads each cell's level; iw::clickedUpgradeButton IL_0013 spends tech points for cells with isSupremeCell false; the tech panel upgrade button calls iw::clickedUpgradeButton for the selected cell (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "base * (int)n^mult per level n, int arithmetic; base = baseCost, mult = multCost",
+        "aboveBaseMax": {
+          "baseCostFactor": 15,
+          "multCostAdd": 1,
+          "note": "when n > the cell maxLevel (before supreme max-level bonuses)"
+        },
+        "cap": {
+          "whenAdjMaxLevelAbove": 999,
+          "baseFactor": 25,
+          "note": "cost capped at 25 * base (base after the above-max switch)"
+        },
+        "il": {
+          "aboveBaseMax.baseCostFactor": "iw::updPanel IL_06BB",
+          "aboveBaseMax.multCostAdd": "iw::updPanel IL_06CA",
+          "cap.whenAdjMaxLevelAbove": "iw::updPanel IL_06F3",
+          "cap.baseFactor": "iw::updPanel IL_06FD"
+        },
+        "evidence": "iw::updPanel IL_06A9-IL_06DF (n > maxLevel: baseCost * 15, multCost + 1; base * (int)Math.Pow(n, mult)), IL_06EE-IL_0703 (adjMaxLevel > 999: cap 25 * base)"
+      }
+    },
+    "supremeTech": {
+      "cellRole": "techCell",
+      "currency": "techSupreme",
+      "costRule": "supremeTech",
+      "evidence": "iv::cdg (live clone, 1 caller, iw::updPanel) reads each cell's level; iw::clickedUpgradeButton IL_0036 spends supreme tech points for cells with isSupremeCell true; the tech panel upgrade button calls iw::clickedUpgradeButton for the selected cell (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "same rule as tech (one panel method for both), paid in supreme tech points",
+        "aboveBaseMax": {"baseCostFactor": 15, "multCostAdd": 1},
+        "cap": {"whenAdjMaxLevelAbove": 999, "baseFactor": 25},
+        "il": {
+          "aboveBaseMax.baseCostFactor": "iw::updPanel IL_06BB",
+          "aboveBaseMax.multCostAdd": "iw::updPanel IL_06CA",
+          "cap.whenAdjMaxLevelAbove": "iw::updPanel IL_06F3",
+          "cap.baseFactor": "iw::updPanel IL_06FD"
+        },
+        "evidence": "iw::updPanel IL_05F5-IL_0601 (base cost and mult of the selected cell), IL_06A9-IL_0703 (same rule as tech)"
+      }
+    },
+    "tournament": {
+      "cellRole": "tournamentCell",
+      "currency": "tournamentPoints",
+      "costRule": "tournament",
+      "evidence": "ix::cdh (live clone, 5 callers, iz::updPanel among them) reads each cell's level; ix::clickedUpgradeButton IL_0006 spends tournament points; every cell's upgrade button calls its own ix::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "min(baseCost * (int)n^multCost, cap) per level n, int arithmetic; a negative (overflowed) cost becomes the cap; a total above 2e9 becomes 2e9",
+        "cap": {"whenMaxLevelAtLeast": 9999, "baseCostFactor": 100, "otherwise": 2000000000},
+        "totalCap": 2000000000,
+        "il": {
+          "cap.baseCostFactor": "ix::cdh IL_0A85",
+          "cap.whenMaxLevelAtLeast": "ix::cdh IL_0A8F",
+          "cap.otherwise": "ix::cdh IL_0A96",
+          "totalCap": "ix::cdh IL_0CC7"
+        },
+        "evidence": "ix::cdh IL_0A80-IL_0A96 (cap = baseCost * 100, or 2000000000 when maxLevel < 9999), IL_0AD9-IL_0AEE (baseCost * (int)Math.Pow(n, multCost)), IL_0CC7 (total capped at 2000000000)"
+      }
+    },
+    "weekly": {
+      "cellRole": "weeklyCell",
+      "currency": "tickets",
+      "costRule": "weekly",
+      "evidence": "jd::cdt (live clone, 4 callers) reads each cell's level; jd::clickedUpgradeButton IL_0006 spends tickets; every cell's upgrade button calls its own jd::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "baseCost per level (flat)",
+        "evidence": "jd::cdt IL_0B03 / IL_0B47 (each level adds baseCost)"
+      }
+    },
+    "ultimus": {
+      "cellRole": "ultimusCell",
+      "currency": "tokenColor",
+      "costRule": "ultimus",
+      "tokenColorCurrencies": {"0": "tokensBlue", "1": "tokensRed", "2": "tokensGreen", "3": "tokensSupreme"},
+      "evidence": "ja::cdn (live clone, 1 caller, jc::updPanel) reads each cell's level; ja::cdn IL_0EE5-IL_0F34 picks the balance by tokenColor (blueTokens 0, redTokens 1, greenTokens 2, supremeTokens 3); every cell's upgrade button calls its own ja::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "min(baseCost * (int)n^multCost, cap) per level n, int arithmetic; a negative (overflowed) cost becomes the cap; a total above 2e9 becomes 2e9",
+        "cap": {
+          "baseCostFactor": 250,
+          "largeMax": {"whenMaxLevelAbove": 999, "baseCostFactor": 50, "upgradeNum2BaseCostFactor": 10},
+          "aboveLevel": {"level": 999999, "baseCostFactor": 250}
+        },
+        "totalCap": 2000000000,
+        "il": {
+          "cap.baseCostFactor": "ja::cdn IL_0F45",
+          "cap.largeMax.whenMaxLevelAbove": "ja::cdn IL_0F52",
+          "cap.largeMax.baseCostFactor": "ja::cdn IL_0F5F",
+          "cap.largeMax.upgradeNum2BaseCostFactor": "ja::cdn IL_0F72",
+          "cap.aboveLevel.level": "ja::cdn IL_0F87",
+          "cap.aboveLevel.baseCostFactor": "ja::cdn IL_0FDA",
+          "totalCap": "ja::cdn IL_1143"
+        },
+        "evidence": "ja::cdn IL_0F40-IL_0F72 (cap 250 * baseCost; 50 * baseCost when maxLevel > 999; 10 * baseCost for upgradeNum 2), IL_0F87-IL_0FA5 (levels above 999999 use 250 * baseCost), IL_0FB5-IL_0FBB (baseCost * (int)Math.Pow(n, multCost)), IL_1143 (total capped at 2000000000)"
+      }
+    },
+    "gems": {
+      "cellRole": "gemsCell",
+      "currency": "gems",
+      "costRule": "gems",
+      "evidence": "hx::cbm (live clone, 4 callers) reads each cell's level; hx::clickedUpgradeButton IL_001E spends gems; one level per click; every cell's upgrade button calls its own hx::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "baseCost per level (flat)",
+        "runesRewardAddPerLevel": 500,
+        "progressiveWave": {"base": 20000, "perLevel": 1000},
+        "il": {
+          "runesRewardAddPerLevel": "hx::cbm IL_09FE",
+          "progressiveWave.base": "hx::cbm IL_063F",
+          "progressiveWave.perLevel": "hx::cbm IL_064A"
+        },
+        "evidence": "hx::cbm IL_09D6 (cost = baseCost), IL_09FE (+500 per level for the rune reward cell), IL_063F-IL_0685 (progressive cells: waveReq = 20000 + 1000 * level)"
+      }
+    },
+    "mastery": {
+      "cellRole": "masteryCell",
+      "currency": "masteryPoints",
+      "costRule": "mastery",
+      "evidence": "ia::cbn (live clone, 4 callers, ic::updPanel among them) reads each cell's level; ia::clickedUpgradeButton IL_0006 spends mastery points; every cell's upgrade button calls its own ia::clickedUpgradeButton (onClick in data.unity3d)",
+      "costParams": {
+        "formula": "min(baseCost * n, baseCost * stopCostIncreaseAtLevel) per level n",
+        "capField": "stopCostIncreaseAtLevel",
+        "evidence": "ia::cbn IL_085E-IL_0864 (cap = baseCost * stopCostIncreaseAtLevel), IL_0897 (baseCost * (level + 1))"
+      }
+    }
+  },
+  "paramInputs": [
+    {
+      "saveField": "runeMasterEnemyHpScaling",
+      "kind": "level",
+      "param": "bhc",
+      "perLevel": 0.005,
+      "evidence": "effect ci::bhx IL_003F k IL_0045"
+    },
+    {
+      "saveField": "runeHeroLevelCost",
+      "kind": "level",
+      "param": "bhd",
+      "perLevel": 0.005,
+      "evidence": "effect ci::bhy IL_0027 k IL_002D"
+    },
+    {
+      "saveField": "runeEnemyHpSkipChance",
+      "kind": "level",
+      "param": "skipChance",
+      "perLevel": 0.1,
+      "unit": "percent",
+      "evidence": "effect ci::bie IL_0020 k IL_0026"
+    },
+    {
+      "saveField": "fontColorChallengeCompleted",
+      "kind": "flag",
+      "index": 18,
+      "param": "skipChance",
+      "perLevel": 1,
+      "unit": "percent",
+      "evidence": "effect ci::bie IL_0033 k IL_0042 (entry index at IL_0038; adds k percent when the entry is true)"
+    },
+    {
+      "saveField": "runeEnemyHp",
+      "kind": "level",
+      "param": "flatHp",
+      "perLevel": 0.03,
+      "evidence": "effect ci::ber IL_0045 k IL_004B"
+    },
+    {
+      "saveField": "lbIconGems3",
+      "kind": "flag",
+      "param": "flatHp",
+      "perLevel": 0.1,
+      "evidence": "effect ci::ber IL_008B k IL_0093 (× k = 0.9 when owned, so perLevel = 1 − k)"
+    }
+  ],
+  "notModelled": [
+    "runes: random drops, not bought; rune levels enter only through paramInputs",
+    "rune master upgrades",
+    "map perks and map placement slots",
+    "hero attributes and ascension",
+    "spells",
+    "leaderboard icons (one-time purchases with a named currency)",
+    "workshop",
+    "automation",
+    "wave perks: run-scoped cards (wavePerkEnemyHp in ci::ber, wavePerkKillGold in cf::bbh, wave perk damage in cl::bks)",
+    "crit and attack speed (need per-hero state)",
+    "income upgrades: energy, exp, prestige power and token rewards (indirect effect)",
+    "numeric effect of enemy shields (cf::bbb); only a warning is shown",
+    "supreme tech bonus cells (damage / gold 1-2 bonus, enemy hp max level): read as inputs of the tech upgrades, not recommended on their own",
+    "divine procs: divine crit chance and damage (researchDivineCritChance, prestigeDivineCritDmg, ultimusDivineCritDmg) extend the per-hero crit chain; divine gold, exp and energy chance and amount (techDivineGoldChance, supTechDivineExpAmount, tournDivineExpChance, ticketDivineGoldAmount, ultimusDivineGoldAmt, ultimusDivineEnergyAmt, ultimusDivineEnergyChance, gemsDivineExpChance, masteryDivineEnergyChance) are income; every divine cell opens at wave 70000 (ii::ccb, if::cbv, iv::cdg, ix::cdh, jd::cdt, ja::cdn and ia::cbn read the cell waveReq; hx::cbm IL_0673 / IL_067E: 70000 + 5000 x level for the gems cell)",
+    "synergy and milestone bonus cells (prestigeSynergyBonus, tournMilestoneBonus): they raise the team's synergy and milestone amounts, which the team engine models, not the guide's global damage factor"
+  ],
+  "upgrades": [
+    {
+      "id": "research.damage1",
+      "tree": "research",
+      "cell": "damage 1",
+      "saveField": "researchDmg1",
+      "effect": "damage",
+      "perLevel": 0.05,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read ii::ccb IL_0086; buy ii::clickedUpgradeButton IL_0060; effect cl::bks IL_00C6 k IL_00CC"
+    },
+    {
+      "id": "research.damage2",
+      "tree": "research",
+      "cell": "damage 2",
+      "saveField": "researchDmg2",
+      "effect": "damage",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read ii::ccb IL_00BF; buy ii::clickedUpgradeButton IL_0085; effect cl::bks IL_00E9 k IL_00EF"
+    },
+    {
+      "id": "research.damage3",
+      "tree": "research",
+      "cell": "damage 3",
+      "saveField": "researchDmg3",
+      "effect": "damage",
+      "perLevel": 0.25,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_00F8; buy ii::clickedUpgradeButton IL_00AA; effect cl::bks IL_010C k IL_0112"
+    },
+    {
+      "id": "research.damage4",
+      "tree": "research",
+      "cell": "damage 4",
+      "saveField": "researchDmg4",
+      "effect": "damage",
+      "perLevel": 0.5,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_0131; buy ii::clickedUpgradeButton IL_00CF; effect cl::bks IL_012F k IL_0135"
+    },
+    {
+      "id": "research.damage5",
+      "tree": "research",
+      "cell": "damage 5",
+      "saveField": "researchDmg5",
+      "effect": "damage",
+      "perLevel": 0.75,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read ii::ccb IL_016A; buy ii::clickedUpgradeButton IL_00F4; effect cl::bks IL_0152 k IL_0158"
+    },
+    {
+      "id": "research.damage6",
+      "tree": "research",
+      "cell": "damage 6",
+      "saveField": "researchDmg6",
+      "effect": "damage",
+      "perLevel": 1,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_01A3; buy ii::clickedUpgradeButton IL_0119; effect cl::bks IL_0175 k IL_017B"
+    },
+    {
+      "id": "research.damage7",
+      "tree": "research",
+      "cell": "damage (7)",
+      "saveField": "researchDmg7",
+      "effect": "damage",
+      "perLevel": 1.25,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_01DF; buy ii::clickedUpgradeButton IL_0141; effect cl::bks IL_0198 k IL_019E"
+    },
+    {
+      "id": "research.gold1",
+      "tree": "research",
+      "cell": "gold 1",
+      "saveField": "researchKillGold1",
+      "effect": "gold",
+      "perLevel": 0.05,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read ii::ccb IL_03F2; buy ii::clickedUpgradeButton IL_0349; effect cf::bbh IL_00C2 k IL_00C8"
+    },
+    {
+      "id": "research.gold2",
+      "tree": "research",
+      "cell": "gold 2",
+      "saveField": "researchKillGold2",
+      "effect": "gold",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read ii::ccb IL_042B; buy ii::clickedUpgradeButton IL_036E; effect cf::bbh IL_00E5 k IL_00EB"
+    },
+    {
+      "id": "research.gold3",
+      "tree": "research",
+      "cell": "gold 3",
+      "saveField": "researchKillGold3",
+      "effect": "gold",
+      "perLevel": 0.25,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_0464; buy ii::clickedUpgradeButton IL_0393; effect cf::bbh IL_0108 k IL_010E"
+    },
+    {
+      "id": "research.gold4",
+      "tree": "research",
+      "cell": "gold 4",
+      "saveField": "researchKillGold4",
+      "effect": "gold",
+      "perLevel": 0.5,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_049D; buy ii::clickedUpgradeButton IL_03B8; effect cf::bbh IL_012B k IL_0131"
+    },
+    {
+      "id": "research.gold5",
+      "tree": "research",
+      "cell": "gold 5",
+      "saveField": "researchKillGold5",
+      "effect": "gold",
+      "perLevel": 0.75,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read ii::ccb IL_04D6; buy ii::clickedUpgradeButton IL_03DD; effect cf::bbh IL_014E k IL_0154"
+    },
+    {
+      "id": "research.gold6",
+      "tree": "research",
+      "cell": "gold 6",
+      "saveField": "researchKillGold6",
+      "effect": "gold",
+      "perLevel": 1,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_0512; buy ii::clickedUpgradeButton IL_0405; effect cf::bbh IL_0171 k IL_0177"
+    },
+    {
+      "id": "research.enemyHp",
+      "tree": "research",
+      "cell": "enemy hp",
+      "saveField": "researchEnemyHp",
+      "effect": "flatHp",
+      "perLevel": 0.03,
+      "gate": {"extra": null},
+      "evidence": "read ii::ccb IL_02C3; buy ii::clickedUpgradeButton IL_020B; effect ci::ber IL_0011 k IL_0017"
+    },
+    {
+      "id": "prestige.damage1",
+      "tree": "prestige",
+      "cell": "damage 1",
+      "saveField": "prestigeDmg1",
+      "effect": "damage",
+      "perLevel": 0.05,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_0086; buy if::clickedUpgradeButton IL_005A; effect cl::bks IL_01BB k IL_01C1"
+    },
+    {
+      "id": "prestige.damage2",
+      "tree": "prestige",
+      "cell": "damage 2",
+      "saveField": "prestigeDmg2",
+      "effect": "damage",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_00BF; buy if::clickedUpgradeButton IL_007F; effect cl::bks IL_01DE k IL_01E4"
+    },
+    {
+      "id": "prestige.damage3",
+      "tree": "prestige",
+      "cell": "damage 3",
+      "saveField": "prestigeDmg3",
+      "effect": "damage",
+      "perLevel": 0.25,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_00F8; buy if::clickedUpgradeButton IL_00A4; effect cl::bks IL_0201 k IL_0207"
+    },
+    {
+      "id": "prestige.damage4",
+      "tree": "prestige",
+      "cell": "damage 4",
+      "saveField": "prestigeDmg4",
+      "effect": "damage",
+      "perLevel": 0.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_0131; buy if::clickedUpgradeButton IL_00C9; effect cl::bks IL_0224 k IL_022A"
+    },
+    {
+      "id": "prestige.damage5",
+      "tree": "prestige",
+      "cell": "damage 5",
+      "saveField": "prestigeDmg5",
+      "effect": "damage",
+      "perLevel": 0.75,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_016A; buy if::clickedUpgradeButton IL_00EE; effect cl::bks IL_0247 k IL_024D"
+    },
+    {
+      "id": "prestige.damage6",
+      "tree": "prestige",
+      "cell": "damage 6",
+      "saveField": "prestigeDmg6",
+      "effect": "damage",
+      "perLevel": 1,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 50,
+          "il": "ih::OnEnable IL_0019",
+          "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+        }
+      },
+      "evidence": "read if::cbv IL_01A3; buy if::clickedUpgradeButton IL_0113; effect cl::bks IL_026A k IL_0270"
+    },
+    {
+      "id": "prestige.damage7",
+      "tree": "prestige",
+      "cell": "damage 7",
+      "saveField": "prestigeDmg7",
+      "effect": "damage",
+      "perLevel": 1.25,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 50,
+          "il": "ih::OnEnable IL_0019",
+          "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+        }
+      },
+      "evidence": "read if::cbv IL_01DF; buy if::clickedUpgradeButton IL_013B; effect cl::bks IL_028D k IL_0293"
+    },
+    {
+      "id": "prestige.gold1",
+      "tree": "prestige",
+      "cell": "gold 1",
+      "saveField": "prestigeKillGold1",
+      "effect": "gold",
+      "perLevel": 0.05,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_0476; buy if::clickedUpgradeButton IL_03DC; effect cf::bbh IL_0194 k IL_019A"
+    },
+    {
+      "id": "prestige.gold2",
+      "tree": "prestige",
+      "cell": "gold 2",
+      "saveField": "prestigeKillGold2",
+      "effect": "gold",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_04AF; buy if::clickedUpgradeButton IL_0401; effect cf::bbh IL_01B7 k IL_01BD"
+    },
+    {
+      "id": "prestige.gold3",
+      "tree": "prestige",
+      "cell": "gold 3",
+      "saveField": "prestigeKillGold3",
+      "effect": "gold",
+      "perLevel": 0.25,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_04E8; buy if::clickedUpgradeButton IL_0426; effect cf::bbh IL_01DA k IL_01E0"
+    },
+    {
+      "id": "prestige.gold4",
+      "tree": "prestige",
+      "cell": "gold 4",
+      "saveField": "prestigeKillGold4",
+      "effect": "gold",
+      "perLevel": 0.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_0521; buy if::clickedUpgradeButton IL_044B; effect cf::bbh IL_01FD k IL_0203"
+    },
+    {
+      "id": "prestige.gold5",
+      "tree": "prestige",
+      "cell": "gold 5",
+      "saveField": "prestigeKillGold5",
+      "effect": "gold",
+      "perLevel": 0.75,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_055A; buy if::clickedUpgradeButton IL_0470; effect cf::bbh IL_0220 k IL_0226"
+    },
+    {
+      "id": "prestige.gold6",
+      "tree": "prestige",
+      "cell": "gold 6",
+      "saveField": "prestigeKillGold6",
+      "effect": "gold",
+      "perLevel": 1,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 50,
+              "il": "ih::OnEnable IL_0019",
+              "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read if::cbv IL_0593; buy if::clickedUpgradeButton IL_0495; effect cf::bbh IL_0243 k IL_0249"
+    },
+    {
+      "id": "prestige.gold7",
+      "tree": "prestige",
+      "cell": "gold 7",
+      "saveField": "prestigeKillGold7",
+      "effect": "gold",
+      "perLevel": 1.25,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 50,
+          "il": "ih::OnEnable IL_0019",
+          "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+        }
+      },
+      "evidence": "read if::cbv IL_05CC; buy if::clickedUpgradeButton IL_04BA; effect cf::bbh IL_0266 k IL_026C"
+    },
+    {
+      "id": "prestige.gold8",
+      "tree": "prestige",
+      "cell": "gold (8)",
+      "saveField": "prestigeKillGold8",
+      "effect": "gold",
+      "perLevel": 1.5,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 50,
+          "il": "ih::OnEnable IL_0019",
+          "evidence": "ih::OnEnable IL_0019 (prestige mainPanel hidden below wave 50)"
+        }
+      },
+      "evidence": "read if::cbv IL_0608; buy if::clickedUpgradeButton IL_04E2; effect cf::bbh IL_0289 k IL_028F"
+    },
+    {
+      "id": "tech.damage1",
+      "tree": "tech",
+      "cell": "damage 1",
+      "saveField": "techDmg1",
+      "effect": "damage",
+      "perLevel": 0.1,
+      "perLevelBonus": {
+        "saveField": "supTechDmg1Bonus",
+        "perLevel": 0.1,
+        "evidence": "effect cl::bks IL_02B4 k IL_02BA (k × (1 + supTechDmg1Bonus × 0.1))"
+      },
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 400,
+          "il": "iw::OnEnable IL_0019",
+          "evidence": "iw::OnEnable IL_0019 (tech mainPanel hidden below wave 400)"
+        }
+      },
+      "evidence": "read iv::cdg IL_00F5; buy iw::clickedUpgradeButton IL_009A; effect cl::bks IL_02CE k IL_02A5"
+    },
+    {
+      "id": "tech.damage2",
+      "tree": "tech",
+      "cell": "damage 2",
+      "saveField": "techDmg2",
+      "effect": "damage",
+      "perLevel": 0.5,
+      "perLevelBonus": {
+        "saveField": "supTechDmg2Bonus",
+        "perLevel": 0.1,
+        "evidence": "effect cl::bks IL_02F1 k IL_02F7 (k × (1 + supTechDmg2Bonus × 0.1))"
+      },
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 400,
+              "il": "iw::OnEnable IL_0019",
+              "evidence": "iw::OnEnable IL_0019 (tech mainPanel hidden below wave 400)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 1,
+              "cell": "rune rarity",
+              "saveField": "techRunesRarity",
+              "minLevel": 3,
+              "il": "iw::updPanel IL_03CE",
+              "evidence": "scene data: io.prevReqCell1 = \"rune rarity\", io.prevReqLevel1 = 3 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_03CE (currLevel of that cell < prevReqLevel1 shows reqCover and returns before the upgrade button); its level is techRunesRarity (iv::cdg)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 2,
+              "cell": "boss dmg",
+              "saveField": "techBossDmg",
+              "minLevel": 3,
+              "il": "iw::updPanel IL_0487",
+              "evidence": "scene data: io.prevReqCell2 = \"boss dmg\", io.prevReqLevel2 = 3 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_0487 (currLevel of that cell < prevReqLevel2 shows reqCover and returns before the upgrade button); its level is techBossDmg (iv::cdg)"
+            }
+          ]
+        }
+      },
+      "evidence": "read iv::cdg IL_0158; buy iw::clickedUpgradeButton IL_00C4; effect cl::bks IL_030B k IL_02E2"
+    },
+    {
+      "id": "tech.gold1",
+      "tree": "tech",
+      "cell": "kill gold 1",
+      "saveField": "techKillGold1",
+      "effect": "gold",
+      "perLevel": 0.1,
+      "perLevelBonus": {
+        "saveField": "supTechGold1Bonus",
+        "perLevel": 0.1,
+        "evidence": "effect cf::bbh IL_02B0 k IL_02B6 (k × (1 + supTechGold1Bonus × 0.1))"
+      },
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 400,
+              "il": "iw::OnEnable IL_0019",
+              "evidence": "iw::OnEnable IL_0019 (tech mainPanel hidden below wave 400)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 1,
+              "cell": "damage 1",
+              "saveField": "techDmg1",
+              "minLevel": 1,
+              "il": "iw::updPanel IL_03CE",
+              "evidence": "scene data: io.prevReqCell1 = \"damage 1\", io.prevReqLevel1 = 1 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_03CE (currLevel of that cell < prevReqLevel1 shows reqCover and returns before the upgrade button); its level is techDmg1 (iv::cdg)"
+            }
+          ]
+        }
+      },
+      "evidence": "read iv::cdg IL_0451; buy iw::clickedUpgradeButton IL_03F4; effect cf::bbh IL_02CA k IL_02A1"
+    },
+    {
+      "id": "tech.gold2",
+      "tree": "tech",
+      "cell": "gold 2",
+      "saveField": "techKillGold2",
+      "effect": "gold",
+      "perLevel": 0.5,
+      "perLevelBonus": {
+        "saveField": "supTechGold2Bonus",
+        "perLevel": 0.1,
+        "evidence": "effect cf::bbh IL_02ED k IL_02F3 (k × (1 + supTechGold2Bonus × 0.1))"
+      },
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 400,
+              "il": "iw::OnEnable IL_0019",
+              "evidence": "iw::OnEnable IL_0019 (tech mainPanel hidden below wave 400)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 1,
+              "cell": "boss gold",
+              "saveField": "techBossGold",
+              "minLevel": 3,
+              "il": "iw::updPanel IL_03CE",
+              "evidence": "scene data: io.prevReqCell1 = \"boss gold\", io.prevReqLevel1 = 3 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_03CE (currLevel of that cell < prevReqLevel1 shows reqCover and returns before the upgrade button); its level is techBossGold (iv::cdg)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 2,
+              "cell": "boss exp",
+              "saveField": "techBossExp",
+              "minLevel": 3,
+              "il": "iw::updPanel IL_0487",
+              "evidence": "scene data: io.prevReqCell2 = \"boss exp\", io.prevReqLevel2 = 3 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_0487 (currLevel of that cell < prevReqLevel2 shows reqCover and returns before the upgrade button); its level is techBossExp (iv::cdg)"
+            }
+          ]
+        }
+      },
+      "evidence": "read iv::cdg IL_04B4; buy iw::clickedUpgradeButton IL_041E; effect cf::bbh IL_0307 k IL_02DE"
+    },
+    {
+      "id": "tech.enemyHp",
+      "tree": "tech",
+      "cell": "enemy hp",
+      "saveField": "techEnemyHp",
+      "effect": "flatHp",
+      "perLevel": 0.03,
+      "maxLevelBonus": {
+        "saveField": "supTechEnemyHpMaxLevel",
+        "perLevel": 1,
+        "evidence": "iv::cdg IL_0200 (adjMaxLevel = maxLevel + supTechEnemyHpMaxLevel)"
+      },
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 400,
+              "il": "iw::OnEnable IL_0019",
+              "evidence": "iw::OnEnable IL_0019 (tech mainPanel hidden below wave 400)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 1,
+              "cell": "damage 1",
+              "saveField": "techDmg1",
+              "minLevel": 1,
+              "il": "iw::updPanel IL_03CE",
+              "evidence": "scene data: io.prevReqCell1 = \"damage 1\", io.prevReqLevel1 = 1 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_03CE (currLevel of that cell < prevReqLevel1 shows reqCover and returns before the upgrade button); its level is techDmg1 (iv::cdg)"
+            }
+          ]
+        }
+      },
+      "evidence": "read iv::cdg IL_01EA; buy iw::clickedUpgradeButton IL_0129; effect ci::ber IL_002B k IL_0031"
+    },
+    {
+      "id": "supremeTech.damage3",
+      "tree": "supremeTech",
+      "cell": "dmg 3",
+      "saveField": "supTechDamage3",
+      "effect": "damage",
+      "perLevel": 1,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 10000,
+              "il": "iw::OnEnable IL_0060",
+              "evidence": "iw::OnEnable IL_0060 (supremePanel, the parent of the supreme cells, shown from wave 10000)"
+            },
+            {
+              "kind": "flag",
+              "saveField": "supTechUnlocked",
+              "il": "iw::updPanel IL_0025",
+              "evidence": "iw::updPanel IL_0025 (supremeLockedCover over the supreme panel while false); iw::clickedUnlockSupremeTree IL_0030 sets it for 25000 tech points (IL_0010), offered from wave 20000 (iw::updPanel IL_004A); supreme aliens, the source of supreme tech points, spawn only while it is true (by::zt IL_4B3F, bo::spawnButton IL_04CD, ci::bgx IL_0007)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 1,
+              "cell": "boss exp max level",
+              "saveField": "supTechBossExpMaxLevel",
+              "minLevel": 3,
+              "il": "iw::updPanel IL_03CE",
+              "evidence": "scene data: io.prevReqCell1 = \"boss exp max level\", io.prevReqLevel1 = 3 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_03CE (currLevel of that cell < prevReqLevel1 shows reqCover and returns before the upgrade button); its level is supTechBossExpMaxLevel (iv::cdg)"
+            }
+          ]
+        }
+      },
+      "evidence": "read iv::cdg IL_01BE; buy iw::clickedUpgradeButton IL_00F1; effect cl::bks IL_032A k IL_0330"
+    },
+    {
+      "id": "supremeTech.gold3",
+      "tree": "supremeTech",
+      "cell": "gold 3",
+      "saveField": "supTechGold3",
+      "effect": "gold",
+      "perLevel": 1,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 10000,
+              "il": "iw::OnEnable IL_0060",
+              "evidence": "iw::OnEnable IL_0060 (supremePanel, the parent of the supreme cells, shown from wave 10000)"
+            },
+            {
+              "kind": "flag",
+              "saveField": "supTechUnlocked",
+              "il": "iw::updPanel IL_0025",
+              "evidence": "iw::updPanel IL_0025 (supremeLockedCover over the supreme panel while false); iw::clickedUnlockSupremeTree IL_0030 sets it for 25000 tech points (IL_0010), offered from wave 20000 (iw::updPanel IL_004A); supreme aliens, the source of supreme tech points, spawn only while it is true (by::zt IL_4B3F, bo::spawnButton IL_04CD, ci::bgx IL_0007)"
+            },
+            {
+              "kind": "prereq",
+              "slot": 1,
+              "cell": "dmg 3",
+              "saveField": "supTechDamage3",
+              "minLevel": 1,
+              "il": "iw::updPanel IL_03CE",
+              "evidence": "scene data: io.prevReqCell1 = \"dmg 3\", io.prevReqLevel1 = 1 of this cell in data.unity3d (tech-prerequisites.json); iw::updPanel IL_03CE (currLevel of that cell < prevReqLevel1 shows reqCover and returns before the upgrade button); its level is supTechDamage3 (iv::cdg)"
+            }
+          ]
+        }
+      },
+      "evidence": "read iv::cdg IL_051A; buy iw::clickedUpgradeButton IL_044B; effect cf::bbh IL_0326 k IL_032C"
+    },
+    {
+      "id": "tournament.damage1",
+      "tree": "tournament",
+      "cell": "damage 1",
+      "saveField": "tournDmg1",
+      "effect": "damage",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 500,
+          "il": "iz::OnEnable IL_0019",
+          "evidence": "iz::OnEnable IL_0019 (tournament mainPanel hidden below wave 500)"
+        }
+      },
+      "evidence": "read ix::cdh IL_0093; buy ix::clickedUpgradeButton IL_005D; effect cl::bks IL_034D k IL_0353"
+    },
+    {
+      "id": "tournament.damage2",
+      "tree": "tournament",
+      "cell": "damage 2",
+      "saveField": "tournDmg2",
+      "effect": "damage",
+      "perLevel": 0.25,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 500,
+          "il": "iz::OnEnable IL_0019",
+          "evidence": "iz::OnEnable IL_0019 (tournament mainPanel hidden below wave 500)"
+        }
+      },
+      "evidence": "read ix::cdh IL_00CF; buy ix::clickedUpgradeButton IL_0085; effect cl::bks IL_0370 k IL_0376"
+    },
+    {
+      "id": "tournament.gold1",
+      "tree": "tournament",
+      "cell": "kill gold 1",
+      "saveField": "tournKillGold1",
+      "effect": "gold",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 500,
+          "il": "iz::OnEnable IL_0019",
+          "evidence": "iz::OnEnable IL_0019 (tournament mainPanel hidden below wave 500)"
+        }
+      },
+      "evidence": "read ix::cdh IL_01FB; buy ix::clickedUpgradeButton IL_01C0; effect cf::bbh IL_0349 k IL_034F"
+    },
+    {
+      "id": "tournament.gold2",
+      "tree": "tournament",
+      "cell": "kill gold 2",
+      "saveField": "tournKillGold2",
+      "effect": "gold",
+      "perLevel": 0.25,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 500,
+          "il": "iz::OnEnable IL_0019",
+          "evidence": "iz::OnEnable IL_0019 (tournament mainPanel hidden below wave 500)"
+        }
+      },
+      "evidence": "read ix::cdh IL_0237; buy ix::clickedUpgradeButton IL_01E8; effect cf::bbh IL_036C k IL_0372"
+    },
+    {
+      "id": "tournament.enemyHpSkip",
+      "tree": "tournament",
+      "cell": "enemy hp skip chance",
+      "saveField": "tournEnemyHpSkipChance",
+      "effect": "hpSkip",
+      "perLevel": 0.5,
+      "unit": "percent",
+      "statAmtException": "cell statAmt 1 would give 0.01; ci::bie IL_0012 uses 0.5 percent per level and ix::cdh IL_0819 shows 0.5% per level",
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 500,
+          "il": "iz::OnEnable IL_0019",
+          "evidence": "iz::OnEnable IL_0019 (tournament mainPanel hidden below wave 500)"
+        }
+      },
+      "evidence": "read ix::cdh IL_01AB; buy ix::clickedUpgradeButton IL_0184; effect ci::bie IL_000C k IL_0012"
+    },
+    {
+      "id": "weekly.damage1",
+      "tree": "weekly",
+      "cell": "damage 1",
+      "saveField": "ticketDamage1",
+      "effect": "damage",
+      "perLevel": 0.05,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 500,
+              "il": "jf::OnEnable IL_0019",
+              "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read jd::cdt IL_0096; buy jd::clickedUpgradeButton IL_0053; effect cl::bks IL_0393 k IL_0399"
+    },
+    {
+      "id": "weekly.damage2",
+      "tree": "weekly",
+      "cell": "damage 2",
+      "saveField": "ticketDamage2",
+      "effect": "damage",
+      "perLevel": 3.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 500,
+              "il": "jf::OnEnable IL_0019",
+              "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read jd::cdt IL_00CF; buy jd::clickedUpgradeButton IL_0078; effect cl::bks IL_03B6 k IL_03BC"
+    },
+    {
+      "id": "weekly.damage3",
+      "tree": "weekly",
+      "cell": "damage 3",
+      "saveField": "ticketDamage3",
+      "effect": "damage",
+      "perLevel": 12.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 500,
+              "il": "jf::OnEnable IL_0019",
+              "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read jd::cdt IL_010B; buy jd::clickedUpgradeButton IL_00A0; effect cl::bks IL_03D9 k IL_03DF"
+    },
+    {
+      "id": "weekly.gold1",
+      "tree": "weekly",
+      "cell": "gold 1",
+      "saveField": "ticketGold1",
+      "effect": "gold",
+      "perLevel": 0.05,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 500,
+              "il": "jf::OnEnable IL_0019",
+              "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read jd::cdt IL_0316; buy jd::clickedUpgradeButton IL_02DA; effect cf::bbh IL_038F k IL_0395"
+    },
+    {
+      "id": "weekly.gold2",
+      "tree": "weekly",
+      "cell": "gold 2",
+      "saveField": "ticketGold2",
+      "effect": "gold",
+      "perLevel": 3.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 500,
+              "il": "jf::OnEnable IL_0019",
+              "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read jd::cdt IL_034F; buy jd::clickedUpgradeButton IL_02FF; effect cf::bbh IL_03B2 k IL_03B8"
+    },
+    {
+      "id": "weekly.gold3",
+      "tree": "weekly",
+      "cell": "gold 3",
+      "saveField": "ticketGold3",
+      "effect": "gold",
+      "perLevel": 12.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 500,
+              "il": "jf::OnEnable IL_0019",
+              "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read jd::cdt IL_038B; buy jd::clickedUpgradeButton IL_0327; effect cf::bbh IL_03D5 k IL_03DB"
+    },
+    {
+      "id": "weekly.heroLevelCost",
+      "tree": "weekly",
+      "cell": "reduce level cost",
+      "saveField": "ticketHeroLevelCost",
+      "effect": "levelCost",
+      "perLevel": 0.005,
+      "statAmtException": "cell statAmt 1 would give 0.01; ci::bhy IL_0015 uses 0.005 per level and jd::cdt IL_080A shows 0.5% per level",
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 500,
+          "il": "jf::OnEnable IL_0019",
+          "evidence": "jf::OnEnable IL_0019 (weekly mainPanel hidden below wave 500)"
+        }
+      },
+      "evidence": "read jd::cdt IL_0493; buy jd::clickedUpgradeButton IL_0459; effect ci::bhy IL_000F k IL_0015"
+    },
+    {
+      "id": "ultimus.damage1",
+      "tree": "ultimus",
+      "cell": "damage 1",
+      "saveField": "ultimusDmg",
+      "effect": "damage",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 5000,
+          "il": "jc::OnEnable IL_0029",
+          "evidence": "jc::OnEnable IL_0029 (ultimus mainPanel hidden below wave 5000)"
+        }
+      },
+      "evidence": "read ja::cdn IL_0093; buy ja::clickedUpgradeButton IL_00EC; effect cl::bks IL_03FC k IL_0402"
+    },
+    {
+      "id": "ultimus.damage2",
+      "tree": "ultimus",
+      "cell": "dmg 2",
+      "saveField": "ultimusDmg2",
+      "effect": "damage",
+      "perLevel": 0.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 5000,
+              "il": "jc::OnEnable IL_0029",
+              "evidence": "jc::OnEnable IL_0029 (ultimus mainPanel hidden below wave 5000)"
+            },
+            {
+              "kind": "minWave",
+              "wave": 35000,
+              "il": "jc::updPanel IL_049C",
+              "evidence": "jc::updPanel IL_049C (supremeLockedCover over the supreme panel below wave 35000)"
+            }
+          ]
+        }
+      },
+      "evidence": "read ja::cdn IL_00CF; buy ja::clickedUpgradeButton IL_0114; effect cl::bks IL_041F k IL_0425"
+    },
+    {
+      "id": "ultimus.gold1",
+      "tree": "ultimus",
+      "cell": "gold drop 1",
+      "saveField": "ultimusKillGold",
+      "effect": "gold",
+      "perLevel": 0.1,
+      "gate": {
+        "extra": {
+          "kind": "minWave",
+          "wave": 5000,
+          "il": "jc::OnEnable IL_0029",
+          "evidence": "jc::OnEnable IL_0029 (ultimus mainPanel hidden below wave 5000)"
+        }
+      },
+      "evidence": "read ja::cdn IL_06DB; buy ja::clickedUpgradeButton IL_0783; effect cf::bbh IL_03F8 k IL_03FE"
+    },
+    {
+      "id": "ultimus.gold2",
+      "tree": "ultimus",
+      "cell": "gold 2",
+      "saveField": "ultimusKillGold2",
+      "effect": "gold",
+      "perLevel": 0.5,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 5000,
+              "il": "jc::OnEnable IL_0029",
+              "evidence": "jc::OnEnable IL_0029 (ultimus mainPanel hidden below wave 5000)"
+            },
+            {
+              "kind": "minWave",
+              "wave": 35000,
+              "il": "jc::updPanel IL_049C",
+              "evidence": "jc::updPanel IL_049C (supremeLockedCover over the supreme panel below wave 35000)"
+            }
+          ]
+        }
+      },
+      "evidence": "read ja::cdn IL_0717; buy ja::clickedUpgradeButton IL_07AB; effect cf::bbh IL_041B k IL_0421"
+    },
+    {
+      "id": "ultimus.enemyHpScaling",
+      "tree": "ultimus",
+      "cell": "enemy hp scaling",
+      "saveField": "ultimusEnemyHpScaleReduction",
+      "effect": "hpScale",
+      "perLevel": 0.005,
+      "statAmtException": "cell statAmt 1 would give 0.01; ci::bhx IL_002D uses 0.005 per level and ja::cdn IL_0D2A shows 0.5% per level",
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 5000,
+              "il": "jc::OnEnable IL_0029",
+              "evidence": "jc::OnEnable IL_0029 (ultimus mainPanel hidden below wave 5000)"
+            },
+            {
+              "kind": "minWave",
+              "wave": 35000,
+              "il": "jc::updPanel IL_049C",
+              "evidence": "jc::updPanel IL_049C (supremeLockedCover over the supreme panel below wave 35000)"
+            }
+          ]
+        }
+      },
+      "evidence": "read ja::cdn IL_0A2F; buy ja::clickedUpgradeButton IL_0B41; effect ci::bhx IL_0027 k IL_002D"
+    },
+    {
+      "id": "ultimus.heroLevelCost",
+      "tree": "ultimus",
+      "cell": "hero level cost",
+      "saveField": "ultimusHeroLevelCostReduction",
+      "effect": "levelCost",
+      "perLevel": 0.005,
+      "statAmtException": "cell statAmt 5 would give 0.05; ci::bhy IL_0045 uses 0.005 per level and ja::cdn IL_0CD6 shows 0.5% per level",
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "minWave",
+              "wave": 5000,
+              "il": "jc::OnEnable IL_0029",
+              "evidence": "jc::OnEnable IL_0029 (ultimus mainPanel hidden below wave 5000)"
+            },
+            {
+              "kind": "minWave",
+              "wave": 35000,
+              "il": "jc::updPanel IL_049C",
+              "evidence": "jc::updPanel IL_049C (supremeLockedCover over the supreme panel below wave 35000)"
+            }
+          ]
+        }
+      },
+      "evidence": "read ja::cdn IL_09AB; buy ja::clickedUpgradeButton IL_0AA8; effect ci::bhy IL_003F k IL_0045"
+    },
+    {
+      "id": "gems.damage",
+      "tree": "gems",
+      "cell": "damage",
+      "saveField": "gemsDmg",
+      "effect": "damage",
+      "perLevel": 0.25,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read hx::cbm IL_006F; buy hx::clickedUpgradeButton IL_0072; effect cl::bks IL_0442 k IL_0448"
+    },
+    {
+      "id": "gems.damageProgressive",
+      "tree": "gems",
+      "cell": "damage (progressive)",
+      "saveField": "gemsDmgProgressive",
+      "effect": "damageTriangular",
+      "perLevel": 10,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "waveByLevel",
+              "base": 20000,
+              "perLevel": 1000,
+              "il": "hx::cbm IL_063F, hx::cbm IL_064A",
+              "evidence": "hx::cbm IL_063F-IL_0685 (waveReq = 20000 + level * 1000 for both progressive cells)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read hx::cbm IL_011F; buy hx::clickedUpgradeButton IL_012A; effect cl::bks IL_0471 k IL_0467,IL_048A"
+    },
+    {
+      "id": "gems.gold",
+      "tree": "gems",
+      "cell": "kill gold",
+      "saveField": "gemsKillGold",
+      "effect": "gold",
+      "perLevel": 0.25,
+      "gate": {
+        "extra": {
+          "kind": "outOfScope"
+        }
+      },
+      "evidence": "read hx::cbm IL_014B; buy hx::clickedUpgradeButton IL_0158; effect cf::bbh IL_043E k IL_0444"
+    },
+    {
+      "id": "gems.goldProgressive",
+      "tree": "gems",
+      "cell": "gold (progressive)",
+      "saveField": "gemsGoldProgressive",
+      "effect": "goldTriangular",
+      "perLevel": 10,
+      "gate": {
+        "extra": {
+          "kind": "all",
+          "conditions": [
+            {
+              "kind": "waveByLevel",
+              "base": 20000,
+              "perLevel": 1000,
+              "il": "hx::cbm IL_063F, hx::cbm IL_064A",
+              "evidence": "hx::cbm IL_063F-IL_0685 (waveReq = 20000 + level * 1000 for both progressive cells)"
+            },
+            {
+              "kind": "outOfScope"
+            }
+          ]
+        }
+      },
+      "evidence": "read hx::cbm IL_0227; buy hx::clickedUpgradeButton IL_0282; effect cf::bbh IL_046D k IL_0463,IL_0486"
+    },
+    {
+      "id": "mastery.damage",
+      "tree": "mastery",
+      "cell": "damage",
+      "saveField": "masteryDamage",
+      "effect": "damage",
+      "perLevel": 1,
+      "gate": {
+        "extra": {
+          "kind": "heroRank",
+          "minRank": 2000,
+          "listField": "listHeroDataPrefabs",
+          "heroField": "highestRankBeforeAscension",
+          "il": "ie::OnEnable IL_0024",
+          "evidence": "ie::OnEnable IL_001A-IL_0024 (mastery tab button and lockCoverMastery follow ci::bds().value >= 2000); ci::bds IL_0028 (max of cp::highestRankBeforeAscension over all hero prefabs); ic::OnEnable IL_0024 (mainPanel hidden while lockCoverMastery is active)"
+        }
+      },
+      "evidence": "read ia::cbn IL_006F; buy ia::clickedUpgradeButton IL_0054; effect cl::bks IL_05FE k IL_0604"
+    },
+    {
+      "id": "mastery.gold",
+      "tree": "mastery",
+      "cell": "kill gold",
+      "saveField": "masteryKillGold",
+      "effect": "gold",
+      "perLevel": 1,
+      "gate": {
+        "extra": {
+          "kind": "heroRank",
+          "minRank": 2000,
+          "listField": "listHeroDataPrefabs",
+          "heroField": "highestRankBeforeAscension",
+          "il": "ie::OnEnable IL_0024",
+          "evidence": "ie::OnEnable IL_001A-IL_0024 (mastery tab button and lockCoverMastery follow ci::bds().value >= 2000); ci::bds IL_0028 (max of cp::highestRankBeforeAscension over all hero prefabs); ic::OnEnable IL_0024 (mainPanel hidden while lockCoverMastery is active)"
+        }
+      },
+      "evidence": "read ia::cbn IL_01FB; buy ia::clickedUpgradeButton IL_021F; effect cf::bbh IL_04A2 k IL_04A8"
+    },
+    {
+      "id": "mastery.enemyHpScaling",
+      "tree": "mastery",
+      "cell": "enemy hp scaling",
+      "saveField": "masteryEnemyHpScaleReduction",
+      "effect": "hpScale",
+      "perLevel": 0.005,
+      "statAmtException": "cell statAmt 5 would give 0.05; ci::bhx IL_0015 uses 0.005 per level and ia::cbn IL_0674 shows 0.5% per level",
+      "gate": {
+        "extra": {
+          "kind": "heroRank",
+          "minRank": 2000,
+          "listField": "listHeroDataPrefabs",
+          "heroField": "highestRankBeforeAscension",
+          "il": "ie::OnEnable IL_0024",
+          "evidence": "ie::OnEnable IL_001A-IL_0024 (mastery tab button and lockCoverMastery follow ci::bds().value >= 2000); ci::bds IL_0028 (max of cp::highestRankBeforeAscension over all hero prefabs); ic::OnEnable IL_0024 (mainPanel hidden while lockCoverMastery is active)"
+        }
+      },
+      "evidence": "read ia::cbn IL_01CF; buy ia::clickedUpgradeButton IL_01EC; effect ci::bhx IL_000F k IL_0015"
+    },
+    {
+      "id": "mastery.heroLevelCost",
+      "tree": "mastery",
+      "cell": "hero level cost",
+      "saveField": "masteryHeroLevelCost",
+      "effect": "levelCost",
+      "perLevel": 0.005,
+      "statAmtException": "cell statAmt 5 would give 0.05; ci::bhy IL_005D uses 0.005 per level and ia::cbn IL_0620 shows 0.5% per level",
+      "gate": {
+        "extra": {
+          "kind": "heroRank",
+          "minRank": 2000,
+          "listField": "listHeroDataPrefabs",
+          "heroField": "highestRankBeforeAscension",
+          "il": "ie::OnEnable IL_0024",
+          "evidence": "ie::OnEnable IL_001A-IL_0024 (mastery tab button and lockCoverMastery follow ci::bds().value >= 2000); ci::bds IL_0028 (max of cp::highestRankBeforeAscension over all hero prefabs); ic::OnEnable IL_0024 (mainPanel hidden while lockCoverMastery is active)"
+        }
+      },
+      "evidence": "read ia::cbn IL_011F; buy ia::clickedUpgradeButton IL_0120; effect ci::bhy IL_0057 k IL_005D"
+    }
+  ]
+}

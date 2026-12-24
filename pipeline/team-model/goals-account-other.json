@@ -1,0 +1,225 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "The account terms of the wave, timed boss and automation methods: one entry per read of a save field (bt::), in IL order. op says how the level L enters (ops); k is its constant, read at il.k. Entries with upgrade take the constant from pipeline/upgrade-model.json (that upgrade, or its perLevelBonus) and do not repeat it.",
+    "Map guards (bt.onMapNum, map{N}Perks_equipped) are covered by goals-maps.json. A neutral account has every level at 0 and every flag off: each term is then 1 (mul ops) or 0 (add ops).",
+    "purchaseScale holds ci::bjr, the wave scale of every flagPurchase entry of the goals-account tables (damage and gold)."
+  ],
+  "ops": {
+    "mulLinear": "the running value × (1 + k × L)",
+    "mulReduceLinear": "the running value × (1 − k × L)",
+    "addLinear": "the running value + k × L (k = 1 without a constant)",
+    "addRounded": "the running value + round(k × L) (ci::bby)",
+    "baseLinear": "a factor base + k × L kept for the next term (base is the constant before k)",
+    "scaleFactor": "a per-level constant c × (1 + k × L) kept for the next term (upgrade-model perLevelBonus)",
+    "scaledLinear": "the running value × (1 + c × L) or + c × L, c from the term before",
+    "mulField": "the running value × L (a stored multiplier); L = 0, a field with no stored value as in a neutral account, counts as 1",
+    "mulStep": "the running value × (1 + k × floor(L / step))",
+    "astralGroup": "P = mapPerkBonus × (1 + k × L) × ci::bfv(); the next statement applies size × P as its mode says (astralModes)",
+    "flagPurchase": "the running value × ci::bjr(k) when the purchase flag is set",
+    "flagMul": "the running value × k when the flag is set",
+    "flagAdd": "the running value + k when the flag is set",
+    "triangularMul": "the running value × scale × k × L(L + 1) / 2 when L > 0",
+    "triangularAdd": "the running value + k × L(L + 1) / 2 when L > 0",
+    "threshold": "a branch on L > k (spell tiers)",
+    "automation": "with automation on, the running value × cf.autoIdle… (cf::bba)",
+    "automationAmount": "cf.autoIdle…Amount += k × L × ci::bje(enum)",
+    "automationStep": "n = L / k; super amount += 0.01 × n × ci::bje(enum) × factor, super chance += n × ci::bje(enum)",
+    "gate": "a flag that guards a block (no constant of its own)",
+    "wavePerk": "a wave perk card of the run (cf.wavePerkEffect)"
+  },
+  "purchaseScale": {
+    "method": "ci::bjr",
+    "rule": "flagPurchase: ci::bjr(k, false) = (float)k × (1 + (float)statHighestWave / 10000) in float32 once statHighestWave >= 2000 (k below), then Math.Round(x, 1) (half to even) back to float32; every flagPurchase entry calls it with false",
+    "field": "bt::statHighestWave",
+    "fromWave": 2000,
+    "divisor": 10000,
+    "digits": 1,
+    "il": {
+      "read": "ci::bjr IL_0008",
+      "fromWave": "ci::bjr IL_0012",
+      "divisor": "ci::bjr IL_002F",
+      "round": "ci::bjr IL_0048",
+      "digits": "ci::bjr IL_0047",
+      "calls": ["cl::bks IL_0CAF", "cf::bbh IL_0CD2"],
+      "roundFlag": ["cl::bks IL_0CAE", "cf::bbh IL_0CD1"]
+    },
+    "evidence": "ci::bjr IL_0000-IL_0050 (decompiled ci.cs:6982): IL_0008 IL_0012 (statHighestWave >= 2000) IL_001A IL_002F IL_0034 IL_0036 (k × (1 + wave / 10000)) IL_0039 (false: no ci::bby) IL_0047 IL_0048 (Math.Round(x, 1)); cl::bks IL_0CAD-IL_0CAF (iapDamage, k 3, false), cf::bbh IL_0CD0-IL_0CD2 (iapKillGold, k 2, false)",
+    "status": "verified"
+  },
+  "automation": {
+    "note": "cf::bba: every cf.autoIdle<X>Amount and SuperAmount starts at 1 and every SuperChance at 0 (reset). With the gate entry (cf::bba:isAutomationActive) on, each boost whose function a slot holds (ci::biv) takes its level, at most ci::bje(maxEnum) as the save load clamps it (clamp), and sets Amount = 1 + k x L x ci::bje(amountEnum) (its automationAmount entry); for n = L / step > 0 (its automationStep entry) SuperAmount = 1 + superPercent x n x ci::bje(superEnum) x factor and SuperChance = n x ci::bje(superEnum). ci::bje(e) = ci::bjc(e) x ci::bjd(e) (ci::bje IL_0000 IL_0006 IL_000C): the workshop level the upgrade reads times its perLevel. The values are float32 (Single) and whole numbers for the chance. The goal methods use them through their automation entries (uses).",
+    "reset": {
+      "amount": 1,
+      "superAmount": 1,
+      "superChance": 0,
+      "il": {"amount": "cf::bba IL_0001", "superAmount": "cf::bba IL_000C", "superChance": "cf::bba IL_0017"},
+      "evidence": "cf::bba IL_0000-IL_006F (the twelve values)",
+      "status": "verified"
+    },
+    "superPercent": {"value": 0.01, "il": ["cf::bba IL_00C8", "cf::bba IL_013C", "cf::bba IL_01B0", "cf::bba IL_0224"], "status": "verified"},
+    "slots": {
+      "reads": [
+        "bt::functionActive1", "bt::functionActive2", "bt::functionActive3", "bt::functionActive4", "bt::functionActive5", "bt::functionActive6",
+        "bt::functionActive7", "bt::functionActive8"
+      ],
+      "rule": "ci::biv(f): true when one of the eight slots holds the function f",
+      "il": [
+        "ci::biv IL_0006", "ci::biv IL_0013", "ci::biv IL_0020", "ci::biv IL_002D", "ci::biv IL_003A", "ci::biv IL_0047", "ci::biv IL_0054",
+        "ci::biv IL_0061"
+      ],
+      "evidence": "ci::biv IL_0000-IL_006A",
+      "status": "verified"
+    },
+    "boosts": [
+      {
+        "goal": "damage",
+        "function": 1,
+        "levelField": "functionEffectDamageLevel",
+        "amountEnum": 1,
+        "superEnum": 51,
+        "maxEnum": 2,
+        "uses": ["cf::autoIdleDamageAmount", "cf::autoIdleDamageSuperAmount", "cf::autoIdleDamageSuperChance"],
+        "il": {"function": "cf::bba IL_0083", "gate": "cf::bba IL_0089"}
+      },
+      {
+        "goal": "gold",
+        "function": 2,
+        "levelField": "functionEffectGoldLevel",
+        "amountEnum": 4,
+        "superEnum": 52,
+        "maxEnum": 5,
+        "uses": ["cf::autoIdleGoldAmount", "cf::autoIdleGoldSuperAmount", "cf::autoIdleGoldSuperChance"],
+        "il": {"function": "cf::bba IL_00F7", "gate": "cf::bba IL_00FD"}
+      },
+      {
+        "goal": "energy",
+        "function": 3,
+        "levelField": "functionEffectEnergyLevel",
+        "amountEnum": 7,
+        "superEnum": 53,
+        "maxEnum": 8,
+        "uses": ["cf::autoIdleEnergyAmount", "cf::autoIdleEnergySuperAmount", "cf::autoIdleEnergySuperChance"],
+        "il": {"function": "cf::bba IL_016B", "gate": "cf::bba IL_0171"}
+      },
+      {
+        "goal": "exp",
+        "function": 4,
+        "levelField": "functionEffectExpLevel",
+        "amountEnum": 10,
+        "superEnum": 54,
+        "maxEnum": 11,
+        "uses": ["cf::autoIdleExpAmount", "cf::autoIdleExpSuperAmount", "cf::autoIdleExpSuperChance"],
+        "il": {"function": "cf::bba IL_01DE", "gate": "cf::bba IL_01E4"}
+      }
+    ],
+    "upgrades": [
+      {"enum": 1, "reads": "bt::workshopLevelIdleDamageAmount", "perLevel": 10, "il": {"read": "ci::bjc IL_0009", "k": "ci::bjd IL_0004"}},
+      {"enum": 51, "reads": "bt::workshopLevelIdleDamageSuper", "perLevel": 1, "il": {"read": "ci::bjc IL_0019", "k": "ci::bjd IL_000C"}},
+      {"enum": 2, "reads": "bt::workshopLevelIdleDamageMax", "perLevel": 1, "il": {"read": "ci::bjc IL_0038", "k": "ci::bjd IL_0019"}},
+      {"enum": 4, "reads": "bt::workshopLevelIdleGoldAmount", "perLevel": 5, "il": {"read": "ci::bjc IL_0056", "k": "ci::bjd IL_0025"}},
+      {"enum": 52, "reads": "bt::workshopLevelIdleGoldSuper", "perLevel": 1, "il": {"read": "ci::bjc IL_0066", "k": "ci::bjd IL_002C"}},
+      {"enum": 5, "reads": "bt::workshopLevelIdleGoldMax", "perLevel": 1, "il": {"read": "ci::bjc IL_0085", "k": "ci::bjd IL_0039"}},
+      {"enum": 7, "reads": "bt::workshopLevelIdleEnergyAmount", "perLevel": 1, "il": {"read": "ci::bjc IL_00A3", "k": "ci::bjd IL_0045"}},
+      {"enum": 53, "reads": "bt::workshopLevelIdleEnergySuper", "perLevel": 1, "il": {"read": "ci::bjc IL_00B3", "k": "ci::bjd IL_004C"}},
+      {"enum": 8, "reads": "bt::workshopLevelIdleEnergyMax", "perLevel": 1, "il": {"read": "ci::bjc IL_00D2", "k": "ci::bjd IL_0059"}},
+      {"enum": 10, "reads": "bt::workshopLevelIdleExpAmount", "perLevel": 1, "il": {"read": "ci::bjc IL_00F2", "k": "ci::bjd IL_0067"}},
+      {"enum": 54, "reads": "bt::workshopLevelIdleExpSuper", "perLevel": 1, "il": {"read": "ci::bjc IL_0102", "k": "ci::bjd IL_006E"}},
+      {"enum": 11, "reads": "bt::workshopLevelIdleExpMax", "perLevel": 1, "il": {"read": "ci::bjc IL_0122", "k": "ci::bjd IL_007C"}}
+    ],
+    "clamp": {
+      "rule": "on load the level is lowered to ci::bje(maxEnum) when above it",
+      "il": ["bt::yn IL_2484", "bt::yn IL_249E", "bt::yn IL_24B8", "bt::yn IL_24D2"],
+      "evidence": "bt::yn IL_2484-IL_24E9",
+      "status": "verified"
+    },
+    "levelChoice": {
+      "status": "modelChoice",
+      "reason": "The level the save holds, clamped as the load does. In play the level rises from its start value to the cap by one every 1800 x (1 - 0.05 x cooldown level) seconds while the function is equipped past wave 1000; that ramp needs a play time and is not modelled (notModelled automationRamp)."
+    },
+    "evidence": "cf::bba IL_0000-IL_0252; ci::biv IL_0000-IL_006A; ci::bje IL_0000-IL_000D; ci::bjc and ci::bjd (each upgrade); bt::yn IL_2484-IL_24E9",
+    "status": "verified"
+  },
+  "methods": {
+    "ci::bih": "mimic chance",
+    "ci::big": "extra boss chance",
+    "ci::bet": "spawn spacing factor",
+    "ci::bes": "enemy speed factor",
+    "ci::bif": "tower lives",
+    "ci::bgc": "gold bosses per spawn",
+    "ci::bge": "gold boss cooldown",
+    "ci::bgf": "golden gold boss chance",
+    "ci::bgg": "power mages per spawn",
+    "ci::bgi": "power mage cooldown",
+    "ci::bgj": "golden power mage chance",
+    "ci::bgk": "trainers per spawn",
+    "ci::bgm": "trainer cooldown",
+    "ci::bgn": "golden trainer chance",
+    "cf::bba": "automation amounts (cf.autoIdle…)"
+  },
+  "entries": [
+    {"id": "ci::bih:ultimusBossChestSpawnChance", "goal": "other", "method": "ci::bih", "field": "ultimusBossChestSpawnChance", "op": "addLinear", "k": 2, "il": {"read": "ci::bih IL_0008", "k": "ci::bih IL_000D"}, "evidence": "ci::bih IL_0008 IL_000D"},
+    {"id": "ci::bih:masteryBossChestSpawnChance", "goal": "other", "method": "ci::bih", "field": "masteryBossChestSpawnChance", "op": "addLinear", "k": 2, "il": {"read": "ci::bih IL_0017", "k": "ci::bih IL_001C"}, "evidence": "ci::bih IL_0017 IL_001C"},
+    {"id": "ci::bih:runeMasterMimicChance", "goal": "other", "method": "ci::bih", "field": "runeMasterMimicChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bih IL_0026"}, "evidence": "ci::bih IL_0026"},
+    {"id": "ci::bih:lbIconTech16", "goal": "other", "method": "ci::bih", "field": "lbIconTech16", "op": "flagAdd", "k": 5, "il": {"read": "ci::bih IL_0032", "k": "ci::bih IL_003A"}, "evidence": "ci::bih IL_0032 IL_003A"},
+    {"id": "ci::bih:map7Perks_bossGroup5", "goal": "other", "method": "ci::bih", "field": "map7Perks_bossGroup5", "op": "astralGroup", "k": 0.1, "size": 5, "mode": "addRounded", "il": {"read": "ci::bih IL_0090", "k": "ci::bih IL_0096", "size": "ci::bih IL_00B1", "use": "ci::bih IL_00AB"}, "evidence": "ci::bih IL_0090 IL_0096 IL_00B1 IL_00AB"},
+    {"id": "ci::big:ultimusExtraBossChance", "goal": "other", "method": "ci::big", "field": "ultimusExtraBossChance", "op": "addLinear", "k": 2, "il": {"read": "ci::big IL_0008", "k": "ci::big IL_000D"}, "evidence": "ci::big IL_0008 IL_000D"},
+    {"id": "ci::big:ticketExtraBossChance", "goal": "other", "method": "ci::big", "field": "ticketExtraBossChance", "op": "addLinear", "k": 1, "il": {"read": "ci::big IL_0017"}, "evidence": "ci::big IL_0017"},
+    {"id": "ci::big:masteryBossExtraChance", "goal": "other", "method": "ci::big", "field": "masteryBossExtraChance", "op": "addLinear", "k": 5, "il": {"read": "ci::big IL_0024", "k": "ci::big IL_0029"}, "evidence": "ci::big IL_0024 IL_0029"},
+    {"id": "ci::bet:masteryEnemySpawnSpeed", "goal": "other", "method": "ci::bet", "field": "masteryEnemySpawnSpeed", "op": "mulReduceLinear", "k": 0.05, "il": {"read": "ci::bet IL_0011", "k": "ci::bet IL_0017"}, "evidence": "ci::bet IL_0011 IL_0017"},
+    {"id": "ci::bes:bgChalHighestWaveMap2a", "goal": "other", "method": "ci::bes", "field": "bgChalHighestWaveMap2a", "op": "flagMul", "k": 0.95, "il": {"read": "ci::bes IL_0050", "k": "ci::bes IL_0058"}, "evidence": "ci::bes IL_0050 IL_0058"},
+    {"id": "ci::bif:researchTowerLives", "goal": "other", "method": "ci::bif", "field": "researchTowerLives", "op": "addLinear", "k": 1, "il": {"read": "ci::bif IL_0006"}, "evidence": "ci::bif IL_0006"},
+    {"id": "ci::bif:ticketTowerLives", "goal": "other", "method": "ci::bif", "field": "ticketTowerLives", "op": "addLinear", "k": 1, "il": {"read": "ci::bif IL_0011"}, "evidence": "ci::bif IL_0011"},
+    {"id": "ci::bgc:tournHoarderSpawns", "goal": "other", "method": "ci::bgc", "field": "tournHoarderSpawns", "op": "addLinear", "k": 1, "il": {"read": "ci::bgc IL_0008"}, "evidence": "ci::bgc IL_0008"},
+    {"id": "ci::bgc:runeHoarderSpawns", "goal": "other", "method": "ci::bgc", "field": "runeHoarderSpawns", "op": "addLinear", "k": 1, "il": {"read": "ci::bgc IL_0015"}, "evidence": "ci::bgc IL_0015"},
+    {"id": "ci::bgc:ultimusHoarderSpawns", "goal": "other", "method": "ci::bgc", "field": "ultimusHoarderSpawns", "op": "addLinear", "k": 1, "il": {"read": "ci::bgc IL_0022"}, "evidence": "ci::bgc IL_0022"},
+    {"id": "ci::bgc:wavePerkHoarderSpawns", "goal": "other", "method": "ci::bgc", "field": "wavePerkHoarderSpawns", "op": "wavePerk", "il": {"read": "ci::bgc IL_002E", "also": ["ci::bgc IL_004C"]}, "evidence": "ci::bgc IL_002E IL_004C"},
+    {"id": "ci::bgc:lbIconTourney2", "goal": "other", "method": "ci::bgc", "field": "lbIconTourney2", "op": "flagAdd", "k": 1, "il": {"read": "ci::bgc IL_005F", "k": "ci::bgc IL_0067"}, "evidence": "ci::bgc IL_005F IL_0067"},
+    {"id": "ci::bge:researchHoarderCd", "goal": "other", "method": "ci::bge", "field": "researchHoarderCd", "op": "mulReduceLinear", "k": 0.03, "il": {"read": "ci::bge IL_0011", "k": "ci::bge IL_0017"}, "evidence": "ci::bge IL_0011 IL_0017"},
+    {"id": "ci::bge:ultimusHoarderCd", "goal": "other", "method": "ci::bge", "field": "ultimusHoarderCd", "op": "mulReduceLinear", "k": 0.02, "il": {"read": "ci::bge IL_002B", "k": "ci::bge IL_0031"}, "evidence": "ci::bge IL_002B IL_0031"},
+    {"id": "ci::bge:lbIconTech4", "goal": "other", "method": "ci::bge", "field": "lbIconTech4", "op": "flagMul", "k": 0.9, "il": {"read": "ci::bge IL_003F", "k": "ci::bge IL_0047"}, "evidence": "ci::bge IL_003F IL_0047"},
+    {"id": "ci::bgf:prestigeGoldenGoblinChance", "goal": "other", "method": "ci::bgf", "field": "prestigeGoldenGoblinChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgf IL_0006"}, "evidence": "ci::bgf IL_0006"},
+    {"id": "ci::bgf:ticketGoldenGoblin", "goal": "other", "method": "ci::bgf", "field": "ticketGoldenGoblin", "op": "addLinear", "k": 2, "il": {"read": "ci::bgf IL_0011", "k": "ci::bgf IL_0016"}, "evidence": "ci::bgf IL_0011 IL_0016"},
+    {"id": "ci::bgf:ultimusGoblinGoldenChance", "goal": "other", "method": "ci::bgf", "field": "ultimusGoblinGoldenChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgf IL_001E"}, "evidence": "ci::bgf IL_001E"},
+    {"id": "ci::bgf:supTechGoldenGoblinChance", "goal": "other", "method": "ci::bgf", "field": "supTechGoldenGoblinChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgf IL_0029"}, "evidence": "ci::bgf IL_0029"},
+    {"id": "ci::bgg:tournProducerSpawns", "goal": "other", "method": "ci::bgg", "field": "tournProducerSpawns", "op": "addLinear", "k": 1, "il": {"read": "ci::bgg IL_0008"}, "evidence": "ci::bgg IL_0008"},
+    {"id": "ci::bgg:runeProducerSpawns", "goal": "other", "method": "ci::bgg", "field": "runeProducerSpawns", "op": "addLinear", "k": 1, "il": {"read": "ci::bgg IL_0015"}, "evidence": "ci::bgg IL_0015"},
+    {"id": "ci::bgg:ultimusProducerSpawns", "goal": "other", "method": "ci::bgg", "field": "ultimusProducerSpawns", "op": "addLinear", "k": 1, "il": {"read": "ci::bgg IL_0022"}, "evidence": "ci::bgg IL_0022"},
+    {"id": "ci::bgg:wavePerkProducerSpawns", "goal": "other", "method": "ci::bgg", "field": "wavePerkProducerSpawns", "op": "wavePerk", "il": {"read": "ci::bgg IL_0058", "also": ["ci::bgg IL_0076"]}, "evidence": "ci::bgg IL_0058 IL_0076"},
+    {"id": "ci::bgg:lbIconTourney4", "goal": "other", "method": "ci::bgg", "field": "lbIconTourney4", "op": "flagAdd", "k": 2, "il": {"read": "ci::bgg IL_0089", "k": "ci::bgg IL_0091"}, "evidence": "ci::bgg IL_0089 IL_0091"},
+    {"id": "ci::bgi:researchProducerCd", "goal": "other", "method": "ci::bgi", "field": "researchProducerCd", "op": "mulReduceLinear", "k": 0.03, "il": {"read": "ci::bgi IL_0011", "k": "ci::bgi IL_0017"}, "evidence": "ci::bgi IL_0011 IL_0017"},
+    {"id": "ci::bgi:ultimusProducerCd", "goal": "other", "method": "ci::bgi", "field": "ultimusProducerCd", "op": "mulReduceLinear", "k": 0.02, "il": {"read": "ci::bgi IL_002B", "k": "ci::bgi IL_0031"}, "evidence": "ci::bgi IL_002B IL_0031"},
+    {"id": "ci::bgi:lbIconTech8", "goal": "other", "method": "ci::bgi", "field": "lbIconTech8", "op": "flagMul", "k": 0.9, "il": {"read": "ci::bgi IL_0076", "k": "ci::bgi IL_007E"}, "evidence": "ci::bgi IL_0076 IL_007E"},
+    {"id": "ci::bgj:prestigeGoldenProducerChance", "goal": "other", "method": "ci::bgj", "field": "prestigeGoldenProducerChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgj IL_0008"}, "evidence": "ci::bgj IL_0008"},
+    {"id": "ci::bgj:ticketGoldenProducer", "goal": "other", "method": "ci::bgj", "field": "ticketGoldenProducer", "op": "addLinear", "k": 1, "il": {"read": "ci::bgj IL_0015"}, "evidence": "ci::bgj IL_0015"},
+    {"id": "ci::bgj:ultimusProducerGoldenChance", "goal": "other", "method": "ci::bgj", "field": "ultimusProducerGoldenChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgj IL_0022"}, "evidence": "ci::bgj IL_0022"},
+    {"id": "ci::bgj:supTechGoldenProducerChance", "goal": "other", "method": "ci::bgj", "field": "supTechGoldenProducerChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgj IL_002F"}, "evidence": "ci::bgj IL_002F"},
+    {"id": "ci::bgk:wavePerkTrainerSpawns", "goal": "other", "method": "ci::bgk", "field": "wavePerkTrainerSpawns", "op": "wavePerk", "il": {"read": "ci::bgk IL_0007", "also": ["ci::bgk IL_0025"]}, "evidence": "ci::bgk IL_0007 IL_0025"},
+    {"id": "ci::bgm:researchTrainerCd", "goal": "other", "method": "ci::bgm", "field": "researchTrainerCd", "op": "mulReduceLinear", "k": 0.03, "il": {"read": "ci::bgm IL_0011", "k": "ci::bgm IL_0017"}, "evidence": "ci::bgm IL_0011 IL_0017"},
+    {"id": "ci::bgm:runeTrainerCd", "goal": "other", "method": "ci::bgm", "field": "runeTrainerCd", "op": "mulReduceLinear", "k": 0.02, "il": {"read": "ci::bgm IL_002B", "k": "ci::bgm IL_0031"}, "evidence": "ci::bgm IL_002B IL_0031"},
+    {"id": "ci::bgm:ultimusTrainerCd", "goal": "other", "method": "ci::bgm", "field": "ultimusTrainerCd", "op": "mulReduceLinear", "k": 0.02, "il": {"read": "ci::bgm IL_0045", "k": "ci::bgm IL_004B"}, "evidence": "ci::bgm IL_0045 IL_004B"},
+    {"id": "ci::bgn:prestigeGoldenTrainerChance", "goal": "other", "method": "ci::bgn", "field": "prestigeGoldenTrainerChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgn IL_0006"}, "evidence": "ci::bgn IL_0006"},
+    {"id": "ci::bgn:ticketGoldenTrainer", "goal": "other", "method": "ci::bgn", "field": "ticketGoldenTrainer", "op": "addLinear", "k": 1, "il": {"read": "ci::bgn IL_0011"}, "evidence": "ci::bgn IL_0011"},
+    {"id": "ci::bgn:ultimusTrainerGoldenChance", "goal": "other", "method": "ci::bgn", "field": "ultimusTrainerGoldenChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgn IL_001C"}, "evidence": "ci::bgn IL_001C"},
+    {"id": "ci::bgn:supTechGoldenTrainerChance", "goal": "other", "method": "ci::bgn", "field": "supTechGoldenTrainerChance", "op": "addLinear", "k": 1, "il": {"read": "ci::bgn IL_0027"}, "evidence": "ci::bgn IL_0027"},
+    {"id": "cf::bba:isAutomationActive", "goal": "other", "method": "cf::bba", "field": "isAutomationActive", "op": "gate", "il": {"read": "cf::bba IL_0079"}, "evidence": "cf::bba IL_0079"},
+    {"id": "cf::bba:functionEffectDamageLevel", "goal": "other", "method": "cf::bba", "field": "functionEffectDamageLevel", "op": "automationAmount", "k": 0.01, "enum": 1, "il": {"read": "cf::bba IL_009C", "k": "cf::bba IL_0092", "enum": "cf::bba IL_00A1"}, "evidence": "cf::bba IL_009C IL_0092 IL_00A1"},
+    {"id": "cf::bba:functionEffectDamageLevel:2", "goal": "other", "method": "cf::bba", "field": "functionEffectDamageLevel", "op": "automationStep", "k": 3, "factor": 15, "enum": 51, "il": {"read": "cf::bba IL_00B5", "k": "cf::bba IL_00BA", "factor": "cf::bba IL_00D6", "enum": "cf::bba IL_00CE"}, "evidence": "cf::bba IL_00B5 IL_00BA IL_00D6 IL_00CE"},
+    {"id": "cf::bba:functionEffectGoldLevel", "goal": "other", "method": "cf::bba", "field": "functionEffectGoldLevel", "op": "automationAmount", "k": 0.01, "enum": 4, "il": {"read": "cf::bba IL_0110", "k": "cf::bba IL_0106", "enum": "cf::bba IL_0115"}, "evidence": "cf::bba IL_0110 IL_0106 IL_0115"},
+    {"id": "cf::bba:functionEffectGoldLevel:2", "goal": "other", "method": "cf::bba", "field": "functionEffectGoldLevel", "op": "automationStep", "k": 3, "factor": 10, "enum": 52, "il": {"read": "cf::bba IL_0129", "k": "cf::bba IL_012E", "factor": "cf::bba IL_014A", "enum": "cf::bba IL_0142"}, "evidence": "cf::bba IL_0129 IL_012E IL_014A IL_0142"},
+    {"id": "cf::bba:functionEffectEnergyLevel", "goal": "other", "method": "cf::bba", "field": "functionEffectEnergyLevel", "op": "automationAmount", "k": 0.01, "enum": 7, "il": {"read": "cf::bba IL_0184", "k": "cf::bba IL_017A", "enum": "cf::bba IL_0189"}, "evidence": "cf::bba IL_0184 IL_017A IL_0189"},
+    {"id": "cf::bba:functionEffectEnergyLevel:2", "goal": "other", "method": "cf::bba", "field": "functionEffectEnergyLevel", "op": "automationStep", "k": 3, "factor": 5, "enum": 53, "il": {"read": "cf::bba IL_019D", "k": "cf::bba IL_01A2", "factor": "cf::bba IL_01BE", "enum": "cf::bba IL_01B6"}, "evidence": "cf::bba IL_019D IL_01A2 IL_01BE IL_01B6"},
+    {"id": "cf::bba:functionEffectExpLevel", "goal": "other", "method": "cf::bba", "field": "functionEffectExpLevel", "op": "automationAmount", "k": 0.01, "enum": 10, "il": {"read": "cf::bba IL_01F7", "k": "cf::bba IL_01ED", "enum": "cf::bba IL_01FC"}, "evidence": "cf::bba IL_01F7 IL_01ED IL_01FC"},
+    {"id": "cf::bba:functionEffectExpLevel:2", "goal": "other", "method": "cf::bba", "field": "functionEffectExpLevel", "op": "automationStep", "k": 3, "factor": 5, "enum": 54, "il": {"read": "cf::bba IL_0211", "k": "cf::bba IL_0216", "factor": "cf::bba IL_0232", "enum": "cf::bba IL_022A"}, "evidence": "cf::bba IL_0211 IL_0216 IL_0232 IL_022A"}
+  ],
+  "notModelled": [
+    {
+      "id": "eventAndSpellTerms",
+      "reason": "Spell tiers (threshold entries) and wave perk cards (wavePerk) are listed with their reads; their run-time states are not part of an account. The purchase multiplier ci::bjr (purchaseScale) is modelled except its event-gated calls: ci::bjr(2) while hr.isEventActive with hr.eventType 1 (cl::bks IL_0E08, cf::bbh IL_0E42)."
+    },
+    {
+      "id": "automationRamp",
+      "reason": "The rise of an automation boost level from its start value to its cap (one level every 1800 x (1 - 0.05 x workshop cooldown level) seconds while the function is equipped, the game unpaused and past wave 1000) is not modelled; the model takes the level the save holds (automation.levelChoice)."
+    }
+  ]
+}

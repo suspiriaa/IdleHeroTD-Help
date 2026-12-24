@@ -1,0 +1,277 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "The Immortal Boss (the game's PvP boss, enemy class pvpBoss): an event on Tuesdays and Saturdays in which the player spawns one boss into the current run and scores by hitting it while it walks the map's path. This table is what one attempt scores: who can hit the boss, what a hit adds to the score, how long the attempt lasts, and the save fields that hold the league, the event's modifier and the attempts.",
+    "The score is not the damage dealt: every hit adds round(log10(round(D)) × tier) (score.perHit), so the number of hits weighs as much as their size.",
+    "Leagues, ranks, promotions and rewards depend on the other players of the event (notModelled); the model scores one attempt.",
+    "Every call of by::zt, the method a hit goes through, is listed in hitPaths with what makes it run (probes/zt-callsites.txt in forensics/research/2026-12-24-v17-1/pvp-boss)."
+  ],
+  "name": {
+    "en": "Immortal Boss",
+    "evidence": "localization string table (en) PvpPanel_bossHeader \"PvP > Immortal Boss\"; the game ships string tables for en, zh-hans, fr, de, ja, ko, pt-br and es and none in Turkish, so the name stays English in Turkish text too",
+    "status": "verified"
+  },
+  "event": {
+    "rule": "an event runs on Tuesdays and Saturdays; each event has one modifier for everyone",
+    "evidence": "localization (en) PvpWeeklyBossPanel_notActive \"This event is not active. [Tuesdays and Saturdays only]\", PvpWeeklyBossPanel_eventMods_noChanges \"There are no changes to today's boss.\"",
+    "status": "verified"
+  },
+  "enums": {
+    "enemyClass": {"value": 11, "il": {"compare": "by::zm IL_05CB"}, "evidence": "EnemyClass.pvpBoss = 11 (probes/enums.txt); by::zm IL_05C6-IL_05CB compares by::enemyClass with it", "status": "verified"},
+    "heroClass": {"melee": 0, "mage": 1, "range": 2, "evidence": "HeroClass enum (probes/enums.txt); cl::bmi IL_00BF-IL_00FD reads cl::heroClass against 0, 1 and 2", "status": "verified"},
+    "modifier": {"empty": 0, "noImmunity": 1, "immuneMelee": 2, "immuneMage": 3, "immuneRange": 4, "evidence": "PvpBossModifier enum (probes/enums.txt)", "status": "verified"}
+  },
+  "save": {
+    "saveClass": "bt",
+    "rule": "fields of the save (the class bt), read from the decoded save as they are stored",
+    "league": {
+      "field": "pvpBossLeague",
+      "rule": "the player's league: 1 Bronze, 2 Silver, 3 Gold, 4 Diamond, 5 and up Master; the rules compare the number",
+      "il": {"immunity": "cl::bmi IL_00B6", "half": "by::zt IL_15D6"},
+      "evidence": "cl::bmi IL_00B6 by::zt IL_15D6 read the league; names: localization (en) PvpWeeklyBossPanel_bronzeLeague, silverLeague, goldLeague, diamondLeague, masterLeague",
+      "status": "verified"
+    },
+    "modifier": {
+      "field": "pvpBossModifier",
+      "rule": "the event's modifier, as the server gave it when the player joined the event; the rules read the panel's copy of the same value",
+      "il": {"join": "ha/<clickedWeeklyJoinButton>d__126::MoveNext IL_0075", "fill": "ha/<updPanel>d__122::MoveNext IL_0FC9", "server": "ha/<updPanel>d__122::MoveNext IL_07C5"},
+      "map": {"0": 1, "1": 2, "2": 3, "3": 4},
+      "evidence": "ha/<updPanel>d__122::MoveNext IL_0739-IL_0744 (Cloud Save item PvpBossData, key ImmuneType) IL_07C5-IL_07FC (0 noImmunity, 1 immuneMelee, 2 immuneMage, 3 immuneRange into ha::pvpBossModifier) ha/<clickedWeeklyJoinButton>d__126::MoveNext IL_006A-IL_0075 (joining stores it in the save) ha/<updPanel>d__122::MoveNext IL_0FB2-IL_0FC9 (an empty save value takes the panel's)",
+      "status": "verified"
+    },
+    "attempts": {
+      "field": "pvpBossSpawns",
+      "rule": "attempts made in the event; the first is free, each next one costs 25 gems for every attempt made",
+      "value": 25,
+      "il": {"cost": "ha::clickedWeeklySpawnButton IL_0049", "count": "ha::clickedWeeklySpawnButton IL_0086"},
+      "evidence": "ha::clickedWeeklySpawnButton IL_0037-IL_0064 (attempts × 25 gems from the second on) IL_007F-IL_0086 (attempts + 1) IL_0090-IL_00DF (the last attempt's statistics start from 0)",
+      "status": "verified"
+    },
+    "last": {
+      "rule": "the statistics of the last attempt",
+      "fields": {
+        "score": "pvpBossTrackedDamage_last",
+        "hits": "pvpBossTrackedAttacks_last",
+        "seconds": "pvpBossTrackedDuration_last",
+        "normalCrits": "pvpBossTrackedNormalCrits_last",
+        "superCrits": "pvpBossTrackedSuperCrits_last",
+        "ultraCrits": "pvpBossTrackedUltraCrits_last",
+        "divineCrits": "pvpBossTrackedDivineCrits_last"
+      },
+      "il": {"score": "by::zt IL_167A", "hits": "by::zt IL_1527", "seconds": "by::Update IL_03B7", "normalCrits": "by::zt IL_15C4", "superCrits": "by::zt IL_15A0", "ultraCrits": "by::zt IL_157B", "divineCrits": "by::zt IL_1556"},
+      "evidence": "by::zt IL_1520-IL_1527 (a hit) IL_154F-IL_1556 IL_1574-IL_157B IL_1599-IL_15A0 IL_15BD-IL_15C4 (crit tiers) IL_1672-IL_167A (score) by::Update IL_03AC-IL_03B7 (seconds)",
+      "status": "verified"
+    },
+    "best": {
+      "rule": "the event keeps the best attempt: an attempt that scores more than the kept one replaces it",
+      "fields": {
+        "score": "pvpBossTrackedDamage_bestCurr",
+        "hits": "pvpBossTrackedAttacks_bestCurr",
+        "seconds": "pvpBossTrackedDuration_bestCurr",
+        "normalCrits": "pvpBossTrackedNormalCrits_bestCurr",
+        "superCrits": "pvpBossTrackedSuperCrits_bestCurr",
+        "ultraCrits": "pvpBossTrackedUltraCrits_bestCurr",
+        "divineCrits": "pvpBossTrackedDivineCrits_bestCurr"
+      },
+      "il": {"last": "hu/<updLeaderboardsPvpBoss>d__115::MoveNext IL_00A2", "best": "hu/<updLeaderboardsPvpBoss>d__115::MoveNext IL_00AC", "compare": "hu/<updLeaderboardsPvpBoss>d__115::MoveNext IL_00B1", "store": "hu/<updLeaderboardsPvpBoss>d__115::MoveNext IL_0103"},
+      "evidence": "hu/<updLeaderboardsPvpBoss>d__115::MoveNext IL_00A2-IL_00B1 (a higher score) IL_00FE-IL_0103 (is kept as the best)",
+      "status": "verified"
+    }
+  },
+  "hp": {
+    "value": 2147483647,
+    "unit": "score",
+    "rule": "the boss starts with int.MaxValue and loses the score value of each hit, not its damage",
+    "il": {"set": "by::zm IL_05D0", "lose": "by::zt IL_1708"},
+    "evidence": "by::zm IL_05C6-IL_05DA (maxHp = 2147483647 for class 11) by::zt IL_16FD-IL_1708 (currHp -= the hit's score value)",
+    "status": "verified"
+  },
+  "score": {
+    "perHit": {
+      "formula": "round(log10(round(D)) × tier), D the hit's damage with its crit damage; the score keeps a running sum",
+      "il": {"round": "by::zt IL_150B", "class": "by::zt IL_1517", "log10": "by::zt IL_152D", "sum": "by::zt IL_1669", "add": "by::zt IL_167A"},
+      "says": [
+        {"text": "round(D)", "il": "by::zt IL_150B", "calls": "BigDouble::cfc"},
+        {"text": "log10", "il": "by::zt IL_152D", "calls": "BigDouble::cgh"},
+        {"text": "round(", "il": "by::zt IL_1669", "calls": "System.Math::Round"}
+      ],
+      "evidence": "by::zt IL_150B (rounds below exponent 17: BigDouble::cfc IL_001B-IL_0038) by::zt IL_1511-IL_1519 (only for class 11) by::zt IL_152C-IL_1537 (exponent + log10(mantissa): BigDouble::cgh IL_0000-IL_0014) by::zt IL_1662-IL_167A (Math.Round of the value, added to the score)",
+      "status": "verified"
+    },
+    "tiers": {
+      "rule": "the highest crit tier of the hit multiplies its value once more; a hit without a crit keeps it",
+      "values": [
+        {"tier": "divine", "value": 1.6, "il": "by::zt IL_153D", "flag": "by::zt IL_01F2"},
+        {"tier": "ultra", "value": 1.5, "il": "by::zt IL_1562", "flag": "by::zt IL_01B7"},
+        {"tier": "super", "value": 1.25, "il": "by::zt IL_1587", "flag": "by::zt IL_0161"},
+        {"tier": "normal", "value": 1.1, "il": "by::zt IL_15AB", "flag": "by::zt IL_0112"}
+      ],
+      "evidence": "by::zt IL_0112 IL_0161 IL_01B7 IL_01F2 (the crit flags of the hit) IL_1538-IL_15C4 (divine, else ultra, else super, else normal: one factor)",
+      "status": "verified"
+    },
+    "half": {
+      "rule": "leagues 2 and 3: a hit of a hero of the modifier's class counts half",
+      "value": 2,
+      "il": {"leagueSilver": "by::zt IL_15DB", "leagueGold": "by::zt IL_15E4", "divide": "by::zt IL_1602", "melee": "by::zt IL_15FE"},
+      "evidence": "by::zt IL_15C9-IL_1662 (a hit with a hero, leagues 2 and 3, class melee with immuneMelee, mage with immuneMage, range with immuneRange: value / 2); localization (en) PvpWeeklyBossPanel_eventMods_meleeHalfDamage \"Melee heroes deal 50% damage.\"",
+      "status": "verified"
+    },
+    "cap": {
+      "value": 2147483647,
+      "rule": "the score never passes int.MaxValue",
+      "il": "by::zt IL_1685",
+      "evidence": "by::zt IL_167F-IL_169A",
+      "status": "verified"
+    },
+    "kill": {
+      "value": 2147483647,
+      "rule": "a boss brought to 0 sets the score to int.MaxValue",
+      "il": "by::zt IL_28BE",
+      "evidence": "by::zt IL_28B4-IL_28C7",
+      "status": "verified"
+    },
+    "noHit": {
+      "rule": "a hit worth 0 or less, or on a boss already at 0, scores nothing and is not counted",
+      "il": {"zero": "by::zt IL_12E9", "dead": "by::zt IL_12FC"},
+      "evidence": "by::zt IL_12E2-IL_1310",
+      "status": "verified"
+    }
+  },
+  "immunity": {
+    "check": {
+      "rule": "a hit from a hero for whom cl::bmi or cl::bmj holds is dropped before anything else",
+      "il": {"class": "by::zt IL_00E7", "target": "by::zt IL_00F0"},
+      "evidence": "by::zt IL_00DB-IL_00F7",
+      "status": "verified"
+    },
+    "diamond": {
+      "league": 4,
+      "rule": "heroes of the modifier's class cannot hit the boss",
+      "il": {"league": "cl::bmi IL_00BB", "melee": "cl::bmi IL_00D5", "mage": "cl::bmi IL_00F2", "range": "cl::bmi IL_010F"},
+      "evidence": "cl::bmi IL_00A8-IL_0115; localization (en) PvpWeeklyBossPanel_eventMods_meleeImmune \"Immune to Melee heroes.\"",
+      "status": "verified"
+    },
+    "master": {
+      "league": 5,
+      "rule": "league 5 and up: only heroes of the modifier's class can hit the boss; with noImmunity every class can",
+      "il": {"league": "cl::bmi IL_012A", "melee": "cl::bmi IL_0144", "mage": "cl::bmi IL_0161", "range": "cl::bmi IL_017E", "noImmunity": "cl::bmi IL_0192"},
+      "evidence": "cl::bmi IL_0117-IL_019A",
+      "status": "verified"
+    },
+    "skillsOnly": {
+      "league": 5,
+      "rule": "league 5 and up with noImmunity: only skill hits (flag f) and spell hits (flag g) count; a hero set to use no skills does not target the boss, and another targets it only while its skill is ready or active and deals skill damage",
+      "il": {"f": "by::zt IL_12D2", "g": "by::zt IL_12D6", "zero": "by::zt IL_12DB", "noSkills": "cl::bmj IL_0039", "active": "cl::bmj IL_005B", "skillDamage": "cl::bmj IL_007E"},
+      "evidence": "by::zt IL_12AD-IL_12E1 (the hit is dropped unless f or g) by::zt IL_18BB (f: the skill impact effect) hg::useSpell IL_00CE-IL_00D5 (spells pass g); cl::bmj IL_0000-IL_0088; localization (en) pvpBoss_immunity_skillsSpells \"Can only be hurt by skill and spell damage.\"",
+      "status": "verified"
+    },
+    "noHero": {
+      "rule": "spell hits carry no hero, so no class rule applies to them",
+      "il": {"spell": "hg::useSpell IL_00CE", "check": "by::zt IL_00E0"},
+      "evidence": "hg::useSpell IL_00CE (no hero) by::zt IL_00D6-IL_00E0 (the class checks run only with a hero)",
+      "status": "verified"
+    }
+  },
+  "movement": {
+    "speed": {
+      "value": 2,
+      "rule": "the boss walks its path at 2 world units a second (other enemies 3)",
+      "il": {"boss": "by::bai IL_007A", "class": "by::bai IL_006C", "normal": "by::bai IL_0007"},
+      "evidence": "by::bai IL_0001-IL_00B0",
+      "status": "verified"
+    },
+    "setting": {
+      "rule": "with the reduce-enemy-speed setting on, × ci::bes() (goals-account-other.json)",
+      "il": {"setting": "by::bai IL_00BA", "factor": "by::bai IL_00C8"},
+      "evidence": "by::bai IL_00B5-IL_00CE",
+      "status": "verified"
+    },
+    "slows": {
+      "rule": "× (1 − slow) for the slow of a hero and for the apprentice's slow, × 0.5 while chilled by the freeze spell, never below 0.1 of the base speed",
+      "values": {"chill": 0.5, "floor": 0.1},
+      "il": {"slow": "by::bai IL_00EB", "apprentice": "by::bai IL_0104", "chill": "by::bai IL_0131", "floor": "by::bai IL_013D"},
+      "evidence": "by::bai IL_00D4-IL_0154",
+      "status": "verified"
+    },
+    "stops": {
+      "rule": "speed 0 while stunned (slam, champion, sorcerer) or while the freeze spell is active",
+      "il": {"slam": "by::bai IL_0155", "champion": "by::bai IL_0162", "sorcerer": "by::bai IL_016F", "freeze": "by::bai IL_0180", "zero": "by::bai IL_018D"},
+      "evidence": "by::bai IL_0155-IL_0192",
+      "status": "verified"
+    },
+    "controlImmune": {
+      "rule": "slows and stuns apply in every league until the master timer runs out (league 5 and up); after that none applies",
+      "il": {"check": "by::bai IL_00D4", "class": "by::zs IL_003E", "league": "by::zs IL_004C", "timer": "by::zs IL_0055"},
+      "evidence": "by::bai IL_00D4-IL_00D9 (the slows and stuns only when by::zs is false) by::zs IL_0039-IL_005D (class 11, league 5 and up, timer at 0.1 or less)",
+      "status": "verified"
+    }
+  },
+  "duration": {
+    "pathEnd": {
+      "rule": "an attempt ends when the boss reaches the end of its path",
+      "il": {"compare": "by::Update IL_0DD9", "boss": "by::Update IL_0E0E"},
+      "evidence": "by::Update IL_0DCE-IL_0DD9 (onPathNum reached the path's length) IL_0E09-IL_0E10 (class 11: the attempt's result)",
+      "status": "verified"
+    },
+    "seconds": {
+      "rule": "the attempt's seconds add up every frame while the boss is in play",
+      "il": "by::Update IL_03B7",
+      "evidence": "by::Update IL_039D-IL_03B7",
+      "status": "verified"
+    },
+    "masterTimer": {
+      "value": 180,
+      "league": 5,
+      "rule": "league 5 and up: after 180 s the boss jumps to the end of its path, and from then on no hit counts",
+      "il": {"set": "by::zm IL_05ED", "count": "by::Update IL_0C56", "jump": "by::Update IL_0CF1", "noHit": "by::zt IL_00AA"},
+      "evidence": "by::zm IL_05E4-IL_05F2 (180 s) by::Update IL_0C1D-IL_0C56 (counts down) IL_0C78-IL_0CF1 (at 0: onPathNum = the path's length) by::zt IL_0092-IL_00B1 (no hit at 0.1 or less)",
+      "status": "verified"
+    }
+  },
+  "hitPaths": {
+    "rule": "a hit reaches the score only through by::zt; these are all of its call sites in the build. reach: calls (the method has call sites), unityMessage (an Update the engine runs), coroutine (an iterator created by a method with call sites), clone (an obfuscator copy without call sites) or unused (a component whose hit fields nothing writes). boss: whether the hit can land on the boss when it is alone",
+    "paths": [
+      {"id": "attack", "ref": "go::Update IL_0195", "reach": "unityMessage", "boss": true, "rule": "a projectile arriving at its target, with the hero that fired it"},
+      {"id": "pierce", "ref": "by::zt IL_0A24", "reach": "calls", "boss": false, "rule": "a pierce hit on the enemies near the struck one; the struck enemy's own hit takes the pierce damage instead (by::zt IL_09D8-IL_09E5)"},
+      {"id": "explosive", "ref": "by::zt IL_0B8F", "reach": "calls", "boss": false, "rule": "an explosive-shot hit on the enemies near the struck one, never the struck one (by::zt IL_0B49-IL_0B51)"},
+      {"id": "splash", "ref": "by::zt IL_126C", "reach": "calls", "boss": false, "rule": "a splash hit on the enemies near the struck one, never the struck one (by::zt IL_1225-IL_122D)"},
+      {"id": "samuraiArea", "ref": "cl::Update IL_07D8", "reach": "unityMessage", "boss": true, "rule": "the samurai's area hit on every enemy in its range"},
+      {"id": "skillHitA", "ref": "cl/cj::MoveNext IL_00D1", "reach": "coroutine", "via": "cl::bmq", "boss": true, "rule": "a skill hit of the coroutine cl::bmq starts"},
+      {"id": "skillHitB", "ref": "cl/cj::MoveNext IL_0160", "reach": "coroutine", "via": "cl::bmq", "boss": true, "rule": "the second skill hit of the same coroutine"},
+      {"id": "skillHitC", "ref": "cl/ck::MoveNext IL_01E3", "reach": "coroutine", "via": "cl::bmr", "boss": true, "rule": "a skill hit of the coroutine cl::bmr starts"},
+      {"id": "foresterBleed", "ref": "by::Update IL_066F", "reach": "unityMessage", "boss": true, "rule": "a tick of the forester's bleed on the enemy, with its source hero"},
+      {"id": "militiaBleed", "ref": "by::Update IL_072B", "reach": "unityMessage", "boss": true, "rule": "a tick of the militia mastery's bleed on the enemy, with its source hero"},
+      {"id": "landMine", "ref": "by::Update IL_08F4", "reach": "unityMessage", "boss": true, "rule": "a tick of the map-damage spell's burn, with no hero (flags f and g)"},
+      {"id": "heroRangeSpell", "ref": "by/bx::MoveNext IL_0046", "reach": "coroutine", "via": "by::bah", "boss": true, "rule": "the hero-range spell's hit, with no hero (flags f and g)"},
+      {"id": "spell", "ref": "hg::useSpell IL_00D5", "reach": "calls", "boss": true, "rule": "a spell the player casts, with no hero (flags f and g)"},
+      {"id": "particle", "ref": "gn::Update IL_017B", "reach": "unused", "boss": false, "rule": "a delayed particle hit whose hero, target and damage no method outside gn writes (probes/gn-fieldrefs.txt), so it never fires"}
+    ],
+    "clones": [
+      "by::ddq IL_066F", "by::ddq IL_072B", "by::ddq IL_08F4",
+      "by::dst IL_0A24", "by::dst IL_0B8F", "by::dst IL_126C",
+      "by::ept IL_0A24", "by::ept IL_0B8F", "by::ept IL_126C",
+      "by::esx IL_0A24", "by::esx IL_0B8F", "by::esx IL_126C",
+      "cl::giy IL_07D8", "gn::cuy IL_017B", "gn::gvu IL_017B", "go::gxv IL_0195", "go::hht IL_0195", "go::hqh IL_0195"
+    ],
+    "evidence": "probes/zt-callsites.txt (every call of by::zt), probes/zt-caller-counts.txt (call sites of each calling method), probes/coroutines.txt (the creator of each iterator), probes/gn-fieldrefs.txt; the same sites as goals.json killRules",
+    "status": "verified"
+  },
+  "modelChoice": [
+    {
+      "id": "noWaves",
+      "rule": "an attempt is played with the boss alone: no wave, every hero that can hit it targets it",
+      "status": "modelChoice",
+      "checks": [
+        "by::Update", "by::bai", "by::zm", "by::zs", "by::zt", "bv::continueWave", "ca::bar", "ca::bas", "cl::bmi", "cl::bmj", "cl::bmo",
+        "ha/<updPanel>d__122::MoveNext"
+      ],
+      "reason": "the game spawns the boss into the current run (ha::clickedWeeklySpawnButton) and no method of the wave flow or of targeting checks for the boss's class: probes/class11-checks.txt lists every live method comparing by::enemyClass with 11 (checks): the boss's own rules, its panels and the defeat panel. So regular waves go on in play, heroes may shoot other enemies too, and pierce, explosive and splash hits on them may reach the boss. To be checked in game."
+    }
+  ],
+  "notModelled": [
+    {"id": "rewards", "reason": "leagues, ranks, promotions and the rewards of an event depend on the other players of the event; the model scores one attempt and compares attempts"},
+    {"id": "spells", "reason": "spells (hg::useSpell, the land-mine burn, the hero-range spell) are cast by the player; their hits count for the score with no class rule, but when and how often a player casts them is not part of a team"},
+    {"id": "execute", "reason": "cl::bmo IL_16AA-IL_16BB: an execute skill's threshold is × 0.001 on the boss; with the boss's hit points in score units it acts only when the boss is within a few thousandths of dying"},
+    {"id": "fewHeroesStatistic", "reason": "by::zm IL_0601-IL_0614 and by::zt IL_169F-IL_16BE keep a separate statistic for attempts with five heroes or fewer; it is not part of the score"}
+  ]
+}

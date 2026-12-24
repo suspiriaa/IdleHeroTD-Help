@@ -1,0 +1,21 @@
+[
+  {
+    "id": "rank250-energy-screenshot-assumed",
+    "description": "Screenshot preset for Rank 250 Energy. Hero counts inferred from the image.",
+    "rank": 250,
+    "milestone": 2500,
+    "effect": "energy",
+    "presetEntries": [
+      { "heroId": "ballista", "count": 3 },
+      { "heroId": "berserker", "count": 3 },
+      { "heroId": "gladiator", "count": 1 },
+      { "heroId": "witch", "count": 1 },
+      { "heroId": "hunter", "count": 1 },
+      { "heroId": "druid", "count": 1 }
+    ],
+    "notes": [
+      "Combat style labels visible in the screenshot are not modeled yet.",
+      "This case is used as a ground-truth comparison target for energy tuning."
+    ]
+  }
+]

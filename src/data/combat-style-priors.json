@@ -1,0 +1,1005 @@
+{
+  "styles": [
+    "archmage",
+    "balanced",
+    "commander",
+    "expFactory",
+    "goldFactory",
+    "goldProducer",
+    "grandArcanist",
+    "heavyHitter",
+    "industrialist",
+    "kingSlayer",
+    "legionnaire",
+    "magus",
+    "synergizer",
+    "terminator",
+    "tycoon"
+  ],
+  "heroPriors": {
+    "apprentice": {
+      "overall": {
+        "commander": 10,
+        "tycoon": 6,
+        "balanced": 2
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3000,
+          "count": 10
+        },
+        {
+          "style": "tycoon",
+          "rank": 3000,
+          "count": 6
+        },
+        {
+          "style": "balanced",
+          "rank": 3000,
+          "count": 2
+        }
+      ]
+    },
+    "arbalest": {
+      "overall": {
+        "tycoon": 9,
+        "balanced": 6,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3002,
+          "count": 9
+        },
+        {
+          "style": "balanced",
+          "rank": 3002,
+          "count": 6
+        },
+        {
+          "style": "goldProducer",
+          "rank": 3002,
+          "count": 1
+        }
+      ]
+    },
+    "archer": {
+      "overall": {
+        "tycoon": 8,
+        "grandArcanist": 3,
+        "commander": 2,
+        "archmage": 1,
+        "synergizer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3536,
+          "count": 8
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3536,
+          "count": 3
+        },
+        {
+          "style": "commander",
+          "rank": 3536,
+          "count": 2
+        },
+        {
+          "style": "archmage",
+          "rank": 3536,
+          "count": 1
+        },
+        {
+          "style": "synergizer",
+          "rank": 3536,
+          "count": 1
+        }
+      ]
+    },
+    "assassin": {
+      "overall": {
+        "commander": 2,
+        "balanced": 1,
+        "tycoon": 1
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3029,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 3029,
+          "count": 1
+        },
+        {
+          "style": "tycoon",
+          "rank": 3029,
+          "count": 1
+        }
+      ]
+    },
+    "ballista": {
+      "overall": {
+        "tycoon": 9,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3537,
+          "count": 9
+        },
+        {
+          "style": "terminator",
+          "rank": 3537,
+          "count": 1
+        }
+      ]
+    },
+    "battlemage": {
+      "overall": {
+        "balanced": 6,
+        "commander": 1,
+        "heavyHitter": 1,
+        "tycoon": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 3008,
+          "count": 6
+        },
+        {
+          "style": "commander",
+          "rank": 3008,
+          "count": 1
+        },
+        {
+          "style": "heavyHitter",
+          "rank": 3008,
+          "count": 1
+        },
+        {
+          "style": "tycoon",
+          "rank": 3008,
+          "count": 1
+        }
+      ]
+    },
+    "berserker": {
+      "overall": {
+        "terminator": 3,
+        "balanced": 1,
+        "synergizer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "terminator",
+          "rank": 3005,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 3005,
+          "count": 1
+        },
+        {
+          "style": "synergizer",
+          "rank": 3005,
+          "count": 1
+        }
+      ]
+    },
+    "captain": {
+      "overall": {
+        "tycoon": 4,
+        "synergizer": 2
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3008,
+          "count": 4
+        },
+        {
+          "style": "synergizer",
+          "rank": 3008,
+          "count": 2
+        }
+      ]
+    },
+    "champion": {
+      "overall": {
+        "tycoon": 9,
+        "commander": 5,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3009,
+          "count": 9
+        },
+        {
+          "style": "commander",
+          "rank": 3009,
+          "count": 5
+        },
+        {
+          "style": "balanced",
+          "rank": 3009,
+          "count": 1
+        }
+      ]
+    },
+    "chieftan": {
+      "overall": {
+        "tycoon": 6,
+        "commander": 3,
+        "terminator": 3,
+        "balanced": 2
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3007,
+          "count": 6
+        },
+        {
+          "style": "commander",
+          "rank": 3007,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 3007,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 3007,
+          "count": 2
+        }
+      ]
+    },
+    "crusader": {
+      "overall": {
+        "goldFactory": 2,
+        "tycoon": 2,
+        "grandArcanist": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "goldFactory",
+          "rank": 3013,
+          "count": 2
+        },
+        {
+          "style": "tycoon",
+          "rank": 3013,
+          "count": 2
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3013,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 3013,
+          "count": 1
+        }
+      ]
+    },
+    "deadeye": {
+      "overall": {
+        "balanced": 3,
+        "commander": 3,
+        "tycoon": 2,
+        "legionnaire": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 3383,
+          "count": 3
+        },
+        {
+          "style": "commander",
+          "rank": 3383,
+          "count": 3
+        },
+        {
+          "style": "tycoon",
+          "rank": 3383,
+          "count": 2
+        },
+        {
+          "style": "legionnaire",
+          "rank": 3383,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 3383,
+          "count": 1
+        }
+      ]
+    },
+    "dicemaster": {
+      "overall": {
+        "terminator": 8,
+        "tycoon": 3,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "terminator",
+          "rank": 3509,
+          "count": 8
+        },
+        {
+          "style": "tycoon",
+          "rank": 3509,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 3509,
+          "count": 1
+        }
+      ]
+    },
+    "druid": {
+      "overall": {
+        "commander": 14,
+        "balanced": 7,
+        "tycoon": 3
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3011,
+          "count": 14
+        },
+        {
+          "style": "balanced",
+          "rank": 3011,
+          "count": 7
+        },
+        {
+          "style": "tycoon",
+          "rank": 3011,
+          "count": 3
+        }
+      ]
+    },
+    "elementalist": {
+      "overall": {
+        "tycoon": 7,
+        "archmage": 1,
+        "balanced": 1,
+        "commander": 1,
+        "grandArcanist": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3224,
+          "count": 7
+        },
+        {
+          "style": "archmage",
+          "rank": 3224,
+          "count": 1
+        },
+        {
+          "style": "balanced",
+          "rank": 3224,
+          "count": 1
+        },
+        {
+          "style": "commander",
+          "rank": 3224,
+          "count": 1
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3224,
+          "count": 1
+        }
+      ]
+    },
+    "forester": {
+      "overall": {
+        "tycoon": 2
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3389,
+          "count": 2
+        }
+      ]
+    },
+    "gladiator": {
+      "overall": {
+        "expFactory": 2
+      },
+      "rankSamples": [
+        {
+          "style": "expFactory",
+          "rank": 3013,
+          "count": 2
+        }
+      ]
+    },
+    "hunter": {
+      "overall": {
+        "tycoon": 5,
+        "balanced": 1,
+        "goldFactory": 1,
+        "grandArcanist": 1,
+        "magus": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3393,
+          "count": 5
+        },
+        {
+          "style": "balanced",
+          "rank": 3393,
+          "count": 1
+        },
+        {
+          "style": "goldFactory",
+          "rank": 3393,
+          "count": 1
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3393,
+          "count": 1
+        },
+        {
+          "style": "magus",
+          "rank": 3393,
+          "count": 1
+        }
+      ]
+    },
+    "militia": {
+      "overall": {
+        "balanced": 7,
+        "tycoon": 6,
+        "terminator": 3,
+        "commander": 1,
+        "grandArcanist": 1
+      },
+      "rankSamples": [
+        {
+          "style": "balanced",
+          "rank": 3001,
+          "count": 7
+        },
+        {
+          "style": "tycoon",
+          "rank": 3001,
+          "count": 6
+        },
+        {
+          "style": "terminator",
+          "rank": 3001,
+          "count": 3
+        },
+        {
+          "style": "commander",
+          "rank": 3001,
+          "count": 1
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3001,
+          "count": 1
+        }
+      ]
+    },
+    "necromancer": {
+      "overall": {
+        "tycoon": 5
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3532,
+          "count": 5
+        }
+      ]
+    },
+    "ninja": {
+      "overall": {
+        "tycoon": 3
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3000,
+          "count": 3
+        }
+      ]
+    },
+    "paladin": {
+      "overall": {
+        "tycoon": 7
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3040,
+          "count": 7
+        }
+      ]
+    },
+    "peacekeeper": {
+      "overall": {
+        "tycoon": 6,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3020,
+          "count": 6
+        },
+        {
+          "style": "terminator",
+          "rank": 3020,
+          "count": 1
+        }
+      ]
+    },
+    "praetorian": {
+      "overall": {
+        "commander": 10,
+        "tycoon": 7,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3010,
+          "count": 10
+        },
+        {
+          "style": "tycoon",
+          "rank": 3010,
+          "count": 7
+        },
+        {
+          "style": "balanced",
+          "rank": 3010,
+          "count": 1
+        }
+      ]
+    },
+    "ranger": {
+      "overall": {
+        "tycoon": 5,
+        "balanced": 2
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3417,
+          "count": 5
+        },
+        {
+          "style": "balanced",
+          "rank": 3417,
+          "count": 2
+        }
+      ]
+    },
+    "rogue": {
+      "overall": {
+        "tycoon": 9,
+        "grandArcanist": 2,
+        "magus": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3006,
+          "count": 9
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3006,
+          "count": 2
+        },
+        {
+          "style": "magus",
+          "rank": 3006,
+          "count": 1
+        }
+      ]
+    },
+    "samurai": {
+      "overall": {
+        "tycoon": 2,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3027,
+          "count": 2
+        },
+        {
+          "style": "terminator",
+          "rank": 3027,
+          "count": 1
+        }
+      ]
+    },
+    "scout": {
+      "overall": {
+        "tycoon": 7,
+        "synergizer": 3,
+        "terminator": 2
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3072,
+          "count": 7
+        },
+        {
+          "style": "synergizer",
+          "rank": 3072,
+          "count": 3
+        },
+        {
+          "style": "terminator",
+          "rank": 3072,
+          "count": 2
+        }
+      ]
+    },
+    "skymage": {
+      "overall": {
+        "commander": 4,
+        "grandArcanist": 3,
+        "tycoon": 2,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3114,
+          "count": 4
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3114,
+          "count": 3
+        },
+        {
+          "style": "tycoon",
+          "rank": 3114,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 3114,
+          "count": 1
+        }
+      ]
+    },
+    "sniper": {
+      "overall": {
+        "tycoon": 4,
+        "commander": 3,
+        "balanced": 1,
+        "grandArcanist": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3027,
+          "count": 4
+        },
+        {
+          "style": "commander",
+          "rank": 3027,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 3027,
+          "count": 1
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3027,
+          "count": 1
+        }
+      ]
+    },
+    "sorcerer": {
+      "overall": {
+        "tycoon": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3248,
+          "count": 1
+        }
+      ]
+    },
+    "sovereign": {
+      "overall": {
+        "tycoon": 4,
+        "balanced": 1,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3007,
+          "count": 4
+        },
+        {
+          "style": "balanced",
+          "rank": 3007,
+          "count": 1
+        },
+        {
+          "style": "terminator",
+          "rank": 3007,
+          "count": 1
+        }
+      ]
+    },
+    "spelldancer": {
+      "overall": {
+        "commander": 10,
+        "tycoon": 3,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3026,
+          "count": 10
+        },
+        {
+          "style": "tycoon",
+          "rank": 3026,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 3026,
+          "count": 1
+        }
+      ]
+    },
+    "templar": {
+      "overall": {
+        "tycoon": 5,
+        "commander": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3389,
+          "count": 5
+        },
+        {
+          "style": "commander",
+          "rank": 3389,
+          "count": 1
+        }
+      ]
+    },
+    "titan": {
+      "overall": {
+        "commander": 9,
+        "tycoon": 2,
+        "balanced": 1
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3501,
+          "count": 9
+        },
+        {
+          "style": "tycoon",
+          "rank": 3501,
+          "count": 2
+        },
+        {
+          "style": "balanced",
+          "rank": 3501,
+          "count": 1
+        }
+      ]
+    },
+    "veteran": {
+      "overall": {
+        "tycoon": 16,
+        "grandArcanist": 1,
+        "industrialist": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3589,
+          "count": 16
+        },
+        {
+          "style": "grandArcanist",
+          "rank": 3589,
+          "count": 1
+        },
+        {
+          "style": "industrialist",
+          "rank": 3589,
+          "count": 1
+        }
+      ]
+    },
+    "viking": {
+      "overall": {
+        "tycoon": 9,
+        "balanced": 3,
+        "industrialist": 2,
+        "archmage": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3537,
+          "count": 9
+        },
+        {
+          "style": "balanced",
+          "rank": 3537,
+          "count": 3
+        },
+        {
+          "style": "industrialist",
+          "rank": 3537,
+          "count": 2
+        },
+        {
+          "style": "archmage",
+          "rank": 3537,
+          "count": 1
+        }
+      ]
+    },
+    "warden": {
+      "overall": {
+        "industrialist": 2,
+        "terminator": 1
+      },
+      "rankSamples": [
+        {
+          "style": "industrialist",
+          "rank": 3451,
+          "count": 2
+        },
+        {
+          "style": "terminator",
+          "rank": 3451,
+          "count": 1
+        }
+      ]
+    },
+    "warlock": {
+      "overall": {
+        "archmage": 3,
+        "balanced": 2,
+        "commander": 1
+      },
+      "rankSamples": [
+        {
+          "style": "archmage",
+          "rank": 3035,
+          "count": 3
+        },
+        {
+          "style": "balanced",
+          "rank": 3035,
+          "count": 2
+        },
+        {
+          "style": "commander",
+          "rank": 3035,
+          "count": 1
+        }
+      ]
+    },
+    "warlord": {
+      "overall": {
+        "tycoon": 4,
+        "goldProducer": 1
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3002,
+          "count": 4
+        },
+        {
+          "style": "goldProducer",
+          "rank": 3002,
+          "count": 1
+        }
+      ]
+    },
+    "witch": {
+      "overall": {
+        "commander": 14,
+        "balanced": 3,
+        "tycoon": 3,
+        "synergizer": 2
+      },
+      "rankSamples": [
+        {
+          "style": "commander",
+          "rank": 3011,
+          "count": 14
+        },
+        {
+          "style": "balanced",
+          "rank": 3011,
+          "count": 3
+        },
+        {
+          "style": "tycoon",
+          "rank": 3011,
+          "count": 3
+        },
+        {
+          "style": "synergizer",
+          "rank": 3011,
+          "count": 2
+        }
+      ]
+    },
+    "wizard": {
+      "overall": {
+        "tycoon": 11,
+        "kingSlayer": 2
+      },
+      "rankSamples": [
+        {
+          "style": "tycoon",
+          "rank": 3564,
+          "count": 11
+        },
+        {
+          "style": "kingSlayer",
+          "rank": 3564,
+          "count": 2
+        }
+      ]
+    }
+  }
+}

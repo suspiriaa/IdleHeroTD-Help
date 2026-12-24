@@ -1,0 +1,388 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "The 42 hero skills are in skills-damage.json, skills-economy.json and skills-support.json (by goal family), their mastery in skill-mastery.json; this file holds the vocabulary and the rules they share. Each hero is in exactly one family file.",
+    "A skill casts by itself (skill-timing.json uptime); its effect is linear in the hero skill power sp: value = a + b·sp, in the form named by formula. The main effect is effect, further effects of the same cast are effect.also.",
+    "applies names what the value changes; its entry gives the goal, op and readAt that follow from it, the formulas it takes and its sinks: the fields (or stat methods, or locals of a method) where the game stores or applies the value, each with the instruction that reads a stored field back. sink is that instruction for each term.",
+    "target names who gets the effect (targets), readAt when the game reads it. duplicates says how copies of the same hero combine on one enemy or hero (duplicateRules); duplicatesIl is the instruction that decides it. Different heroes combine through the goal formulas, not here.",
+    "timing: cooldownBase and activeBase are prefab values of the scene data (src/data/game-data.json heroes[], read by cl::blw IL_0001 and cl::blv IL_0001); durationScale is the share of the skill duration points added to the active time in the cl::blv branch of the hero at il.durationScale. uptime names the form of skill-timing.json uptime.forms.",
+    "il names the instruction a local test re-reads: the a constant of an effect term (b and the skill power follow it). callSite is the call of a method that serves one hero, inside that hero branch. Arithmetic is float32 except where skill-power.json arithmetic.doubles says otherwise.",
+    "dependsOn lists notModelled entries (the constant is verified, the size of the effect needs a quantity the model does not have) or inputs of the evaluation (inputs)."
+  ],
+  "valueLocals": {
+    "rule": "A sink that is a local of a method names the local as \"<method> V_<n>\"; the local that holds the value the method computes (a hit damage) is named by the method alone. That is local 0, except where listed here.",
+    "by::zt": {"local": 2, "il": "by::zt IL_0017", "evidence": "by::zt IL_0017-IL_0022 (locals 0 and 1 cache the two singletons the method reads, the save class instance and the run-state instance, new in v17.1), so the hit damage the skill and crit terms scale is local 2 (by::zt IL_02D1 stloc.2 after the ninja term)"}
+  },
+  "kinds": {
+    "aura": "target enemiesInRange: an effect on the enemies inside the hero range while its skill is active (by::bag)",
+    "team": "target heroesInRange: a buff written at the cast on every hero in the caster range, for the caster active time",
+    "control": "applies stunTargets, confuseTargets or teleportTargets: stun, confuse or teleport of the cast target and the enemies near it",
+    "dot": "applies bleedPerSecond: a bleed set by the cast hit that ticks while the skill is active",
+    "pulse": "applies tickDamage: damage ticks on the enemies in range while the skill is active",
+    "burst": "applies castDamage or strikes: damage dealt once at the cast",
+    "mark": "target castTarget, read at death: a value stored on the cast target until it dies",
+    "self": "target self: a change of the hero own hits or stats while its skill is active"
+  },
+  "goals": {"exp": "kill exp", "gold": "kill gold", "energy": "energy", "damage": "damage of the team", "other": "crowd control or skill uptime of other heroes"},
+  "applies": {
+    "castDamage": {
+      "meaning": "damage of the cast hit, a multiple of the hero hit",
+      "goal": "damage", "op": "mul", "readAt": "cast",
+      "formulas": ["a + b*sp"],
+      "sinks": {"cl/cj::hfu": null, "by::zt": null}
+    },
+    "strikes": {
+      "meaning": "number of strikes of the cast", "goal": "damage", "op": "count", "readAt": "cast",
+      "formulas": ["round(a + b*sp)"],
+      "sinks": {"cl/cj::MoveNext V_4": null}
+    },
+    "strikeDamage": {
+      "meaning": "damage of each strike, a multiple of the hero hit",
+      "goal": "damage", "op": "mul", "readAt": "cast",
+      "formulas": ["a + b*sp"],
+      "sinks": {"cl/cj::hfu": null}
+    },
+    "attackSpeed": {
+      "meaning": "attack speed multiplier", "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp", "uniform(lo, a + b*sp)"],
+      "sinks": {"cl::bkt": null, "cl::wizardSkillAttSpeed": "cl::bkt IL_01F9", "cl::necromancerSkillAttSpeed": "cl::bkt IL_020F"}
+    },
+    "damage": {
+      "meaning": "damage multiplier of each hit", "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp", "uniform(lo, a + b*sp)"],
+      "sinks": {"cl::bkr": null, "cl::druidSkillDamage": "cl::bkr IL_04BF", "cl::necromancerSkillDamage": "cl::bkr IL_04DE"}
+    },
+    "firstHitDamage": {
+      "meaning": "damage multiplier of the first skill hit on each new target",
+      "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::zt": null}
+    },
+    "executeThreshold": {
+      "meaning": "share of max HP at or below which a hit kills the target",
+      "goal": "damage", "op": "value", "readAt": "hit",
+      "formulas": ["min(a + b*sp, cap)"],
+      "sinks": {"cl::bmo V_32": null}
+    },
+    "missingHpDamage": {
+      "meaning": "damage multiplier per percent of missing HP of the hit enemy",
+      "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["1 + missing*(a + b*sp)"],
+      "sinks": {"by::zt": null}
+    },
+    "tickDamage": {
+      "meaning": "damage of each tick, a multiple of the hero damage",
+      "goal": "damage", "op": "mul", "readAt": "tick",
+      "formulas": ["a + b*sp"],
+      "sinks": {"cl::Update V_5": null}
+    },
+    "splash": {
+      "meaning": "share of each hit dealt to the enemies near the target, added",
+      "goal": "damage", "op": "add", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::zt V_8": null, "cl::templarSkillSplashDmg": "by::zt IL_1120"}
+    },
+    "killStackDamage": {
+      "meaning": "damage multiplier per kill of the hero in the current window",
+      "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["1 + n*(a + b*sp)"],
+      "sinks": {"cl::bkr": null}
+    },
+    "cleaveTargets": {
+      "meaning": "number of other enemies near the target each hit also strikes",
+      "goal": "damage", "op": "count", "readAt": "hit",
+      "formulas": ["round(a + b*sp)"],
+      "sinks": {"cl::bmo V_36": null}
+    },
+    "slow": {
+      "meaning": "share of move speed the enemy loses", "goal": "other", "op": "value", "readAt": "move",
+      "formulas": ["min(a + b*sp, cap)"],
+      "sinks": {"by::apprenticeSkillSlowAmt": "by::bai IL_0104", "by::hdg": "by::bai IL_00EB"}
+    },
+    "stunTargets": {
+      "meaning": "number of enemies near the cast target stunned besides it",
+      "goal": "other", "op": "count", "readAt": "cast",
+      "formulas": ["round(a + b*sp)"],
+      "sinks": {"by::sorcererSkillStunTime": null}
+    },
+    "confuseTargets": {
+      "meaning": "number of enemies near the cast target confused besides it",
+      "goal": "other", "op": "count", "readAt": "cast",
+      "formulas": ["round(a + b*sp)"],
+      "sinks": {"by::elementalistSkillConfuseTime": null}
+    },
+    "teleportTargets": {
+      "meaning": "number of enemies near the cast target teleported besides it",
+      "goal": "other", "op": "count", "readAt": "cast",
+      "formulas": ["round(a + b*sp)"],
+      "sinks": {"by::onPathNum": null}
+    },
+    "damageTaken": {
+      "meaning": "multiplier of the damage the enemy takes from every hit",
+      "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::witchSkillCurseAmt": "by::zt IL_1345"}
+    },
+    "critChance": {
+      "meaning": "crit chance, percentage points", "goal": "damage", "op": "add", "readAt": "hit",
+      "formulas": ["a + b*sp", "uniformInt(lo, a + b*sp)"],
+      "sinks": {"cl::battlemageSkillCritChance": "cl::bky IL_007B", "cl::dicemasterSkillCritChance": "cl::bky IL_0069"}
+    },
+    "critDamage": {
+      "meaning": "crit damage multiplier", "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"cl::spelldancerSkillCritDmg": "cl::bla IL_0074"}
+    },
+    "superCritChance": {
+      "meaning": "super crit chance, percentage points", "goal": "damage", "op": "add", "readAt": "hit",
+      "formulas": ["a + b*sp", "round(a + b*sp)", "uniformInt(lo, a + b*sp)"],
+      "sinks": {"cl::blc": null, "cl::titanSkillSuperCritChance": "cl::blc IL_0109", "cl::dicemasterSkillSuperCritChance": "cl::blc IL_00F7"}
+    },
+    "superCritDamage": {
+      "meaning": "super crit damage multiplier", "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"cl::ble": null, "cl::titanSkillSuperCritDmg": "cl::ble IL_01E8"}
+    },
+    "ultraCritChance": {
+      "meaning": "ultra crit chance, percentage points", "goal": "damage", "op": "add", "readAt": "hit",
+      "formulas": ["a + round(b*sp)", "uniformInt(lo, a + round(b*sp))"],
+      "sinks": {"cl::blg": null, "cl::dicemasterSkillUltraCritChance": "cl::blg IL_00CC"}
+    },
+    "cooldownSpeed": {
+      "meaning": "speed of the skill cooldown", "goal": "other", "op": "mul", "readAt": "tick",
+      "formulas": ["a + b*sp", "uniform(lo, a + b*sp)"],
+      "sinks": {"cl::warlockSkillCooldown": "cl::Update IL_082F", "cl::necromancerSkillCooldown": "cl::Update IL_0847"}
+    },
+    "hitDamage": {
+      "meaning": "damage multiplier of each skill hit", "goal": "damage", "op": "mul", "readAt": "hit",
+      "formulas": ["1 + uniform(0, a + b*sp)"],
+      "sinks": {"by::zt": null}
+    },
+    "range": {
+      "meaning": "added to the range sum of the hero, a fraction of its base range",
+      "goal": "damage", "op": "add", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"cl::bkw": null}
+    },
+    "killGold": {
+      "meaning": "kill gold multiplier of the enemy", "goal": "gold", "op": "mul", "readAt": "death",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::hunterSkillGoldAmt": "by::baa IL_00F5", "by::rogueSkillGoldAmt": "by::baa IL_0114"}
+    },
+    "killExp": {
+      "meaning": "kill exp multiplier of the enemy", "goal": "exp", "op": "mul", "readAt": "death",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::archerSkillExpAmt": "by::bac IL_00A3", "by::ballistaSkillExpAmt": "by::bac IL_00BA"}
+    },
+    "killEnergy": {
+      "meaning": "energy added when the enemy dies", "goal": "energy", "op": "add", "readAt": "death",
+      "formulas": ["energy"],
+      "sinks": {"by::arbalestSkillEnergyAmt": "by::zt IL_37C0", "by::captainSkillEnergyAmt": "by::zt IL_37D6"}
+    },
+    "superGoldChance": {
+      "meaning": "super gold chance of the enemy kill, percentage points",
+      "goal": "gold", "op": "add", "readAt": "death",
+      "formulas": ["round(a + b*sp)"],
+      "sinks": {"by::sovereignSkillSuperGoldChance": "ci::bew IL_0114"}
+    },
+    "superGoldAmount": {
+      "meaning": "super gold amount multiplier of the enemy kill",
+      "goal": "gold", "op": "mul", "readAt": "death",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::sovereignSkillSuperGoldAmt": "ci::bex IL_01AC"}
+    },
+    "superExpChance": {
+      "meaning": "super exp chance of the enemy kill, percentage points",
+      "goal": "exp", "op": "add", "readAt": "death",
+      "formulas": ["a + round(b*sp)"],
+      "sinks": {"by::veteranSkillSuperExpChance": "ci::bff IL_0136"}
+    },
+    "expShareChance": {
+      "meaning": "chance in percent that the killer exp is also given to every other hero in the aura hero range",
+      "goal": "exp", "op": "value", "readAt": "death",
+      "formulas": ["a + round(b*sp)"],
+      "sinks": {"by::veteranSkillShareExpChance": "by::zt IL_3F31"}
+    },
+    "hitGold": {
+      "meaning": "gold paid on each hit, a multiple of the kill gold of the hit enemy",
+      "goal": "gold", "op": "mul", "readAt": "hit",
+      "formulas": ["a + b*sp"],
+      "sinks": {"bt::resGold_big": null}
+    },
+    "bleedPerSecond": {
+      "meaning": "bleed damage per second, a multiple of the cast hit",
+      "goal": "damage", "op": "mul", "readAt": "tick",
+      "formulas": ["a + b*sp"],
+      "sinks": {"by::hdp": null}
+    }
+  },
+  "ops": {
+    "mul": "multiply by the value", "add": "add the value",
+    "count": "the value is a number of targets or strikes",
+    "value": "the value is the quantity itself (a share, a threshold or a chance compared with a roll)"
+  },
+  "formulas": {
+    "a + b*sp": "linear in the skill power",
+    "round(a + b*sp)": "rounded with ci::bby, where the IL rounds or where roundIl reads it",
+    "a + round(b*sp)": "the skill power share is rounded with ci::bby before a is added",
+    "min(a + b*sp, cap)": "linear, capped at cap",
+    "uniform(lo, a + b*sp)": "a float drawn uniformly between lo and a + b·sp at each cast (UnityEngine.Random.Range(float, float)); its mean is (lo + a + b·sp) / 2",
+    "1 + uniform(0, a + b*sp)": "on each hit, 1 plus a float drawn uniformly between 0 and a + b·sp; its mean is 1 + (a + b·sp) / 2",
+    "uniformInt(lo, a + b*sp)": "an integer drawn uniformly from lo to a + b·sp − 1 at each cast (Random.Range(int, int) leaves out the upper bound)",
+    "uniformInt(lo, a + round(b*sp))": "as uniformInt, with the skill power share rounded with ci::bby",
+    "1 + n*(a + b*sp)": "n = kills of the hero in the current window (cl.gladiatorSkillKills)",
+    "1 + missing*(a + b*sp)": "missing = 100 − floor(100 × currentHp / maxHp) of the hit enemy",
+    "energy": "roundEven(max(max(a + b·sp, bfb × (a + b·sp) × pct) × esub, 1)) in double: bfb = energy of a new wave (ci::bfw), esub = cf.avgEnergySuperUltraBonus, roundEven = System.Math.Round (half to even)"
+  },
+  "targets": {
+    "enemiesInRange": {
+      "who": "every enemy inside the range circle (cl::bmk) of a placed hero of this type whose skill is active, not being dragged, and that the enemy is not class-immune to (cl::bmi)",
+      "when": "every aura field of the enemy is reset and evaluated again every 0.1 s of Time.deltaTime (no longer scaled by cf.gameSpeedEffect since v17.1) and once more when the enemy dies; the gold, exp and energy auras are read at that last evaluation, so the enemy must die inside an active aura",
+      "evidence": "by::bag IL_0014-IL_00A6 (reset) IL_00B0 (only with an aura hero placed) IL_00E2 (skillActiveTime > 0) IL_00F2 (not dragging) IL_00FE (cl::bmi) IL_010F (cl::bmk); by::Update IL_0441-IL_0458 (by.hdf += Time.deltaTime; at 0.1 reset, IL_0458 the 0.1) IL_046B (by::bag); by::zt IL_1C7C (at death)"
+    },
+    "castTarget": {
+      "who": "the enemy the hero attacks when it casts; for a mark the cast skips an enemy that already carries the mark of that hero type (cl::bmm), so an enemy is marked once",
+      "when": "the mark stays on the enemy until it despawns (by::zw clears it) and is read when it dies, whoever kills it; a nuke or bleed acts on the cast hit",
+      "evidence": "cl::bmo IL_0256 (cl::bmm) IL_0270 (cast); cl::bmm IL_000B IL_0024 IL_003D; by::zw IL_0076 IL_009F IL_00AE (cleared at despawn); by::baa IL_00F5, by::bac IL_00A3, by::zt IL_37C0 (read at death)"
+    },
+    "castTargetAndNear": {"who": "the cast target and the enemies within the radius of it", "when": "at the cast hit", "evidence": "by::zt IL_05EB IL_07DA IL_0B15, by::zz IL_00EF (cl::bms radius)"},
+    "enemiesInRangeAtCast": {"who": "every enemy inside the hero range when the cast fires", "when": "at the cast", "evidence": "cl/cj::MoveNext IL_00AA IL_0139 (cl.listEnemiesInRange) IL_01FF (champion strikes)"},
+    "enemiesInRangeAtTick": {"who": "every enemy inside the samurai range at each tick, at most 50", "when": "every second while the skill is active", "evidence": "cl::Update IL_0704 IL_0746 IL_0754"},
+    "heroesInRange": {
+      "who": "every hero inside the caster range at the cast, the caster included",
+      "when": "the value is written on each of them at the cast and lasts the caster active time",
+      "evidence": "cl::bmo IL_0CAD (cl.heroesInRange) IL_0CCF (necromancerSkillActiveTime = the caster active time) IL_0710 IL_0815 IL_091F IL_0A22 IL_0AF7 IL_0C02 IL_0566"
+    },
+    "self": {"who": "the hero itself", "when": "while its skill is active", "evidence": "cl::bmo IL_14C6 (the per-hit skill effects need skillActiveTime > 0)"}
+  },
+  "duplicateRules": {
+    "max": {
+      "rule": "the enemy keeps the largest value over the qualifying heroes of that type; Sovereign and Veteran chances come from the same hero as the largest value; copies do not add. The mastery accumulators of the aura heroes are kept the same way",
+      "evidence": "by::bag IL_015E IL_01E0 IL_0262 IL_02D5 IL_032F IL_0381 IL_03E2 (stored only when larger); by::bag IL_0298 IL_02F2 IL_034C IL_03AA IL_0419 (mastery accumulators); by::zt IL_0A91 IL_027A (the larger bleed replaces)"
+    },
+    "sum": {"rule": "each copy runs its own timers and its own hits; contributions add", "evidence": "cl::Update IL_014D (each instance has its own skillActiveTime) cl::bmo IL_0212 (and its own cooldown)"},
+    "each": {
+      "rule": "a mark never stacks: the cast skips an enemy already marked by that hero type, so each copy marks other enemies; coverage adds, the value per enemy does not. A copy casts only on an attack, and attacks only while it has a target in its range, so its marks fall only on the enemies that walk into its range alive: a copy whose range the enemies never reach alive marks none, and on each enemy the copies that reach it add their shares of the enemies they reach, to at most 1",
+      "evidence": "cl::bmo IL_0256 (cl::bmm); cl::bmm IL_000B IL_0024 IL_003D; cl::Update IL_0CBD (no target, return) IL_0E29 (cl::bmo only from the attack loop); the target must be in range (goals-waves.json targeting eligible)"
+    },
+    "latest": {
+      "rule": "the cast writes the value on its targets and overwrites what an earlier cast of any copy wrote; copies do not stack",
+      "evidence": "cl::bmo IL_0710 IL_0815 IL_091F IL_0A22 IL_0AF7 IL_0C02 IL_0CE2 IL_0566 (team buffs); by::zt IL_0424 IL_05A6 IL_0795 (slow, stun and confuse times)",
+      "windows": {
+        "rule": "the buffed time of a hero is the union of the windows of all copies",
+        "status": "inferred",
+        "reason": "each cast writes the active time of its caster on the buffed hero (for example cl::bmo IL_0CCF), so a later cast restarts the buff; the union follows from that, it was not measured"
+      }
+    },
+    "type": {
+      "rule": "the mastery step uses the level of the hero type (cq.prefab<Hero>.heroData.skillMasteryLevel), so copies of the hero do not add to it",
+      "evidence": "by::Update IL_07B4 IL_07BE (cq.prefabApprentice); by::zt IL_13BA IL_13C4 (cq.prefabSorcerer)"
+    }
+  },
+  "crowdControl": {
+    "rule": "Stuns, confusions and teleports stop working on an enemy once it took as many of that kind as by.immuneLimit; slows have no limit. Every slow, stun, confusion and teleport skips the enemies for which by::zs() is true.",
+    "immuneLimit": {
+      "rule": "by.immuneLimit = ci::bid() = 3 + bt.ticketEnemyImmuneLimit + 1 when bt.fontStyleChallengeCompleted[7]; set when the enemy spawns (by::zm)",
+      "base": {"value": 3, "il": "ci::bid IL_0000"},
+      "ticket": {"loads": "bt::ticketEnemyImmuneLimit", "il": "ci::bid IL_0008"},
+      "fontStyle7": {
+        "value": 1, "il": "ci::bid IL_0022",
+        "index": {"value": 7, "il": "ci::bid IL_0019"}
+      },
+      "storedBy": "by::zm IL_0760",
+      "evidence": "ci::bid IL_0000 (3) IL_0008 (bt.ticketEnemyImmuneLimit) IL_0019 (index 7) IL_0022 (+1); by::zm IL_075B IL_0760 (by.immuneLimit)"
+    },
+    "counters": {
+      "chieftanStun": {"counter": "by::hdx", "il": "by::zt IL_0450"},
+      "championStun": {"counter": "by::hdh", "il": "by::zt IL_04D2"},
+      "sorcererStun": {"counter": "by::hdj", "il": "by::zt IL_058E"},
+      "elementalistConfuse": {"counter": "by::hdl", "il": "by::zt IL_075B"},
+      "skymageTeleport": {"counter": "by::hdn", "il": "by::zz IL_003E"},
+      "evidence": "by::zt IL_044A IL_0450 IL_04CC IL_04D2 IL_0588 IL_058E IL_0755 IL_075B, by::zz IL_0038 IL_003E (the counter is compared with by.immuneLimit before it is raised)"
+    },
+    "immuneClasses": {
+      "rule": "by::zs() is true for a supreme-variant techBoss, every ultimusSupreme, a masterRuneBoss while by.hda > 0 and a pvpBoss from league 5 once its master spawn timer is at most 0.1",
+      "classes": [
+        {"name": "techBoss", "value": 6, "il": "by::zs IL_0006", "when": "by.isSupremeVariant"},
+        {"name": "ultimusSupreme", "value": 12, "il": "by::zs IL_0019", "when": "always"},
+        {"name": "masterRuneBoss", "value": 13, "il": "by::zs IL_0025", "when": "by.hda > 0"},
+        {"name": "pvpBoss", "value": 11, "il": "by::zs IL_003E", "when": "bt.pvpBossLeague >= 5 and by.pvpBossMasterSpawnTimer <= 0.1"}
+      ],
+      "skippedBy": ["by::zt IL_03EA", "by::zt IL_04C1", "by::zt IL_0553", "by::zt IL_0720", "by::zz IL_0001", "by::bag IL_0127"],
+      "evidence": "by::zs IL_0006 IL_000A IL_0019 IL_0025 IL_002A IL_003E IL_0047 IL_0050; skipped by by::zt IL_03EA (chieftan slow) IL_04C1 (champion) IL_0553 (sorcerer) IL_0720 (elementalist), by::zz IL_0001 (skymage), by::bag IL_0127 (apprentice)"
+    },
+    "status": "verified"
+  },
+  "inputs": {"wave": "the reference wave of the evaluation (bt.onWaveNum)"},
+  "liveBuffs": {
+    "rule": "a team buff caster writes, at its cast, the value of each of its effects and its own active time A (the window) on every hero of its cl.heroesInRange, itself included, and recomputes the hero's live hit and attack speed (cl::bkm); the latest writer of a caster type overwrites the values and the window. The window counts down each frame after the cooldown tick; at 0 the values are cleared and the live hit and attack speed recomputed. The attack speed buffs multiply before the cap; the uncapped excess raises the hit (cap). The values of the effects are those of skills-*.json; the expected DPS cl::bkq leaves them out (skill-mastery.json whens liveHits).",
+    "recompute": {"damage": "cl::bkm IL_000E", "attackSpeed": "cl::bkm IL_001C", "interval": "cl::bkm IL_0071",
+      "evidence": "cl::bkm IL_0001-IL_0013 (cl.damage = cl::bkr(levelDps, true)) IL_0018-IL_0021 (cl.attSpeed = cl::bkt(true, true)) IL_0064-IL_0071 (the attack interval 1 / attSpeed)"},
+    "cap": {"rule": "cl::bkt multiplies the buffs (first switch) before it takes the cap 10 + ascAttSpeedMax (second switch); cl::bkr compares cl::bkt(buffs, false) with that cap and raises the hit by goals.json attackSpeedOverflow per point above it",
+      "il": {"buffs": "cl::bkt IL_00FA", "cap": "cl::bkt IL_0267", "overflow": "cl::bkr IL_02D0"},
+      "evidence": "cl::bkt IL_00F9 IL_00FA (no buff without the first switch) IL_0259 (ascAttSpeedMax) IL_0265 IL_0267 (the cap only with the second); cl::bkr IL_02CD-IL_02D0 (cl::bkt(buffs, false)) IL_02D6-IL_02ED (10 + ascAttSpeedMax) IL_02EE-IL_030E (× (1 + 0.1 × the excess))"},
+    "buffs": [
+      {"caster": "druid", "window": {"field": "cl::druidSkillActiveTime", "write": "cl::bmo IL_071C", "clear": "cl::Update IL_093C"},
+        "effects": [{"applies": "damage", "field": "cl::druidSkillDamage", "write": "cl::bmo IL_0710", "read": "cl::bkr IL_04B1", "clear": "cl::Update IL_0944"}],
+        "recompute": {"cast": "cl::bmo IL_072C", "end": "cl::Update IL_0955"},
+        "evidence": "cl::bmo IL_06D7 (heroId 13) IL_06E7 (heroesInRange) IL_0710 (value) IL_071C (window) IL_072C (cl::bkm); cl::bkr IL_04B1-IL_04CE (× the value while above 0); cl::Update IL_0917-IL_092C (count down) IL_093C (at 0) IL_0944 (cleared) IL_0955 (cl::bkm)"},
+      {"caster": "wizard", "window": {"field": "cl::wizardSkillActiveTime", "write": "cl::bmo IL_0822", "clear": "cl::Update IL_0980"},
+        "effects": [{"applies": "attackSpeed", "field": "cl::wizardSkillAttSpeed", "write": "cl::bmo IL_0815", "read": "cl::bkt IL_01EB", "clear": "cl::Update IL_0988"}],
+        "recompute": {"cast": "cl::bmo IL_0829", "end": "cl::Update IL_098E"},
+        "evidence": "cl::bmo IL_07D6 (heroId 16) IL_0815 (value) IL_0822 (window) IL_0829 (cl::bkm); cl::bkt IL_01EB-IL_01F9 (× the value while above 0); cl::Update IL_095B-IL_0970 (count down) IL_0980 (at 0) IL_0988 (cleared) IL_098E (cl::bkm)"},
+      {"caster": "necromancer", "window": {"field": "cl::necromancerSkillActiveTime", "write": "cl::bmo IL_0CCF", "clear": "cl::Update IL_0AD0"},
+        "effects": [
+          {"applies": "damage", "field": "cl::necromancerSkillDamage", "write": "cl::bmo IL_0CE2", "read": "cl::bkr IL_04D0", "clear": "cl::Update IL_0AD8"},
+          {"applies": "attackSpeed", "field": "cl::necromancerSkillAttSpeed", "write": "cl::bmo IL_0CF5", "read": "cl::bkt IL_0201", "clear": "cl::Update IL_0AE3"}
+        ],
+        "recompute": {"cast": "cl::bmo IL_0D0F", "end": "cl::Update IL_0AF4"},
+        "evidence": "cl::bmo IL_0C8B (heroId 23) IL_0CAD (heroesInRange) IL_0CCF (window) IL_0CDD IL_0CE2 (damage, Random.Range per target) IL_0CF0 IL_0CF5 (attack speed, its own draw) IL_0D03 IL_0D08 (cooldown, skill-timing.json necromancerBuff) IL_0D0F (cl::bkm); cl::bkr IL_04D0-IL_04ED; cl::bkt IL_0201-IL_020F; cl::Update IL_0AAB-IL_0AC0 (count down) IL_0AD0 (at 0) IL_0AD8 IL_0AE3 IL_0AEE (cleared) IL_0AF4 (cl::bkm)"}
+    ],
+    "closedForm": {"status": "modelChoice", "reason": "the wave simulation plays these buffs; the closed form (the one-shot race and the many-hit DPS) leaves them out. They change the kills only where most kills take many hits, near the wall, where the closed form already pays less exp than play. On the screenshot Barren Desert EXP team (three wizards, a necromancer) at a neutral account of rank 3139 and level 6000, 12 seeds x 40 waves at 1/60 s with the same random draws with and without the buffs, they lowered the simulated exp by 0.140 log10 at wave 12000 and moved nothing at waves 5000, 11000 and 11500; their time average in the closed form's many-hit DPS and attack rates widened its exp gap to the simulation at wave 12000 from 0.220 to 0.261 (gold from -0.004 to -0.016). On the teams the search returns for the owner's save (Barren Desert exp, Lava Dungeon gold, Island Hideout energy) and for neutral accounts (exp at waves 5000 and 12000, gold at 12000) they moved no yield."},
+    "status": "verified"
+  },
+  "notModelled": [
+    {
+      "id": "enemyHpDependent",
+      "heroes": ["assassin", "peacekeeper"],
+      "reason": "the execute threshold and the missing-HP bonus depend on the HP of each enemy at the hit; constants are verified, the expected effect needs an enemy HP distribution (simulation)."
+    },
+    {
+      "id": "killRateDependent",
+      "heroes": ["assassin", "peacekeeper", "gladiator", "battlemage", "spelldancer", "rogue", "sovereign"],
+      "reason": "per-kill stacks inside a window (Gladiator damage, Assassin and Peacekeeper mastery, the mastery accumulators of the aura and buff heroes) depend on how many kills happen during the window; constants are verified, the time average needs a kill rate."
+    },
+    {"id": "consecutiveHits", "heroes": ["viking", "paladin", "crusader"], "reason": "mastery stacks per consecutive hit on the same enemy (up to 500) depend on how long the hero keeps one target."},
+    {
+      "id": "enemyCountDependent",
+      "heroes": ["samurai", "berserker", "champion", "skymage"],
+      "reason": "mastery terms that scale with the number of enemies in range, cleaved, struck or the times an enemy was teleported depend on enemy density."
+    },
+    {"id": "distanceDependent", "heroes": ["warden"], "reason": "the warden mastery scales with the distance to the target, which depends on placement and the path."},
+    {
+      "id": "crowdControlEffect",
+      "heroes": ["chieftan", "champion", "apprentice", "sorcerer", "elementalist", "skymage"],
+      "reason": "the limits are traced (crowdControl), but the time enemies spend slowed, stunned, confused or sent back changes how long a wave lasts and where enemies die; the formula evaluator leaves that out, the simulation can use crowdControl."
+    },
+    {
+      "id": "auraCoverage",
+      "heroes": ["apprentice", "witch", "rogue", "ballista", "captain", "sovereign", "veteran"],
+      "reason": "the share of kills that happen inside an active aura hero range needs map and placement geometry; it belongs to the evaluator and the simulation."
+    },
+    {
+      "id": "targetAvailability",
+      "heroes": ["hunter", "archer", "arbalest"],
+      "reason": "for the aura and mark tags of a goal the wait W is measured on the waves played (tag-timing.ts: the time the hero needs to have a live enemy in range for the rest of its attack interval) and the marks are played by the one-shot race; for the hero stats (a skill that changes damage) W stays half an attack interval (skill-power.json symbols.W). The bosses-only and no-skills settings are left out."
+    },
+    {
+      "id": "timedBosses",
+      "heroes": ["archer", "ballista", "captain"],
+      "reason": "the Captain mastery acts on power mage (energy boss, enemyClass 3) kills only, and the halved Archer and Ballista mastery terms on Training Dummy (exp boss, enemyClass 4) kills; these bosses are called by timers outside the waves, so the wave model leaves these terms out."
+    },
+    {
+      "id": "heroSkillSpells",
+      "heroes": ["arbalest", "captain"],
+      "reason": "spells are outside the model; the Arbalest and Captain mastery levels also raise the kill-energy spell (ci::bfy), which is not modelled."
+    }
+  ]
+}

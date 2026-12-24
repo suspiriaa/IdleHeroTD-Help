@@ -1,0 +1,898 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "How one active synergy or one reached milestone changes its aggregate. Effects are the HeroUpgrade members of the build; scope global writes a team aggregate on cq, scope personal writes the owning instance on cl.",
+    "amount is the int that ci::bcz (synergy) or ci::bcx (milestone) returns; the game-data baseAmount of a synergy or milestone is that int in the neutral context, where every multiplier of amount is 1.",
+    "A global effect is applied by cq::bnp (synergy, once per owner instance whose slot is active) and by cq::bnn loop 2 (milestone, once per active instance that reached it); a personal effect by cl::bkl (from cl::bkj) and cl::bkk on the owning instance only. A global effect never writes a Solo field and a personal effect never writes an All field.",
+    "il names the store of the aggregate a local test re-reads, per path (synergy, milestone); readBy names the live readers of the aggregate fields."
+  ],
+  "ops": {
+    "mulPct": "aggregate × (1 + (float)amount × 0.01f), the literal of percentScale; the aggregate starts at 1",
+    "addPoints": "aggregate + amount; the aggregate starts at 0 (percentage points for chances, flat exp or energy, skill points)",
+    "addPct": "aggregate + (float)amount × 0.01f, the literal of percentScale; the aggregate starts at 0 and is added to a range sum",
+    "cooldownSpecial": "stored like mulPct, read as a cooldown factor 1 − (aggregate − 1) per source, not 1 / aggregate (see the note of skillCd_global and skillCd_personal)"
+  },
+  "percentScale": {"value": 0.01, "rule": "a percent amount n enters as (float)n × 0.01f, the float32 literal; n / 100 differs from it in the last float32 bit for about a quarter of the ints", "il": {"synergy": "cq::bnp IL_001A", "milestone": "cq::bnn IL_061C"}, "evidence": "cq::bnp IL_0013-IL_0021 (1 + (float)amount × 0.01f), cq::bnn IL_0614-IL_0623 (milestoneRangeAll + (float)amount × 0.01f)"},
+  "readByOrder": {"fields": ["milestone", "synergy"], "rule": "an effect with both a milestone and a synergy field lists its readBy references in that order, repeating it when its reader reads each field twice (skillCd_global: the cap, then the factor)", "evidence": "cl::bks IL_0011 (milestoneDamageAll) IL_0053 (synergyDamageAll); cl::blx IL_0016 IL_0030 IL_004B IL_0064 (milestone, synergy, milestone, synergy)"},
+  "writers": {
+    "synergyGlobal": {
+      "method": "cq::bnp", "from": "0000", "to": "FFFF", "selector": "arg",
+      "reset": {"method": "cq::bnn", "from": "0000", "to": "03EE"},
+      "evidence": "cq::bnp IL_0003 (amount = ci::bcz(owner, effect, slot)) then one store per HeroUpgrade value; cq::bnn IL_0000-IL_03EE (resets before loop 1)"
+    },
+    "synergyPersonal": {
+      "method": "cl::bkl", "from": "0000", "to": "FFFF", "selector": "arg",
+      "reset": {"method": "cl::bkj", "from": "003D", "to": "00E9"},
+      "evidence": "cl::bkl IL_0003 (amount = ci::bcz(owner, effect, slot)) then one store per HeroUpgrade value; cl::bkj IL_003D-IL_00E9 (resets before the cl::bkl calls)"
+    },
+    "milestoneGlobal": {
+      "method": "cq::bnn", "from": "058E", "to": "0D13", "selector": "list",
+      "reset": {"method": "cq::bnn", "from": "0000", "to": "03EE"},
+      "evidence": "cq::bnn IL_059C (amount = ci::bcx(effect, index, hero)) then one store per HeroUpgrade value, loop 2; cq::bnn IL_0000-IL_03EE (resets)"
+    },
+    "milestonePersonal": {
+      "method": "cl::bkk", "from": "0103", "to": "0449", "selector": "list",
+      "reset": {"method": "cl::bkk", "from": "001F", "to": "00D7"},
+      "evidence": "cl::bkk IL_0111 (amount = ci::bcx(effect, index, this)) then one store per HeroUpgrade value; cl::bkk IL_001F-IL_00D7 (resets)"
+    }
+  },
+  "amount": {
+    "synergy": {
+      "method": "ci::bcz",
+      "formula": "ci::bby(base × ci::bda() × owner style × (1 + 0.05 × ascSynergyBonus) × slot terms × (1 + 0.01 × placement synergyBonus))",
+      "terms": [
+        {"id": "base", "source": "game-data synergies[].baseAmount: the table value for the effect and the slot", "evidence": "ci::bcz IL_0000-IL_14A8 (switch over the effect and the slot)"},
+        {"id": "teamAndAccount", "level": "team", "calls": "ci::bda", "il": "ci::bcz IL_14AA", "evidence": "ci::bcz IL_14AA (× ci::bda(), for every effect and slot)"},
+        {"id": "combatStyleSynergyAll", "level": "team", "loads": "cq::combatStyleSynergyAll", "il": "ci::bda IL_000C", "evidence": "ci::bda IL_000C (× cq.combatStyleSynergyAll)"},
+        {"id": "researchSynergyBonus", "level": "account", "reads": "bt::researchSynergyBonus", "perLevel": 0.01, "il": "ci::bda IL_0019", "evidence": "ci::bda IL_0019 (1 + 0.01 × bt.researchSynergyBonus)"},
+        {"id": "prestigeSynergyBonus", "level": "account", "reads": "bt::prestigeSynergyBonus", "perLevel": 0.02, "il": "ci::bda IL_0033", "evidence": "ci::bda IL_002E-IL_0045 (× (1 + 0.02 × bt.prestigeSynergyBonus): IL_0033 the 0.02, IL_003D the field), between the research and the tech term; the permanent prestige upgrade v17.1 added in place of the synergy event"},
+        {"id": "techSynergyBonus", "level": "account", "reads": "bt::techSynergyBonus", "perLevel": 0.01, "il": "ci::bda IL_004D", "evidence": "ci::bda IL_004D (1 + 0.01 × bt.techSynergyBonus)"},
+        {
+          "id": "colorChallenge19", "level": "account", "reads": "bt::fontColorChallengeCompleted", "index": 19, "indexIl": "ci::bda IL_006B", "value": 1.05, "il": "ci::bda IL_0075",
+          "evidence": "ci::bda IL_0061-IL_0072 (bt.fontColorChallengeCompleted[19]) IL_0075 (× 1.05)"
+        },
+        {
+          "id": "astralMisc", "level": "map", "reads": "cf::mapPerkBonus", "value": 0.03, "il": "ci::bda IL_00C6",
+          "evidence": "ci::bda IL_007C-IL_0094 (map 6, astral group 6) IL_00C6 (× (1 + cf.mapPerkBonus × (1 + 0.1 × group 7) × ci::bfv() × 0.03))"
+        },
+        {
+          "id": "synergizer", "level": "owner", "reads": "cp::combatStyle", "value": 1.1, "il": "ci::bcz IL_14C1",
+          "evidence": "ci::bcz IL_14B7 (owner combatStyle == 11) IL_14C1 (× 1.1); styles.synergizer ownSynergyAmounts"
+        },
+        {
+          "id": "terminator", "level": "owner", "reads": "cp::combatStyle", "value": 1.15, "il": "ci::bcz IL_14DA",
+          "evidence": "ci::bcz IL_14D0 (owner combatStyle == 20) IL_14DA (× 1.15); styles.terminator ownSynergyAmounts"
+        },
+        {
+          "id": "ascSynergyBonus", "level": "owner", "reads": "cp::ascSynergyBonus", "perLevel": 0.05, "il": "ci::bcz IL_14F8",
+          "evidence": "ci::bcz IL_14F2 (owner prefabHero ascSynergyBonus) IL_14F8 (1 + 0.05 × level)"
+        },
+        {
+          "id": "masterySynergy12", "level": "account", "reads": "bt::masterySynergy12Bonus",
+          "slots": [1, 4],
+          "perLevel": 0.4, "il": "ci::bcz IL_1516",
+          "evidence": "ci::bcz IL_1501-IL_1503 (slot <= 4) IL_1516 (1 + 0.4 × bt.masterySynergy12Bonus)"
+        },
+        {
+          "id": "styleChallenge2", "level": "account", "reads": "bt::fontStyleChallengeCompleted", "index": 2, "indexIl": "ci::bcz IL_1529",
+          "slots": [1, 4],
+          "value": 1.25, "il": "ci::bcz IL_1532",
+          "evidence": "ci::bcz IL_151F-IL_152F (bt.fontStyleChallengeCompleted[2]) IL_1532 (× 1.25)"
+        },
+        {
+          "id": "mapPerkSynergy12", "level": "map", "reads": "ci::bjn", "perk": "map1_synergy12", "readAt": "ci::bcz IL_1564",
+          "slots": [1, 4],
+          "perLevel": 0.01, "il": "ci::bcz IL_156A",
+          "evidence": "ci::bcz IL_1539-IL_1558 (map 0 with map1_synergy12) IL_156A (1 + 0.01 × ci::bjn(perk))"
+        },
+        {
+          "id": "masterySynergy34", "level": "account", "reads": "bt::masterySynergy34Bonus",
+          "slots": [5, 8],
+          "perLevel": 0.15, "il": "ci::bcz IL_158D",
+          "evidence": "ci::bcz IL_1578-IL_157A (slot <= 8) IL_158D (1 + 0.15 × bt.masterySynergy34Bonus)"
+        },
+        {
+          "id": "mapPerkSynergy34", "level": "map", "reads": "ci::bjn", "perk": "map1_synergy34", "readAt": "ci::bcz IL_15C1",
+          "slots": [5, 8],
+          "perLevel": 0.01, "il": "ci::bcz IL_15C7",
+          "evidence": "ci::bcz IL_1596-IL_15B5 (map 0 with map1_synergy34) IL_15C7 (1 + 0.01 × ci::bjn(perk))"
+        },
+        {
+          "id": "mapPerkSynergy56", "level": "map", "reads": "ci::bjn", "perk": "map2_synergy56", "readAt": "ci::bcz IL_15FF",
+          "slots": [9, 12],
+          "perLevel": 0.01, "il": "ci::bcz IL_1605",
+          "evidence": "ci::bcz IL_15D2-IL_15D5 (slot <= 12) IL_15D7-IL_15F5 (map 1 with map2_synergy56) IL_1605"
+        },
+        {
+          "id": "mapPerkSynergy78", "level": "map", "reads": "ci::bjn", "perk": "map2_synergy78", "readAt": "ci::bcz IL_163D",
+          "slots": [13, 14],
+          "perLevel": 0.01, "il": "ci::bcz IL_1643",
+          "evidence": "ci::bcz IL_1610-IL_1613 (slot <= 14) IL_1615-IL_1633 (map 1 with map2_synergy78) IL_1643"
+        },
+        {
+          "id": "placementSynergyBonus", "level": "slot", "reads": "ci::bjo", "bonus": "synergyBonus", "readAt": "ci::bcz IL_165E", "perLevel": 0.01, "il": "ci::bcz IL_1664",
+          "evidence": "ci::bcz IL_1652 (MapPlacementBonus 8 = synergyBonus) IL_1653-IL_165E (ci::bjo of the owner slot) IL_1664 (× 0.01)"
+        },
+        {"id": "round", "calls": "ci::bby", "il": "ci::bcz IL_166E", "evidence": "ci::bcz IL_166E (ci::bby, after every factor)"}
+      ],
+      "evidence": "ci::bcz IL_14A9-IL_1673"
+    },
+    "milestone": {
+      "method": "ci::bcx",
+      "formula": "ci::bby(base × ci::bcy() × (annihilator 1.25) × (1 + 0.01 × placement milestoneBonus) × (1 + 0.1 × ascMilestoneBonus))",
+      "terms": [
+        {
+          "id": "base",
+          "source": "game-data heroes[].milestones[].baseAmount: the table value for the effect and the milestone index",
+          "evidence": "ci::bcx IL_0000-IL_13B2 (switch over the effect and the index; since v17.1 each case stores a Single literal, IL_0000 ldc.r4 0 and IL_13A0 ldc.r4 5 for example, so a base may be fractional)"
+        },
+        {"id": "teamAndAccount", "level": "team", "calls": "ci::bcy", "il": "ci::bcx IL_13B4", "evidence": "ci::bcx IL_13B4 (× ci::bcy(), for every effect)"},
+        {"id": "combatStyleMilestoneBonusAll", "level": "team", "loads": "cq::combatStyleMilestoneBonusAll", "il": "ci::bcy IL_000C", "evidence": "ci::bcy IL_000C (× cq.combatStyleMilestoneBonusAll)"},
+        {"id": "tournMilestoneBonus", "level": "account", "reads": "bt::tournMilestoneBonus", "perLevel": 0.03, "il": "ci::bcy IL_0019", "evidence": "ci::bcy IL_0013-IL_002C (× (1 + 0.03 × bt.tournMilestoneBonus): IL_0019 the 0.03, IL_0023 the field), right after the team style factor; the permanent tournament upgrade v17.1 added in place of the milestone event"},
+        {
+          "id": "supremeTechMilestones", "level": "account", "reads": "bt::supTechLevelMilestones", "perLevel": 0.05, "il": "ci::bcy IL_004B",
+          "evidence": "ci::bcy IL_001E-IL_0038 (bt.supTechLevelMilestones > 0) IL_004B (1 + 0.05 × level)"
+        },
+        {
+          "id": "masteryMilestoneBonus", "level": "account", "reads": "bt::masteryMilestoneBonus", "perLevel": 0.05, "il": "ci::bcy IL_0072",
+          "evidence": "ci::bcy IL_0054-IL_005F (bt.masteryMilestoneBonus > 0) IL_0072 (1 + 0.05 × level)"
+        },
+        {
+          "id": "mapPerkMilestoneBonus", "level": "map", "reads": "ci::bjn", "perk": "map3_milestoneBonus", "readAt": "ci::bcy IL_00A3", "perLevel": 0.01, "il": "ci::bcy IL_00A9",
+          "evidence": "ci::bcy IL_007B-IL_0099 (map 2 with map3_milestoneBonus) IL_00A9 (1 + 0.01 × ci::bjn(perk))"
+        },
+        {
+          "id": "astralMisc", "level": "map", "reads": "cf::mapPerkBonus", "value": 0.03, "il": "ci::bcy IL_00FE",
+          "evidence": "ci::bcy IL_00B4-IL_00CC (map 6, astral group 6) IL_00FE (× (1 + cf.mapPerkBonus × (1 + 0.1 × group 7) × ci::bfv() × 0.03))"
+        },
+        {
+          "id": "annihilator", "level": "owner", "reads": "cp::combatStyle", "value": 1.25, "il": "ci::bcx IL_13D4",
+          "evidence": "ci::bcx IL_13CA (hero combatStyle == 26) IL_13D4 (× 1.25); styles.annihilator ownMilestoneAmounts"
+        },
+        {
+          "id": "placementMilestoneBonus", "level": "slot", "reads": "ci::bjo", "bonus": "milestoneBonus", "readAt": "ci::bcx IL_13F7", "perLevel": 0.01, "il": "ci::bcx IL_13FD",
+          "evidence": "ci::bcx IL_13EA (MapPlacementBonus 9 = milestoneBonus) IL_13EC-IL_13F7 (ci::bjo of the hero slot) IL_13FD (× 0.01)"
+        },
+        {
+          "id": "ascMilestoneBonus", "level": "owner", "reads": "cp::ascMilestoneBonus", "perLevel": 0.1, "il": "ci::bcx IL_1426",
+          "evidence": "ci::bcx IL_1420 (prefabHero ascMilestoneBonus) IL_1426 (1 + 0.1 × level)"
+        },
+        {"id": "round", "calls": "ci::bby", "il": "ci::bcx IL_1430", "evidence": "ci::bcx IL_1430 (ci::bby, after every factor)"}
+      ],
+      "evidence": "ci::bcx IL_13B3-IL_1435"
+    },
+    "rounding": {
+      "method": "ci::bby",
+      "rule": "round half up to an int: frac(x) >= 0.5 → ceil, else floor (amounts are positive)",
+      "value": 0.5, "il": "ci::bby IL_0007",
+      "evidence": "ci::bby IL_0001-IL_0006 (x mod 1) IL_0007 (0.5) IL_000C (below → IL_0016 Mathf.Floor) IL_000F (else Mathf.Ceil)"
+    },
+    "arithmetic": {
+      "rule": "Every factor and the running amount are float32 (Single): the constants are ldc.r4 literals, ci::bda and ci::bcy return Single, the amount is kept in a Single local and ci::bby takes a Single; the aggregates are Single fields too. Compute every product and sum in float32 (Math.fround after each operation, each literal as Math.fround(literal)) and apply ci::bby last. Plain doubles can land just below .5 where the game lands on it.",
+      "example": {
+        "case": "a terminator owner, base 50, every other factor 1",
+        "base": 50, "factor": 1.15, "float32Product": 57.5, "doubleProduct": 57.49999999999999, "amount": 58, "doubleAmount": 57,
+        "evidence": "ci::bcz IL_14DA (ldc.r4 1.15, float32 1.149999976158142), IL_14DF-IL_14E0 (product stored in a Single local), IL_166E (ci::bby)"
+      },
+      "il": {"literal": "ci::bcz IL_14DA", "store": "ci::bcz IL_14E0", "round": "ci::bcz IL_166E", "bbpRem": "ci::bby IL_0006"},
+      "evidence": "ci::bcz IL_14AA-IL_14B0 (Single local × ci::bda(): System.Single), IL_14DA (ldc.r4), IL_166E (ci::bby(System.Single)); ci::bcx IL_0000 (the base is a Single local from the start, set by ldc.r4 literals, no int conversion since v17.1), IL_13B4 (ci::bcy(): System.Single), IL_1430 (ci::bby); ci::bby IL_0001-IL_000C (x rem 1 >= 0.5 on a Single)"
+    }
+  },
+  "activation": {
+    "ownerInstance": {
+      "rule": "A synergy belongs to the hero whose slot lists it (the owner). Every active owner instance evaluates its own 16 slots; each slot it activates is applied once for that instance: a global effect through cq::bnp into the team aggregate, a personal effect through cl::bkl on that instance only. Partner instances add nothing by their count. When a partner type owns a synergy of its own, that synergy is evaluated separately on the partner instances.",
+      "evidence": "cq::bnn IL_121B-IL_122F (h.hasSynergy1 → cq::bnp(h, h.synergyUpgrade1, 1), the same for the 16 slots in loop 3), cl::bkj IL_00EE-IL_00FF (this.hasSynergy1 → cl::bkl(this, synergyUpgrade1, 1)), cl::bkk IL_061A-IL_062A (members from cq.listActiveHeroes)"
+    },
+    "range": {
+      "rule": "A member counts only when it is within the OWNER's reach (styles.json rangeRule.synergyReach and inRange); the partners' own ranges play no part. The owner is a member of its own slots at distance 0.",
+      "calls": "cl::bmk", "il": "cl::bkk IL_063E",
+      "evidence": "cl::bkk IL_045C-IL_046D (owner range), IL_0637-IL_063E (owner.bli(member position)), IL_0643 (skip the member when out of reach)"
+    },
+    "memberRank": {
+      "rule": "Each member in reach, the owner included, fills a role of a slot only when the rank of its own hero type (prefabHero.heroData.rank) is at least the tier of the slot. Slots 1 and 2 have no check. The player rank plays no part. The tiers are literals of cl::bkk; they equal cq.synergyRequiredRanks, whose only readers are panel code (field references: dp::bqf and ds::updPanel).",
+      "loopEnd": "0B29",
+      "tiers": [
+        {"slots": [1, 2], "rank": 0, "il": "cl::bkk IL_0654", "evidence": "cl::bkk IL_0654-IL_06BE (roles of slots 1 and 2 set without a rank check)"},
+        {"slots": [3, 4], "rank": 15, "il": "cl::bkk IL_06D3", "evidence": "cl::bkk IL_06BF-IL_06CE (member prefabHero rank) IL_06D3 (15) IL_06D5 (below → skip slots 3 and 4)"},
+        {"slots": [5, 6], "rank": 50, "il": "cl::bkk IL_0756", "evidence": "cl::bkk IL_0756 (50) IL_0758 (below → skip slots 5 and 6)"},
+        {"slots": [7, 8], "rank": 100, "il": "cl::bkk IL_07D9", "evidence": "cl::bkk IL_07D9 (100) IL_07DB (below → skip slots 7 and 8)"},
+        {"slots": [9, 10], "rank": 150, "il": "cl::bkk IL_085C", "evidence": "cl::bkk IL_085C (150) IL_0861 (below → skip slots 9 and 10)"},
+        {"slots": [11, 12], "rank": 250, "il": "cl::bkk IL_08E2", "evidence": "cl::bkk IL_08E2 (250) IL_08E7 (below → skip slots 11 and 12)"},
+        {"slots": [13, 14], "rank": 500, "il": "cl::bkk IL_0968", "evidence": "cl::bkk IL_0968 (500) IL_096D (below → skip slots 13 and 14)"},
+        {"slots": [15], "rank": 1000, "il": "cl::bkk IL_09EE", "evidence": "cl::bkk IL_09EE (1000) IL_09F3 (below → skip slot 15)"},
+        {"slots": [16], "rank": 1500, "il": "cl::bkk IL_0A96", "evidence": "cl::bkk IL_0A96 (1500) IL_0A9B (below → skip slot 16)"}
+      ],
+      "evidence": "cl::bkk IL_06BF-IL_0A9B (one rank check per tier, on each member in reach)"
+    },
+    "roles": {
+      "rule": "Slots 1, 3, …, 13 are 2-hero (owner and synergyHeroN), slots 2, 4, …, 14 are 3-hero (owner, synergyHeroN_1, synergyHeroN_2), slots 15 and 16 are 4-hero (owner and _1 to _3). In slots 1 to 14 a member sets every role whose hero id it has; the roles are flags, so extra copies add nothing. In slots 15 and 16 a member takes only the first role, in the order owner, _1, _2, _3, that has its hero id and is not filled yet, so a hero listed twice needs two instances in reach.",
+      "slotsSet": {"twoHero": [1, 3, 5, 7, 9, 11, 13], "withoutAllowance": [2, 4, 6, 8, 10, 12, 14, 15, 16], "withAllowance": [2, 4, 6, 8, 10, 12, 14, 15, 16]},
+      "oneRolePerMember": {"slots": [15, 16], "il": {"slot15": "cl::bkk IL_09F8", "slot16": "cl::bkk IL_0AA0"}, "evidence": "cl::bkk IL_09F8-IL_0A7C (slot 15: else-if over owner, _1, _2, _3, each only while not set), IL_0AA0-IL_0B24 (slot 16)"},
+      "il": {"twoHero": "cl::bkk IL_0B45, cl::bkk IL_0BE1", "withoutAllowance": "cl::bkk IL_0BFC, cl::bkk IL_0D2A", "withAllowance": "cl::bkk IL_0D34, cl::bkk IL_0E86"},
+      "evidence": "cl::bkk IL_09F8-IL_0A7C (slot 15: else-if over owner, _1, _2, _3, each only while not set), IL_0AA0-IL_0B24 (slot 16), IL_0B45-IL_0BE1 (2-hero slots: owner and partner), IL_0BFC-IL_0D2A (3- and 4-hero slots: every role)"
+    },
+    "missingPartnerAllowance": {
+      "rule": "When the owner's hero type has ascSynergyHeroReduction > 0, a 3-hero slot is active with the owner and one of its two partners, and a 4-hero slot with the owner and two of its three partners. 2-hero slots are unchanged. Without it every partner is required (partnersNeededWithout). The counts follow from the flag tests of the role blocks (activation.roles.il).",
+      "partnersNeeded": {"2": 1, "3": 1, "4": 2},
+      "partnersNeededWithout": {"2": 1, "3": 2, "4": 3},
+      "loads": "cp::ascSynergyHeroReduction", "il": "cl::bkk IL_0BF1",
+      "evidence": "cl::bkk IL_0BE6-IL_0BF1 (owner prefabHero.heroData.ascSynergyHeroReduction) IL_0BF7 (> 0 → IL_0D34), IL_0D34-IL_0D4E (slot 2: owner and (_1 or _2)), IL_0E0D-IL_0E47 (slot 15: owner and two of _1, _2, _3)"
+    },
+    "roundingOrder": {
+      "rule": "The amount of one activation is computed in float32 (amount.arithmetic): base × the team style multiplier (combatStyleSynergyAll in ci::bda, combatStyleMilestoneBonusAll in ci::bcy) and the account terms × the owner terms (owner style, ascension, slot terms, placement), then rounded half up to an int by ci::bby, the last step of the amount method. The aggregate takes the int, so a small base can absorb a style multiplier (energy income 1 × 1.05 = 1.05 → 1).",
+      "order": ["base", "styleMultiplier", "ownerTerms", "roundHalfUp", "aggregate"],
+      "il": {
+        "synergyStyleMultiplier": "ci::bcz IL_14AA", "synergyOwnerTerms": "ci::bcz IL_14C1", "synergyRoundHalfUp": "ci::bcz IL_166E",
+        "synergyAggregate": "cq::bnp IL_0003", "milestoneStyleMultiplier": "ci::bcx IL_13B4", "milestoneOwnerTerms": "ci::bcx IL_13D4",
+        "milestoneRoundHalfUp": "ci::bcx IL_1430", "milestoneAggregate": "cq::bnn IL_059C"
+      },
+      "evidence": "ci::bcz IL_14AA (× ci::bda()), ci::bda IL_000C (combatStyleSynergyAll), ci::bcz IL_14B7-IL_1664 (owner terms), ci::bcz IL_166E (ci::bby); ci::bcx IL_13B4 (× ci::bcy()), ci::bcy IL_000C (combatStyleMilestoneBonusAll), ci::bcx IL_13CA-IL_1426, ci::bcx IL_1430 (ci::bby); cq::bnp IL_0003-IL_0008 (the int is stored)"
+    },
+    "timing": {
+      "rule": "cq::bnn rebuilds every aggregate from cq.listActiveHeroes on each call: loop 1 sums the team style terms that act on other heroes' amounts and range (combatStyleSynergyAll, combatStyleRangeAll, combatStyleMilestoneBonusAll) and copies the active attribute preset, loop 2 applies the global milestones, loop 3 evaluates each instance's reach and slots and applies its global synergies, loop 4 applies the personal synergies. Removing a hero removes everything it gave.",
+      "evidence": "cq::bnn IL_0000-IL_03EE (resets), IL_03EF-IL_0538 (loop 1), IL_054D-IL_0D2F (loop 2), IL_0D50-IL_1493 (loop 3, cl::bkk at IL_0D60), IL_1611 (loop 4, cl::bkj)"
+    },
+    "activeInstances": {
+      "rule": "The team is cq.listActiveHeroes, and every member is placed: a build stores the selected map slot in placementNum before adding the hero, a preset load stores the preset slot, and a save load adds a hero only when its saved slot is free (otherwise placementNum = −1 and the hero goes to cq.listRemovedHeroes). Removing a hero sets placementNum = −1 before it leaves the list. The Skill Support setting (cp.targetSkillSupport) is read only by targeting, skill, save and panel code, never by the aggregation, activation or list code, so a Skill Support hero keeps its team terms and synergies.",
+      "status": "verified",
+      "joins": [
+        {
+          "method": "cm::buttonBuild", "placement": "cm::buttonBuild IL_0229", "add": "cm::buttonBuild IL_0249",
+          "evidence": "cm::buttonBuild IL_021A-IL_0229 (placementNum = cq.selectedPlacement.placementNum) IL_0243-IL_0249 (listActiveHeroes.Add) IL_0253 (cq::bnn)"
+        },
+        {"method": "gi::bvz", "placement": "gi::bvz IL_02C3", "add": "gi::bvz IL_0389", "evidence": "gi::bvz IL_02B5-IL_02C3 (placementNum from the preset) IL_0382-IL_0389 (listActiveHeroes.Add)"},
+        {
+          "method": "bt::yk", "placement": "bt::yk IL_076F", "add": "bt::yk IL_0936",
+          "evidence": "bt::yk IL_0761-IL_076F (saved placementNum) IL_08B8-IL_08CF (only while that map slot is free) IL_092F-IL_0936 (listActiveHeroes.Add), IL_098D-IL_09A6 (else placementNum = −1, listRemovedHeroes.Add)"
+        }
+      ],
+      "leaves": {
+        "method": "cq::bny", "placement": "cq::bny IL_007C", "remove": "cq::bny IL_00EA",
+        "evidence": "cq::bny IL_007B-IL_007C (placementNum = −1) IL_00E4-IL_00EA (listActiveHeroes.Remove) IL_00F1-IL_00F7 (listRemovedHeroes.Add)"
+      },
+      "clears": "cf::prestigeEnd (run end) and dm::clickedRemoveAllButton (remove all) clear the list",
+      "skillSupport": {
+        "notReadBy": ["cq::bnn", "cq::bnp", "cl::bkk", "cl::bkj", "cl::bkl", "ci::bcz", "ci::bcx", "cl::bkw", "cl::bkx", "cl::bmk", "cq::bny", "cm::buttonBuild"],
+        "evidence": "Cecil field references of cp::targetSkillSupport (styles/probes/fieldrefs-targetSkillSupport.txt): the live readers are cl::Update, cl::Start, cl::bml, cl::bmo and by::zt (targeting and skills), bt::yk, cp::bnh, gi::bvy and gi::bvz (copies of the setting) and panel code"
+      },
+      "evidence": "styles/probes/active-list-writers.txt (every live method that adds to, removes from or clears cq.listActiveHeroes); cm::buttonBuild IL_0249, gi::bvz IL_0389, bt::yk IL_0936 (the adds), cq::bny IL_00EA (the remove)"
+    },
+    "copyCap": {
+      "value": 3,
+      "rule": "A team holds at most 3 copies of one hero type. A hero is placed as many times as the player holds its cards (cp.numCards), and a hero type holds at most 3 cards: the build menu shows a hero's build button only while its cards exceed its copies in cq.listActiveHeroes (cq::bnq counts them) and a map slot is selected, and covers a hero of 3 cards as maxed; the hero panel shows the card buy button only below 3 cards (\"n/3\"), and the purchase rewards add a card only below 3. A preset load (gi::bvz) places what the preset stored without a card check, and a preset stores the placed team, so it holds no more copies than were built. The evaluator refuses a team past this cap whatever the account; the account's own cards (copyCap.cards) bound the search where it uses the account's own heroes.",
+      "status": "verified",
+      "il": {
+        "copiesPlaced": "cm::bmx IL_0037",
+        "buildGate": "cm::bmx IL_0391",
+        "maxedCover": "cm::bmx IL_03BA",
+        "cardBuyGate": "cx::updPanel IL_035B",
+        "cardBuy": "cx::buttonUnlock IL_0058",
+        "rewardGates": "dz::brd IL_0EEB, dz::brd IL_0FE8, dz::brd IL_10E5, dz::brd IL_11E2"
+      },
+      "evidence": "cm::bmx IL_0017-IL_003D (cards - cq::bnq(heroId), the copies in cq.listActiveHeroes; cm::bmx is the live build-menu cell update, called by cn::bnd and four more) IL_0388-IL_0391 (build button IL_03E4-IL_03F0 only while that is > 0 and a slot is selected) IL_03B4-IL_03C4 (3 cards: coverMax); cq::bnq IL_0003-IL_0022 (one per active hero of the type); cx::updPanel IL_025F (\"/3\") IL_02FB-IL_0300, IL_035A-IL_035C (3 cards or more: no buy button, maxHeroesCover IL_0435); cx::buttonUnlock IL_0051-IL_0058 (cards + 1); dz::brd IL_0EE6-IL_0EFD, IL_0FE3-IL_0FFA, IL_10E0-IL_10F7, IL_11DD-IL_11F4 (a reward card only below 3); copy-cap/probes/numcards-writers.txt (every writer of cp::numCards: these, cm::buttonUnlock behind the button cm::bmx shows only below 3 cards, cp::bni IL_0034 the save load, and uncalled clones)",
+      "cards": {
+        "rule": "The cards the player holds of a hero type are its hero data's card count, an int of 0 to 3 kept in that type's entry of the save's hero list. The build menu takes the copies placed from these cards and shows the build button only while some are left (copyCap.il.copiesPlaced, buildGate), so with the account's own heroes a hero stands on at most min(value, cards) slots, and a hero without a card on none. No writer lowers the count (copyCap evidence: the card buy, the rewards and the save load), and a preset stores a placed team, so a saved preset holds no more copies of a hero than its cards.",
+        "list": "listHeroDataPrefabs",
+        "field": "numCards",
+        "loads": "cp::numCards",
+        "status": "verified",
+        "il": {
+          "read": "cm::bmx IL_0017",
+          "saveLoad": "cp::bni IL_000B"
+        },
+        "evidence": "cm::bmx IL_000C-IL_0017 (thisHero.heroData.numCards, System.Int32) IL_001C-IL_003D (minus cq::bnq(heroId), the copies placed, into local 0); cp::bni IL_0009-IL_000B (JsonUtility.FromJsonOverwrite of the saved entry text onto the hero data, so the entry's numCards fills cp::numCards) IL_0029-IL_0034 (the legacy save path stores it too)"
+      }
+    }
+  },
+  "milestoneGate": {
+    "rule": "Milestone i of an instance counts when the instance level is at least cq.milestoneRequiredLevels[i] (25, 75, 150, …, 10000); the loop stops at the first level not reached. Milestones have no range or rank condition.",
+    "loads": "cq::milestoneRequiredLevels", "il": "cq::bnn IL_057E, cl::bkk IL_00F3",
+    "evidence": "cq::bnn IL_056D-IL_0589 (heroData.level < milestoneRequiredLevels[i] → next hero), cl::bkk IL_00DE-IL_00FE (the same for the personal milestones), cl::bkk IL_044D-IL_0454 (i < listMilestoneUpgrades.Count)"
+  },
+  "astralScaling": {
+    "rule": "The astral terms (range: styles.json rangeRule astralMapPerkRange; amounts: astralMisc of amount.synergy and amount.milestone) apply only on map 6 while the selected astral perk group hr.astralMapPerks is 6 (misc). Each takes cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_synergyGroup7) × ci::bfv() × its own constant: the range term adds it to the range sum, the amount terms multiply the amount by 1 + it. The selected group is run state and an input of the evaluation; the factors below come from the account.",
+    "mapPerkBonus": {
+      "method": "ci::bfu",
+      "rule": "cf.mapPerkBonus = ci::bfu(), set by cf::bba; the product of the terms below, starting at 1",
+      "terms": [
+        {
+          "id": "ultimusMapPerks", "level": "account", "op": "mul", "perLevel": 0.02, "reads": "bt::ultimusMapPerks", "il": "ci::bfu IL_0017",
+          "evidence": "ci::bfu IL_0011 (bt.ultimusMapPerks) IL_0017 (× (1 + 0.02 × level))"
+        },
+        {
+          "id": "runeMapPerks", "level": "account", "op": "mul", "perLevel": 0.02, "reads": "bt::runeMapPerks", "il": "ci::bfu IL_0031",
+          "evidence": "ci::bfu IL_002B (bt.runeMapPerks) IL_0031 (× (1 + 0.02 × level))"
+        },
+        {
+          "id": "masteryMapPerks", "level": "account", "op": "mul", "perLevel": 0.05, "reads": "bt::masteryMapPerks", "il": "ci::bfu IL_004B",
+          "evidence": "ci::bfu IL_0045 (bt.masteryMapPerks) IL_004B (× (1 + 0.05 × level))"
+        },
+        {
+          "id": "challengeWave35kAllMaps", "level": "account", "op": "mul", "value": 1.1, "reads": "bt::chalWave35kAllMaps", "il": "ci::bfu IL_0061",
+          "evidence": "ci::bfu IL_0059 (bt.chalWave35kAllMaps) IL_0061 (× 1.1)"
+        },
+        {
+          "id": "challengeLbIconsUnlockAll", "level": "account", "op": "mul", "value": 1.1, "reads": "bt::chal_lbIcons_unlockAll",
+          "il": "ci::bfu IL_0075",
+          "evidence": "ci::bfu IL_006D (bt.chal_lbIcons_unlockAll) IL_0075 (× 1.1)"
+        }
+      ],
+      "storedBy": {"calls": "ci::bfu", "il": "cf::bba IL_0262", "evidence": "cf::bba IL_0262 (ci::bfu()) IL_0267 (stored as cf.mapPerkBonus)"}
+    },
+    "bfa": {
+      "method": "ci::bfv",
+      "rule": "ci::bfv() = the product of the terms below, starting at 1",
+      "terms": [
+        {
+          "id": "challengeAstralMapWave50k", "level": "account", "op": "mul", "value": 1.15, "reads": "bt::bgChal_astralMap_wave50k",
+          "il": "ci::bfv IL_0013",
+          "evidence": "ci::bfv IL_000B (bt.bgChal_astralMap_wave50k) IL_0013 (× 1.15)"
+        },
+        {
+          "id": "runeMasterAstralMapPerks", "level": "account", "op": "mul", "perLevel": 0.02, "reads": "bt::runeMasterAstralMapPerks",
+          "il": "ci::bfv IL_002B",
+          "evidence": "ci::bfv IL_0025 (bt.runeMasterAstralMapPerks) IL_002B (× (1 + 0.02 × level))"
+        }
+      ]
+    },
+    "group7": {
+      "level": "account", "op": "mul", "perLevel": 0.1, "reads": "bt::map7Perks_synergyGroup7",
+      "il": "cl::bkx IL_0136, ci::bda IL_00A6, ci::bcy IL_00DE",
+      "evidence": "cl::bkx IL_0130, ci::bda IL_00A0, ci::bcy IL_00D8 (bt.map7Perks_synergyGroup7) × 0.1 at cl::bkx IL_0136, ci::bda IL_00A6, ci::bcy IL_00DE"
+    },
+    "selection": {"rule": "bt.onMapNum == 6 and hr.astralMapPerks == 6", "evidence": "cl::bkx IL_010C-IL_0124, ci::bda IL_007C-IL_0094, ci::bcy IL_00B4-IL_00CC"}
+  },
+  "effects": {
+    "damage_global": {
+      "enumValue": 0, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyDamageAll", "milestone": "cq.milestoneDamageAll"},
+      "il": {"synergy": "cq::bnp IL_0022", "milestone": "cq::bnn IL_05C8"},
+      "readBy": ["cl::bks IL_0011", "cl::bks IL_0053"],
+      "evidence": "synergy cq::bnp IL_0022 (cq.synergyDamageAll), milestone cq::bnn IL_05C8 (cq.milestoneDamageAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 0; read by cl::bks IL_0011, cl::bks IL_0053"
+    },
+    "damage_personal": {
+      "enumValue": 1, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyDamageSolo", "milestone": "cl.milestoneDamageSolo"},
+      "il": {"synergy": "cl::bkl IL_0023", "milestone": "cl::bkk IL_013C"},
+      "readBy": ["cl::bkr IL_00B2", "cl::bkr IL_00C4"],
+      "evidence": "synergy cl::bkl IL_0023 (cl.synergyDamageSolo), milestone cl::bkk IL_013C (cl.milestoneDamageSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 1; read by cl::bkr IL_00B2, cl::bkr IL_00C4"
+    },
+    "attSpeed_global": {
+      "enumValue": 2, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyAttSpeedAll", "milestone": "cq.milestoneAttSpeedAll"},
+      "il": {"synergy": "cq::bnp IL_0042", "milestone": "cq::bnn IL_05F8"},
+      "readBy": ["cl::bku IL_000C", "cl::bku IL_0019"],
+      "evidence": "synergy cq::bnp IL_0042 (cq.synergyAttSpeedAll), milestone cq::bnn IL_05F8 (cq.milestoneAttSpeedAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 2; read by cl::bku IL_000C, cl::bku IL_0019"
+    },
+    "attSpeed_personal": {
+      "enumValue": 3, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyAttSpeedSolo", "milestone": "cl.milestoneAttSpeedSolo"},
+      "il": {"synergy": "cl::bkl IL_0043", "milestone": "cl::bkk IL_016B"},
+      "readBy": ["cl::bkt IL_0017", "cl::bkt IL_0040"],
+      "evidence": "synergy cl::bkl IL_0043 (cl.synergyAttSpeedSolo), milestone cl::bkk IL_016B (cl.milestoneAttSpeedSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 3; read by cl::bkt IL_0017, cl::bkt IL_0040"
+    },
+    "range_personal": {
+      "enumValue": 4, "scope": "personal", "op": "addPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cl.milestoneRangeSolo"},
+      "il": {"milestone": "cl::bkk IL_02DE"},
+      "readBy": ["cl::bkw IL_0030"],
+      "evidence": "milestone cl::bkk IL_02DE (cl.milestoneRangeSolo): aggregate + amount × 0.01f, under HeroUpgrade == 4; read by cl::bkw IL_0030",
+      "note": "adds amount × 0.01f to the range sum of the owning instance (styles.json rangeRule, cl::bkw)"
+    },
+    "critChance_global": {
+      "enumValue": 5, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyCritChanceAll", "milestone": "cq.milestoneCritChanceAll"},
+      "il": {"synergy": "cq::bnp IL_0055", "milestone": "cq::bnn IL_0646"},
+      "readBy": ["cl::bkz IL_0008", "cl::bkz IL_0015"],
+      "evidence": "synergy cq::bnp IL_0055 (cq.synergyCritChanceAll), milestone cq::bnn IL_0646 (cq.milestoneCritChanceAll): aggregate + amount, under HeroUpgrade == 5; read by cl::bkz IL_0008, cl::bkz IL_0015"
+    },
+    "critChance_personal": {
+      "enumValue": 6, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyCritChanceSolo", "milestone": "cl.milestoneCritChanceSolo"},
+      "il": {"synergy": "cl::bkl IL_0056", "milestone": "cl::bkk IL_018D"},
+      "readBy": ["cl::bky IL_0017", "cl::bky IL_0033"],
+      "evidence": "synergy cl::bkl IL_0056 (cl.synergyCritChanceSolo), milestone cl::bkk IL_018D (cl.milestoneCritChanceSolo): aggregate + amount, under HeroUpgrade == 6; read by cl::bky IL_0017, cl::bky IL_0033"
+    },
+    "critDmg_global": {
+      "enumValue": 7, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyCritDamageAll", "milestone": "cq.milestoneCritDamageAll"},
+      "il": {"synergy": "cq::bnp IL_0075", "milestone": "cq::bnn IL_06E2"},
+      "readBy": ["cl::blb IL_0010", "cl::blb IL_001E"],
+      "evidence": "synergy cq::bnp IL_0075 (cq.synergyCritDamageAll), milestone cq::bnn IL_06E2 (cq.milestoneCritDamageAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 7; read by cl::blb IL_0010, cl::blb IL_001E"
+    },
+    "critDmg_personal": {
+      "enumValue": 8, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyCritDamageSolo", "milestone": "cl.milestoneCritDamageSolo"},
+      "il": {"synergy": "cl::bkl IL_0076", "milestone": "cl::bkk IL_0225"},
+      "readBy": ["cl::bla IL_0015", "cl::bla IL_0040"],
+      "evidence": "synergy cl::bkl IL_0076 (cl.synergyCritDamageSolo), milestone cl::bkk IL_0225 (cl.milestoneCritDamageSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 8; read by cl::bla IL_0015, cl::bla IL_0040"
+    },
+    "skillPower_personal": {
+      "enumValue": 9, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergySkillPowerSolo", "milestone": "cl.milestoneSkillPowerSolo"},
+      "il": {"synergy": "cl::bkl IL_00F4", "milestone": "cl::bkk IL_0301"},
+      "readBy": ["cl::blr IL_000E", "cl::blr IL_0052"],
+      "evidence": "synergy cl::bkl IL_00F4 (cl.synergySkillPowerSolo), milestone cl::bkk IL_0301 (cl.milestoneSkillPowerSolo): aggregate + amount, under HeroUpgrade == 9; read by cl::blr IL_000E, cl::blr IL_0052"
+    },
+    "skillDuration_personal": {
+      "enumValue": 10, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergySkillDurationSolo", "milestone": "cl.milestoneSkillDurationSolo"},
+      "il": {"synergy": "cl::bkl IL_0108", "milestone": "cl::bkk IL_0324"},
+      "readBy": ["cl::blt IL_0036", "cl::blt IL_003F"],
+      "evidence": "synergy cl::bkl IL_0108 (cl.synergySkillDurationSolo), milestone cl::bkk IL_0324 (cl.milestoneSkillDurationSolo): aggregate + amount, under HeroUpgrade == 10; read by cl::blt IL_0036, cl::blt IL_003F"
+    },
+    "skillCd_global": {
+      "enumValue": 11, "scope": "global", "op": "cooldownSpecial", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true,
+      "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySkillCooldownAll", "milestone": "cq.milestoneSkillCooldownAll"},
+      "il": {"synergy": "cq::bnp IL_0114", "milestone": "cq::bnn IL_07A6"},
+      "readBy": ["cl::blx IL_0016", "cl::blx IL_0030", "cl::blx IL_004B", "cl::blx IL_0064"],
+      "evidence": "synergy cq::bnp IL_0114 (cq.synergySkillCooldownAll), milestone cq::bnn IL_07A6 (cq.milestoneSkillCooldownAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 11; read by cl::blx IL_0016, cl::blx IL_0030, cl::blx IL_004B, cl::blx IL_0064",
+      "note": "cooldown factor of every hero: (1 − (min(milestone aggregate, 1.9) − 1)) × (1 − (min(synergy aggregate, 1.9) − 1)) × combatStyleSkillCooldownAll × account terms (cl::blx); two +16 synergies give 2 − 1.16² = 0.6544, not 0.84²"
+    },
+    "skillCd_personal": {
+      "enumValue": 12, "scope": "personal", "op": "cooldownSpecial", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true,
+      "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergySkillCooldownSolo", "milestone": "cl.milestoneSkillCooldownSolo"},
+      "il": {"synergy": "cl::bkl IL_0129", "milestone": "cl::bkk IL_0354"},
+      "readBy": ["cl::blw IL_001C", "cl::blw IL_0051"],
+      "evidence": "synergy cl::bkl IL_0129 (cl.synergySkillCooldownSolo), milestone cl::bkk IL_0354 (cl.milestoneSkillCooldownSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 12; read by cl::blw IL_001C, cl::blw IL_0051",
+      "note": "cooldown factor of the owning instance: (1 − (milestone aggregate − 1)) × (1 − 0.03 × rankSkillCooldown) × (1 − (synergy aggregate − 1)) × style × placement, no 1.9 cap; the final cooldown is at least 1 − 0.25 × ascSkillCdMax (cl::blw)"
+    },
+    "killGold_global": {
+      "enumValue": 13, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyKillGoldAll", "milestone": "cq.milestoneKillGoldAll"},
+      "il": {"synergy": "cq::bnp IL_0135", "milestone": "cq::bnn IL_081F"},
+      "readBy": ["cf::bbh IL_000D", "cf::bbh IL_004F"],
+      "evidence": "synergy cq::bnp IL_0135 (cq.synergyKillGoldAll), milestone cq::bnn IL_081F (cq.milestoneKillGoldAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 13; read by cf::bbh IL_000D, cf::bbh IL_004F"
+    },
+    "killExp_global": {
+      "enumValue": 14, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyKillExpAll", "milestone": "cq.milestoneKillExpAll"},
+      "il": {"synergy": "cq::bnp IL_01B3", "milestone": "cq::bnn IL_0942"},
+      "readBy": ["ci::bfd IL_0032", "ci::bfd IL_004E"],
+      "evidence": "synergy cq::bnp IL_01B3 (cq.synergyKillExpAll), milestone cq::bnn IL_0942 (cq.milestoneKillExpAll): aggregate + amount, under HeroUpgrade == 14; read by ci::bfd IL_0032, ci::bfd IL_004E",
+      "note": "flat exp added per kill in ci::bfd, before the ci::bfe multiplier"
+    },
+    "killGold_personal": {
+      "enumValue": 15, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyKillGoldSolo", "milestone": "cl.milestoneKillGoldSolo"},
+      "il": {"synergy": "cl::bkl IL_014A", "milestone": "cl::bkk IL_03A7"},
+      "readBy": ["cl::bly IL_000C", "cl::bly IL_0059"],
+      "evidence": "synergy cl::bkl IL_014A (cl.synergyKillGoldSolo), milestone cl::bkk IL_03A7 (cl.milestoneKillGoldSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 15; read by cl::bly IL_000C, cl::bly IL_0059"
+    },
+    "superCritChance_global": {
+      "enumValue": 16, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperCritChanceAll", "milestone": "cq.milestoneSuperCritChanceAll"},
+      "il": {"synergy": "cq::bnp IL_0089", "milestone": "cq::bnn IL_066A"},
+      "readBy": ["cl::bld IL_0008", "cl::bld IL_0015"],
+      "evidence": "synergy cq::bnp IL_0089 (cq.synergySuperCritChanceAll), milestone cq::bnn IL_066A (cq.milestoneSuperCritChanceAll): aggregate + amount, under HeroUpgrade == 16; read by cl::bld IL_0008, cl::bld IL_0015"
+    },
+    "superCritChance_personal": {
+      "enumValue": 17, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyCritSuperChanceSolo", "milestone": "cl.milestoneCritSuperChanceSolo"},
+      "il": {"synergy": "cl::bkl IL_008A", "milestone": "cl::bkk IL_01B0"},
+      "readBy": ["cl::blc IL_000D", "cl::blc IL_0016"],
+      "evidence": "synergy cl::bkl IL_008A (cl.synergyCritSuperChanceSolo), milestone cl::bkk IL_01B0 (cl.milestoneCritSuperChanceSolo): aggregate + amount, under HeroUpgrade == 17; read by cl::blc IL_000D, cl::blc IL_0016"
+    },
+    "superCritDmg_global": {
+      "enumValue": 18, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperCritDamageAll", "milestone": "cq.milestoneSuperCritDamageAll"},
+      "il": {"synergy": "cq::bnp IL_00AA", "milestone": "cq::bnn IL_0713"},
+      "readBy": ["cl::blf IL_0010", "cl::blf IL_001E"],
+      "evidence": "synergy cq::bnp IL_00AA (cq.synergySuperCritDamageAll), milestone cq::bnn IL_0713 (cq.milestoneSuperCritDamageAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 18; read by cl::blf IL_0010, cl::blf IL_001E"
+    },
+    "superCritDmg_personal": {
+      "enumValue": 19, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyCritSuperDamageSolo", "milestone": "cl.milestoneCritSuperDamageSolo"},
+      "il": {"synergy": "cl::bkl IL_00AB", "milestone": "cl::bkk IL_0255"},
+      "readBy": ["cl::ble IL_0015", "cl::ble IL_001F"],
+      "evidence": "synergy cl::bkl IL_00AB (cl.synergyCritSuperDamageSolo), milestone cl::bkk IL_0255 (cl.milestoneCritSuperDamageSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 19; read by cl::ble IL_0015, cl::ble IL_001F"
+    },
+    "ultraCritChance_global": {
+      "enumValue": 20, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraCritChanceAll", "milestone": "cq.milestoneUltraCritChanceAll"},
+      "il": {"synergy": "cq::bnp IL_00BE", "milestone": "cq::bnn IL_068E"},
+      "readBy": ["cl::blh IL_0008", "cl::blh IL_0015"],
+      "evidence": "synergy cq::bnp IL_00BE (cq.synergyUltraCritChanceAll), milestone cq::bnn IL_068E (cq.milestoneUltraCritChanceAll): aggregate + amount, under HeroUpgrade == 20; read by cl::blh IL_0008, cl::blh IL_0015"
+    },
+    "ultraCritChance_personal": {
+      "enumValue": 21, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyCritUltraChanceSolo", "milestone": "cl.milestoneCritUltraChanceSolo"},
+      "il": {"synergy": "cl::bkl IL_00BF", "milestone": "cl::bkk IL_01D3"},
+      "readBy": ["cl::blg IL_000D", "cl::blg IL_0016"],
+      "evidence": "synergy cl::bkl IL_00BF (cl.synergyCritUltraChanceSolo), milestone cl::bkk IL_01D3 (cl.milestoneCritUltraChanceSolo): aggregate + amount, under HeroUpgrade == 21; read by cl::blg IL_000D, cl::blg IL_0016"
+    },
+    "ultraCritDmg_global": {
+      "enumValue": 22, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraCritDamageAll", "milestone": "cq.milestoneUltraCritDamageAll"},
+      "il": {"synergy": "cq::bnp IL_00DF", "milestone": "cq::bnn IL_0744"},
+      "readBy": ["cl::blj IL_0010", "cl::blj IL_001E"],
+      "evidence": "synergy cq::bnp IL_00DF (cq.synergyUltraCritDamageAll), milestone cq::bnn IL_0744 (cq.milestoneUltraCritDamageAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 22; read by cl::blj IL_0010, cl::blj IL_001E"
+    },
+    "ultraCritDmg_personal": {
+      "enumValue": 23, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyCritUltraDamageSolo", "milestone": "cl.milestoneCritUltraDamageSolo"},
+      "il": {"synergy": "cl::bkl IL_00E0", "milestone": "cl::bkk IL_0285"},
+      "readBy": ["cl::bli IL_0015", "cl::bli IL_001F"],
+      "evidence": "synergy cl::bkl IL_00E0 (cl.synergyCritUltraDamageSolo), milestone cl::bkk IL_0285 (cl.milestoneCritUltraDamageSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 23; read by cl::bli IL_0015, cl::bli IL_001F"
+    },
+    "goldSuperChance_global": {
+      "enumValue": 24, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperGoldChanceAll", "milestone": "cq.milestoneSuperGoldChanceAll"},
+      "il": {"synergy": "cq::bnp IL_0149", "milestone": "cq::bnn IL_0843"},
+      "readBy": ["ci::bew IL_0008", "ci::bew IL_0015"],
+      "evidence": "synergy cq::bnp IL_0149 (cq.synergySuperGoldChanceAll), milestone cq::bnn IL_0843 (cq.milestoneSuperGoldChanceAll): aggregate + amount, under HeroUpgrade == 24; read by ci::bew IL_0008, ci::bew IL_0015"
+    },
+    "goldSuperChance_personal": {
+      "enumValue": 25, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyGoldSuperChanceSolo", "milestone": "cl.milestoneGoldSuperChanceSolo"},
+      "il": {"synergy": "cl::bkl IL_015E", "milestone": "cl::bkk IL_03CA"},
+      "readBy": ["cl::blz IL_0004", "cl::blz IL_000D"],
+      "evidence": "synergy cl::bkl IL_015E (cl.synergyGoldSuperChanceSolo), milestone cl::bkk IL_03CA (cl.milestoneGoldSuperChanceSolo): aggregate + amount, under HeroUpgrade == 25; read by cl::blz IL_0004, cl::blz IL_000D"
+    },
+    "goldSuperAmount_global": {
+      "enumValue": 26, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperGoldAmountAll", "milestone": "cq.milestoneSuperGoldAmountAll"},
+      "il": {"synergy": "cq::bnp IL_016A", "milestone": "cq::bnn IL_08BC"},
+      "readBy": ["ci::bex IL_0010", "ci::bex IL_001E"],
+      "evidence": "synergy cq::bnp IL_016A (cq.synergySuperGoldAmountAll), milestone cq::bnn IL_08BC (cq.milestoneSuperGoldAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 26; read by ci::bex IL_0010, ci::bex IL_001E"
+    },
+    "goldSuperAmount_personal": {
+      "enumValue": 27, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyGoldSuperAmountSolo", "milestone": "cl.milestoneGoldSuperAmountSolo"},
+      "il": {"synergy": "cl::bkl IL_017F", "milestone": "cl::bkk IL_0417"},
+      "readBy": ["cl::bma IL_0008", "cl::bma IL_0011"],
+      "evidence": "synergy cl::bkl IL_017F (cl.synergyGoldSuperAmountSolo), milestone cl::bkk IL_0417 (cl.milestoneGoldSuperAmountSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 27; read by cl::bma IL_0008, cl::bma IL_0011"
+    },
+    "goldUltraChance_global": {
+      "enumValue": 28, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraGoldChanceAll", "milestone": "cq.milestoneUltraGoldChanceAll"},
+      "il": {"synergy": "cq::bnp IL_017E", "milestone": "cq::bnn IL_0867"},
+      "readBy": ["ci::bey IL_0008", "ci::bey IL_0015"],
+      "evidence": "synergy cq::bnp IL_017E (cq.synergyUltraGoldChanceAll), milestone cq::bnn IL_0867 (cq.milestoneUltraGoldChanceAll): aggregate + amount, under HeroUpgrade == 28; read by ci::bey IL_0008, ci::bey IL_0015"
+    },
+    "goldUltraChance_personal": {
+      "enumValue": 29, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyGoldUltraChanceSolo", "milestone": "cl.milestoneGoldUltraChanceSolo"},
+      "il": {"synergy": "cl::bkl IL_0193", "milestone": "cl::bkk IL_03EA"},
+      "readBy": ["cl::bmb IL_0004", "cl::bmb IL_000D"],
+      "evidence": "synergy cl::bkl IL_0193 (cl.synergyGoldUltraChanceSolo), milestone cl::bkk IL_03EA (cl.milestoneGoldUltraChanceSolo): aggregate + amount, under HeroUpgrade == 29; read by cl::bmb IL_0004, cl::bmb IL_000D"
+    },
+    "goldUltraAmount_global": {
+      "enumValue": 30, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraGoldAmountAll", "milestone": "cq.milestoneUltraGoldAmountAll"},
+      "il": {"synergy": "cq::bnp IL_019F", "milestone": "cq::bnn IL_08ED"},
+      "readBy": ["ci::bez IL_0010", "ci::bez IL_001E"],
+      "evidence": "synergy cq::bnp IL_019F (cq.synergyUltraGoldAmountAll), milestone cq::bnn IL_08ED (cq.milestoneUltraGoldAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 30; read by ci::bez IL_0010, ci::bez IL_001E"
+    },
+    "goldUltraAmount_personal": {
+      "enumValue": 31, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyGoldUltraAmountSolo", "milestone": "cl.milestoneGoldUltraAmountSolo"},
+      "il": {"synergy": "cl::bkl IL_01B4", "milestone": "cl::bkk IL_0444"},
+      "readBy": ["cl::bmc IL_0008", "cl::bmc IL_0011"],
+      "evidence": "synergy cl::bkl IL_01B4 (cl.synergyGoldUltraAmountSolo), milestone cl::bkk IL_0444 (cl.milestoneGoldUltraAmountSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 31; read by cl::bmc IL_0008, cl::bmc IL_0011"
+    },
+    "expSuperChance_global": {
+      "enumValue": 32, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperExpChanceAll", "milestone": "cq.milestoneSuperExpChanceAll"},
+      "il": {"synergy": "cq::bnp IL_01C7", "milestone": "cq::bnn IL_0997"},
+      "readBy": ["ci::bff IL_0015", "ci::bff IL_0022"],
+      "evidence": "synergy cq::bnp IL_01C7 (cq.synergySuperExpChanceAll), milestone cq::bnn IL_0997 (cq.milestoneSuperExpChanceAll): aggregate + amount, under HeroUpgrade == 32; read by ci::bff IL_0015, ci::bff IL_0022"
+    },
+    "expSuperAmount_global": {
+      "enumValue": 33, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperExpAmountAll", "milestone": "cq.milestoneSuperExpAmountAll"},
+      "il": {"synergy": "cq::bnp IL_01E8", "milestone": "cq::bnn IL_0A10"},
+      "readBy": ["ci::bfg IL_0019", "ci::bfg IL_0026"],
+      "evidence": "synergy cq::bnp IL_01E8 (cq.synergySuperExpAmountAll), milestone cq::bnn IL_0A10 (cq.milestoneSuperExpAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 33; read by ci::bfg IL_0019, ci::bfg IL_0026"
+    },
+    "expUltraChance_global": {
+      "enumValue": 34, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraExpChanceAll", "milestone": "cq.milestoneUltraExpChanceAll"},
+      "il": {"synergy": "cq::bnp IL_01FC", "milestone": "cq::bnn IL_09BB"},
+      "readBy": ["ci::bfh IL_0008", "ci::bfh IL_0015"],
+      "evidence": "synergy cq::bnp IL_01FC (cq.synergyUltraExpChanceAll), milestone cq::bnn IL_09BB (cq.milestoneUltraExpChanceAll): aggregate + amount, under HeroUpgrade == 34; read by ci::bfh IL_0008, ci::bfh IL_0015"
+    },
+    "expUltraAmount_global": {
+      "enumValue": 35, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraExpAmountAll", "milestone": "cq.milestoneUltraExpAmountAll"},
+      "il": {"synergy": "cq::bnp IL_021D", "milestone": "cq::bnn IL_0A41"},
+      "readBy": ["ci::bfi IL_000C", "ci::bfi IL_0019"],
+      "evidence": "synergy cq::bnp IL_021D (cq.synergyUltraExpAmountAll), milestone cq::bnn IL_0A41 (cq.milestoneUltraExpAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 35; read by ci::bfi IL_000C, ci::bfi IL_0019"
+    },
+    "energySuperChance_global": {
+      "enumValue": 36, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperEnergyChanceAll", "milestone": "cq.milestoneSuperEnergyChanceAll"},
+      "il": {"synergy": "cq::bnp IL_0245", "milestone": "cq::bnn IL_0ABA"},
+      "readBy": ["ci::bfl IL_0015", "ci::bfl IL_0022"],
+      "evidence": "synergy cq::bnp IL_0245 (cq.synergySuperEnergyChanceAll), milestone cq::bnn IL_0ABA (cq.milestoneSuperEnergyChanceAll): aggregate + amount, under HeroUpgrade == 36; read by ci::bfl IL_0015, ci::bfl IL_0022"
+    },
+    "energySuperAmount_global": {
+      "enumValue": 37, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySuperEnergyAmountAll", "milestone": "cq.milestoneSuperEnergyAmountAll"},
+      "il": {"synergy": "cq::bnp IL_0266", "milestone": "cq::bnn IL_0B33"},
+      "readBy": ["ci::bfm IL_0019", "ci::bfm IL_0026"],
+      "evidence": "synergy cq::bnp IL_0266 (cq.synergySuperEnergyAmountAll), milestone cq::bnn IL_0B33 (cq.milestoneSuperEnergyAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 37; read by ci::bfm IL_0019, ci::bfm IL_0026"
+    },
+    "energyUltraChance_global": {
+      "enumValue": 38, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraEnergyChanceAll", "milestone": "cq.milestoneUltraEnergyChanceAll"},
+      "il": {"synergy": "cq::bnp IL_027A", "milestone": "cq::bnn IL_0ADE"},
+      "readBy": ["ci::bfn IL_0008", "ci::bfn IL_0015"],
+      "evidence": "synergy cq::bnp IL_027A (cq.synergyUltraEnergyChanceAll), milestone cq::bnn IL_0ADE (cq.milestoneUltraEnergyChanceAll): aggregate + amount, under HeroUpgrade == 38; read by ci::bfn IL_0008, ci::bfn IL_0015"
+    },
+    "energyUltraAmount_global": {
+      "enumValue": 39, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraEnergyAmountAll", "milestone": "cq.milestoneUltraEnergyAmountAll"},
+      "il": {"synergy": "cq::bnp IL_029B", "milestone": "cq::bnn IL_0B64"},
+      "readBy": ["ci::bfo IL_000C", "ci::bfo IL_0019"],
+      "evidence": "synergy cq::bnp IL_029B (cq.synergyUltraEnergyAmountAll), milestone cq::bnn IL_0B64 (cq.milestoneUltraEnergyAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 39; read by ci::bfo IL_000C, ci::bfo IL_0019"
+    },
+    "energyIncome_global": {
+      "enumValue": 40, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyEnergyIncomeAll", "milestone": "cq.milestoneEnergyIncomeAll"},
+      "il": {"synergy": "cq::bnp IL_0231", "milestone": "cq::bnn IL_0A96"},
+      "readBy": ["ci::bfw IL_0015", "ci::bfw IL_0022"],
+      "evidence": "synergy cq::bnp IL_0231 (cq.synergyEnergyIncomeAll), milestone cq::bnn IL_0A96 (cq.milestoneEnergyIncomeAll): aggregate + amount, under HeroUpgrade == 40; read by ci::bfw IL_0015, ci::bfw IL_0022",
+      "note": "flat energy per new wave, summed in ci::bfw"
+    },
+    "skillPower_global": {
+      "enumValue": 41, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergySkillPowerAll", "milestone": "cq.milestoneSkillPowerAll"},
+      "il": {"synergy": "cq::bnp IL_00F3", "milestone": "cq::bnn IL_07CA"},
+      "readBy": ["cl::bls IL_0015", "cl::bls IL_0022"],
+      "evidence": "synergy cq::bnp IL_00F3 (cq.synergySkillPowerAll), milestone cq::bnn IL_07CA (cq.milestoneSkillPowerAll): aggregate + amount, under HeroUpgrade == 41; read by cl::bls IL_0015, cl::bls IL_0022"
+    },
+    "bossGold_personal": {
+      "enumValue": 42, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyBossGoldSolo", "milestone": null},
+      "il": {"synergy": "cl::bkl IL_01D5"},
+      "readBy": ["ci::bga IL_0044"],
+      "evidence": "synergy cl::bkl IL_01D5 (cl.synergyBossGoldSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 42; read by ci::bga IL_0044"
+    },
+    "bossGold_global": {
+      "enumValue": 43, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyBossGoldAll", "milestone": null},
+      "il": {"synergy": "cq::bnp IL_02DD"},
+      "readBy": ["ci::bga IL_0068"],
+      "evidence": "synergy cq::bnp IL_02DD (cq.synergyBossGoldAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 43; read by ci::bga IL_0068"
+    },
+    "bossExp_global": {
+      "enumValue": 44, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyBossExpAll", "milestone": "cq.milestoneBossExpAll"},
+      "il": {"synergy": "cq::bnp IL_02FE", "milestone": "cq::bnn IL_0973"},
+      "readBy": ["ci::bgb IL_0078", "ci::bgb IL_0085"],
+      "evidence": "synergy cq::bnp IL_02FE (cq.synergyBossExpAll), milestone cq::bnn IL_0973 (cq.milestoneBossExpAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 44; read by ci::bgb IL_0078, ci::bgb IL_0085"
+    },
+    "powerMageEnergy_global": {
+      "enumValue": 45, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyProducerEnergyAll", "milestone": "cq.milestonePowerMageEnergyAll"},
+      "il": {"synergy": "cq::bnp IL_031F", "milestone": "cq::bnn IL_0C1B"},
+      "readBy": ["ci::bgh IL_0048", "ci::bgh IL_0055"],
+      "evidence": "synergy cq::bnp IL_031F (cq.synergyProducerEnergyAll), milestone cq::bnn IL_0C1B (cq.milestonePowerMageEnergyAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 45; read by ci::bgh IL_0048, ci::bgh IL_0055"
+    },
+    "shadowRunes_personal": {
+      "enumValue": 46, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyShadowRunesSolo", "milestone": null},
+      "il": {"synergy": "cl::bkl IL_01E9"},
+      "readBy": ["by::zt IL_42A9"],
+      "evidence": "synergy cl::bkl IL_01E9 (cl.synergyShadowRunesSolo): aggregate + amount, under HeroUpgrade == 46; read by by::zt IL_42A9",
+      "note": "added to the shadow runes that by::zt grants for a hit of the owning instance (by::zt IL_42A6-IL_42AE)"
+    },
+    "alienTech_global": {
+      "enumValue": 47, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyAlienTechAll", "milestone": null},
+      "il": {"synergy": "cq::bnp IL_0333"},
+      "readBy": ["ci::bgv IL_008E"],
+      "evidence": "synergy cq::bnp IL_0333 (cq.synergyAlienTechAll): aggregate + amount, under HeroUpgrade == 47; read by ci::bgv IL_008E"
+    },
+    "ultraBossDmg_personal": {
+      "enumValue": 48, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cl.synergyUltraBossDmgSolo", "milestone": null},
+      "il": {"synergy": "cl::bkl IL_020A"},
+      "readBy": ["cl::blq IL_003B"],
+      "evidence": "synergy cl::bkl IL_020A (cl.synergyUltraBossDmgSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 48; read by cl::blq IL_003B"
+    },
+    "ultraBossDmg_global": {
+      "enumValue": 49, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyUltraBossDmgAll", "milestone": null},
+      "il": {"synergy": "cq::bnp IL_0354"},
+      "readBy": ["cl::blq IL_0048"],
+      "evidence": "synergy cq::bnp IL_0354 (cq.synergyUltraBossDmgAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 49; read by cl::blq IL_0048"
+    },
+    "battlepassExp_global": {
+      "enumValue": 50, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyBattlepassExpAll", "milestone": "cq.milestoneBattlepassExpAll"},
+      "il": {"synergy": "cq::bnp IL_0368", "milestone": "cq::bnn IL_0BB9"},
+      "readBy": ["ci::bcf IL_0008", "ci::bcf IL_0015"],
+      "evidence": "synergy cq::bnp IL_0368 (cq.synergyBattlepassExpAll), milestone cq::bnn IL_0BB9 (cq.milestoneBattlepassExpAll): aggregate + amount, under HeroUpgrade == 50; read by ci::bcf IL_0008, ci::bcf IL_0015"
+    },
+    "wavePerkBonus_global": {
+      "enumValue": 51, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyWavePerkBonusAll", "milestone": null},
+      "il": {"synergy": "cq::bnp IL_0389"},
+      "readBy": ["ci::bhn IL_000C"],
+      "evidence": "synergy cq::bnp IL_0389 (cq.synergyWavePerkBonusAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 51; read by ci::bhn IL_000C"
+    },
+    "bossDmg_global": {
+      "enumValue": 52, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": true, "styleMilestoneMultiplier": false, "rounding": "halfUp",
+      "aggregateField": {"synergy": "cq.synergyBossDmgAll", "milestone": null},
+      "il": {"synergy": "cq::bnp IL_02BC"},
+      "readBy": ["cl::blp IL_000A"],
+      "evidence": "synergy cq::bnp IL_02BC (cq.synergyBossDmgAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 52; read by cl::blp IL_000A"
+    },
+    "instantSkillChance_personal": {
+      "enumValue": 53, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cl.milestoneInstantSkillChanceSolo"},
+      "il": {"milestone": "cl::bkk IL_0377"},
+      "readBy": ["cl::Update IL_03DC"],
+      "evidence": "milestone cl::bkk IL_0377 (cl.milestoneInstantSkillChanceSolo): aggregate + amount, under HeroUpgrade == 53; read by cl::Update IL_03DC",
+      "note": "chance in percent that a cast of the owning instance resets its skill cooldown (cl::Update)"
+    },
+    "goblinHoarderGold_global": {
+      "enumValue": 54, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneGoblinHoarderGoldAll"},
+      "il": {"milestone": "cq::bnn IL_0BEA"},
+      "readBy": ["ci::bgd IL_0048"],
+      "evidence": "milestone cq::bnn IL_0BEA (cq.milestoneGoblinHoarderGoldAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 54; read by ci::bgd IL_0048"
+    },
+    "instantSpell_gold": {
+      "enumValue": 55, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantGoldSpellAll"},
+      "il": {"milestone": "cq::bnn IL_0CAB"},
+      "readBy": ["cf::bbi IL_0089"],
+      "evidence": "milestone cq::bnn IL_0CAB (cq.milestoneInstantGoldSpellAll): aggregate + amount, under HeroUpgrade == 55; read by cf::bbi IL_0089",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "instantspell_exp": {
+      "enumValue": 56, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantExpSpellAll"},
+      "il": {"milestone": "cq::bnn IL_0CCC"},
+      "readBy": ["cf::bbi IL_009D"],
+      "evidence": "milestone cq::bnn IL_0CCC (cq.milestoneInstantExpSpellAll): aggregate + amount, under HeroUpgrade == 56; read by cf::bbi IL_009D",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "range_global": {
+      "enumValue": 57, "scope": "global", "op": "addPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneRangeAll"},
+      "il": {"milestone": "cq::bnn IL_0623"},
+      "readBy": ["cl::bkx IL_000C"],
+      "evidence": "milestone cq::bnn IL_0623 (cq.milestoneRangeAll): aggregate + amount × 0.01f, under HeroUpgrade == 57; read by cl::bkx IL_000C",
+      "note": "adds amount × 0.01f to the range sum of every hero (styles.json rangeRule, cl::bkx)"
+    },
+    "skillDuration_global": {
+      "enumValue": 58, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneSkillDurationAll"},
+      "il": {"milestone": "cq::bnn IL_07EE"},
+      "readBy": ["cl::blu IL_0006"],
+      "evidence": "milestone cq::bnn IL_07EE (cq.milestoneSkillDurationAll): aggregate + amount, under HeroUpgrade == 58; read by cl::blu IL_0006"
+    },
+    "instantSpell_blizzard": {
+      "enumValue": 59, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantBlizzardSpellAll"},
+      "il": {"milestone": "cq::bnn IL_0C3F"},
+      "readBy": ["cf::bbi IL_004F"],
+      "evidence": "milestone cq::bnn IL_0C3F (cq.milestoneInstantBlizzardSpellAll): aggregate + amount, under HeroUpgrade == 59; read by cf::bbi IL_004F",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "instantSpell_agility": {
+      "enumValue": 60, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantAttSpeedSpellAll"},
+      "il": {"milestone": "cq::bnn IL_0C63"},
+      "readBy": ["cf::bbi IL_0062"],
+      "evidence": "milestone cq::bnn IL_0C63 (cq.milestoneInstantAttSpeedSpellAll): aggregate + amount, under HeroUpgrade == 60; read by cf::bbi IL_0062",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "instantSpell_accelerate": {
+      "enumValue": 61, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantSkillCdSpellAll"},
+      "il": {"milestone": "cq::bnn IL_0C87"},
+      "readBy": ["cf::bbi IL_0075"],
+      "evidence": "milestone cq::bnn IL_0C87 (cq.milestoneInstantSkillCdSpellAll): aggregate + amount, under HeroUpgrade == 61; read by cf::bbi IL_0075",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "instantSpell_powerPlant": {
+      "enumValue": 62, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantEnergySpellAll"},
+      "il": {"milestone": "cq::bnn IL_0CED"},
+      "readBy": ["cf::bbi IL_00B1"],
+      "evidence": "milestone cq::bnn IL_0CED (cq.milestoneInstantEnergySpellAll): aggregate + amount, under HeroUpgrade == 62; read by cf::bbi IL_00B1",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "instantSpell_timeWarp": {
+      "enumValue": 63, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneInstantGameSpeedSpellAll"},
+      "il": {"milestone": "cq::bnn IL_0D0E"},
+      "readBy": ["cf::bbi IL_00C5"],
+      "evidence": "milestone cq::bnn IL_0D0E (cq.milestoneInstantGameSpeedSpellAll): aggregate + amount, under HeroUpgrade == 63; read by cf::bbi IL_00C5",
+      "note": "chance in percent that a cast of that spell resets its cooldown, added in cf::bbi; only while bt.settingsInstantSpellCdChance is on (cf::bbi IL_0005)"
+    },
+    "critChance_divine_personal": {
+      "enumValue": 64, "scope": "personal", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cl.milestoneCritDivineChanceSolo"},
+      "il": {"milestone": "cl::bkk IL_01F6"},
+      "readBy": ["cl::blk IL_0009"],
+      "evidence": "milestone cl::bkk IL_01F6 (cl.milestoneCritDivineChanceSolo): aggregate + amount, under HeroUpgrade == 64; read by cl::blk IL_0009",
+      "note": "divine crit chance in percent points of this instance; cl::blk adds it to the team value cl::bll (milestones + bt.researchDivineCritChance), cl::bko stores the sum in cl.divineCritChance"
+    },
+    "critChance_divine_global": {
+      "enumValue": 65, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineCritChanceAll"},
+      "il": {"milestone": "cq::bnn IL_06B2"},
+      "readBy": ["cl::bll IL_0006"],
+      "evidence": "milestone cq::bnn IL_06B2 (cq.milestoneDivineCritChanceAll): aggregate + amount, under HeroUpgrade == 65; read by cl::bll IL_0006",
+      "note": "divine crit chance in percent points for every hero; cl::bll adds bt.researchDivineCritChance (cl::bll IL_0011)"
+    },
+    "critDamage_divine_personal": {
+      "enumValue": 66, "scope": "personal", "op": "mulPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cl.milestoneCritDivineDamageSolo"},
+      "il": {"milestone": "cl::bkk IL_02B5"},
+      "readBy": ["cl::blm IL_0015"],
+      "evidence": "milestone cl::bkk IL_02B5 (cl.milestoneCritDivineDamageSolo): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 66; read by cl::blm IL_0015",
+      "note": "divine crit damage factor of this instance; cl::blm combines it with the team value cl::bln, cl::bko stores the result in cl.divineCritDmg"
+    },
+    "critDamage_divine_global": {
+      "enumValue": 67, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineCritDamageAll"},
+      "il": {"milestone": "cq::bnn IL_0775"},
+      "readBy": ["cl::bln IL_000E"],
+      "evidence": "milestone cq::bnn IL_0775 (cq.milestoneDivineCritDamageAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 67; read by cl::bln IL_000E",
+      "note": "divine crit damage factor for every hero; cl::bln adds bt.prestigeDivineCritDmg (cl::bln IL_001F) and bt.ultimusDivineCritDmg (cl::bln IL_0038)"
+    },
+    "expChance_divine_global": {
+      "enumValue": 68, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineExpChanceAll"},
+      "il": {"milestone": "cq::bnn IL_09DF"},
+      "readBy": ["ci::bfj IL_0006"],
+      "evidence": "milestone cq::bnn IL_09DF (cq.milestoneDivineExpChanceAll): aggregate + amount, under HeroUpgrade == 68; read by ci::bfj IL_0006",
+      "note": "divine exp proc chance in percent points; read by ci::bfj"
+    },
+    "expAmount_divine_global": {
+      "enumValue": 69, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineExpAmountAll"},
+      "il": {"milestone": "cq::bnn IL_0A72"},
+      "readBy": ["ci::bfk IL_000C"],
+      "evidence": "milestone cq::bnn IL_0A72 (cq.milestoneDivineExpAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 69; read by ci::bfk IL_000C",
+      "note": "divine exp proc amount factor; read by ci::bfk"
+    },
+    "goldChance_divine_global": {
+      "enumValue": 70, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineGoldChanceAll"},
+      "il": {"milestone": "cq::bnn IL_088B"},
+      "readBy": ["ci::bfa IL_0006"],
+      "evidence": "milestone cq::bnn IL_088B (cq.milestoneDivineGoldChanceAll): aggregate + amount, under HeroUpgrade == 70; read by ci::bfa IL_0006",
+      "note": "divine gold proc chance in percent points; read by ci::bfa"
+    },
+    "goldAmount_divine_global": {
+      "enumValue": 71, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineGoldAmountAll"},
+      "il": {"milestone": "cq::bnn IL_091E"},
+      "readBy": ["ci::bfb IL_0010"],
+      "evidence": "milestone cq::bnn IL_091E (cq.milestoneDivineGoldAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 71; read by ci::bfb IL_0010",
+      "note": "divine gold proc amount factor; read by ci::bfb"
+    },
+    "energyChance_divine_global": {
+      "enumValue": 72, "scope": "global", "op": "addPoints", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineEnergyChanceAll"},
+      "il": {"milestone": "cq::bnn IL_0B02"},
+      "readBy": ["ci::bfp IL_0006"],
+      "evidence": "milestone cq::bnn IL_0B02 (cq.milestoneDivineEnergyChanceAll): aggregate + amount, under HeroUpgrade == 72; read by ci::bfp IL_0006",
+      "note": "divine energy proc chance in percent points; read by ci::bfp"
+    },
+    "energyAmount_divine_global": {
+      "enumValue": 73, "scope": "global", "op": "mulPct", "styleSynergyMultiplier": false, "styleMilestoneMultiplier": true, "rounding": "halfUp",
+      "aggregateField": {"synergy": null, "milestone": "cq.milestoneDivineEnergyAmountAll"},
+      "il": {"milestone": "cq::bnn IL_0B95"},
+      "readBy": ["ci::bfq IL_000C"],
+      "evidence": "milestone cq::bnn IL_0B95 (cq.milestoneDivineEnergyAmountAll): aggregate × (1 + amount × 0.01f), under HeroUpgrade == 73; read by ci::bfq IL_000C",
+      "note": "divine energy proc amount factor; read by ci::bfq"
+    }
+  },
+  "notModelled": [
+    {
+      "id": "chanceOverflow",
+      "reason": "a chance total above 100 turning into extra amount is applied by the readers of the chance aggregates (crit, gold, exp, energy procs); it belongs to the goal formulas, not to aggregation."
+    }
+  ]
+}

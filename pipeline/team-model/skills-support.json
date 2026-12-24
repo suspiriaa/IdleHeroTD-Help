@@ -1,0 +1,87 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64", "family": "support",
+  "notes": ["Skills whose only goal is other (crowd control, cooldown speed). Vocabulary, targets and copy rules: skills.json."],
+  "skills": {
+    "apprentice": {
+      "enumValue": 12, "skillTitle": "Slow",
+      "goal": ["other"],
+      "effect": {
+        "kind": "aura", "applies": "slow", "op": "value", "a": 0.35, "b": 0.03, "formula": "min(a + b*sp, cap)", "target": "enemiesInRange",
+        "readAt": "move", "duplicates": "max", "duplicatesIl": "by::bag IL_015E", "il": "by::bag IL_0131", "sink": "by::bag IL_0166",
+        "cap": {"value": 0.9, "il": "by::bag IL_0148"},
+        "dependsOn": ["crowdControlEffect"],
+        "evidence": "by::bag IL_011A (heroId 12) IL_0127 (not on by::zs enemies) IL_0131 (0.35) IL_0136 (0.03) IL_0148 (0.9 cap) IL_015E (kept when larger) IL_0166; by::bai IL_0104 (move speed × (1 − slow))"
+      },
+      "timing": {
+        "cooldownBase": 24, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_014F"}
+      },
+      "duplicates": "max", "evidence": "by::bag IL_0131"
+    },
+    "sorcerer": {
+      "enumValue": 14, "skillTitle": "Stun",
+      "goal": ["other"],
+      "effect": {
+        "kind": "control", "applies": "stunTargets", "op": "count", "a": 1, "b": 0.3, "formula": "round(a + b*sp)", "target": "castTargetAndNear",
+        "readAt": "cast", "duplicates": "latest", "duplicatesIl": "by::zt IL_05A6", "il": "by::zt IL_05D0", "sink": "by::zt IL_0686",
+        "radius": {"value": 4, "il": "by::zt IL_05EB"},
+        "dependsOn": ["crowdControlEffect"],
+        "evidence": "by::zt IL_0546 (heroId 14) IL_05A6 (stun time = the sorcerer active time, overwritten) IL_05D0 (1) IL_05D5 (0.3) IL_05E3 (ci::bby) IL_05EB (radius cl::bms(4)) IL_0686: the target and round(1 + 0.3·sp) other enemies near it; immuneLimit IL_058E"
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 3, "durationScale": 0.3, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_0181"}
+      },
+      "duplicates": "latest",
+      "evidence": "by::zt IL_05D0, cl::blv IL_0192 (duration share × 0.3)"
+    },
+    "elementalist": {
+      "enumValue": 17, "skillTitle": "Confuse",
+      "goal": ["other"],
+      "effect": {
+        "kind": "control", "applies": "confuseTargets", "op": "count", "a": 1, "b": 0.3, "formula": "round(a + b*sp)", "target": "castTargetAndNear",
+        "readAt": "cast", "duplicates": "latest", "duplicatesIl": "by::zt IL_0795", "il": "by::zt IL_07BF", "sink": "by::zt IL_08A0",
+        "radius": {"value": 4, "il": "by::zt IL_07DA"},
+        "dependsOn": ["crowdControlEffect"],
+        "evidence": "by::zt IL_0713 (heroId 17) IL_0795 (confuse time = the elementalist active time, overwritten) IL_07BF (1) IL_07C4 (0.3) IL_07D2 (ci::bby) IL_07DA (radius cl::bms(4)) IL_08A0: confused enemies walk back along the path"
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 3, "durationScale": 0.3, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_020C"}
+      },
+      "duplicates": "latest",
+      "evidence": "by::zt IL_07BF, cl::blv IL_021D (duration share × 0.3)"
+    },
+    "skymage": {
+      "enumValue": 20, "skillTitle": "Teleport",
+      "goal": ["other"],
+      "effect": {
+        "kind": "control", "applies": "teleportTargets", "op": "count", "a": 1, "b": 0.3, "formula": "round(a + b*sp)", "target": "castTargetAndNear",
+        "readAt": "cast", "duplicates": "sum", "il": "by::zz IL_00D5", "sink": "by::zz IL_01DB", "callSite": "cl/cj::MoveNext IL_021D",
+        "radius": {"value": 4, "il": "by::zz IL_00EF"},
+        "dependsOn": ["crowdControlEffect"],
+        "evidence": "cl/cj::MoveNext IL_0212 (heroId 20) IL_021D (by::zz); by::zz IL_00D5 (1) IL_00DA (0.3) IL_00E8 (ci::bby) IL_00EF (radius cl::bms(4)) IL_00A0 IL_01DB (by.onPathNum = 0: back to the path start)"
+      },
+      "timing": {
+        "cooldownBase": 32, "activeBase": 1, "durationScale": 0, "uptime": "castRate",
+        "il": {"durationScale": "cl::blv IL_025D"}
+      },
+      "duplicates": "sum", "evidence": "by::zz IL_00D5"
+    },
+    "warlock": {
+      "enumValue": 21, "skillTitle": "Cooldown Boost",
+      "goal": ["other"],
+      "effect": {
+        "kind": "team", "applies": "cooldownSpeed", "op": "mul", "a": 1.5, "b": 0.05, "formula": "a + b*sp", "target": "heroesInRange",
+        "readAt": "tick", "duplicates": "latest", "duplicatesIl": "cl::bmo IL_0AF7", "il": "cl::bmo IL_0AE4", "sink": "cl::bmo IL_0AF7",
+        "evidence": "cl::bmo IL_0AB8 (heroId 21) IL_0AE4 (1.5) IL_0AE9 (0.05) IL_0AF7 (written on each hero in range); cl::Update IL_0820 IL_082F (× the cooldown tick)"
+      },
+      "timing": {
+        "cooldownBase": 28, "activeBase": 10, "durationScale": 1, "uptime": "window",
+        "il": {"durationScale": "cl::blv IL_026A"}
+      },
+      "duplicates": "latest", "evidence": "cl::bmo IL_0AE4"
+    }
+  },
+  "notModelled": []
+}

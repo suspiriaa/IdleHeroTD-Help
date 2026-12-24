@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+*.log
+*.tsbuildinfo
+.venv/
+forensics/
+*.reg
+NewUserData*
+*.unity3d
+Assembly-CSharp*.dll
+tools/**/bin/
+tools/**/obj/
+__pycache__/
+*.pyc

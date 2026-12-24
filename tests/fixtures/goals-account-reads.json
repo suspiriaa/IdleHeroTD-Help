@@ -1,0 +1,237 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "note": "Every ldfld / ldsfld of a bt:: field (the save) in the goal methods of goals-account-*.json, as \"field IL_xxxx\", in IL order: a scan of the dumps in forensics/research/2026-10-27-team-formulas/goals/il.",
+  "methods": {
+    "cf::bbh": [
+      "bpKillGold IL_007B", "communityEventGoldBonus IL_0091", "taskMasterPermGold IL_00A7", "researchKillGold1 IL_00C2", "researchKillGold2 IL_00E5",
+      "researchKillGold3 IL_0108", "researchKillGold4 IL_012B", "researchKillGold5 IL_014E", "researchKillGold6 IL_0171", "prestigeKillGold1 IL_0194",
+      "prestigeKillGold2 IL_01B7", "prestigeKillGold3 IL_01DA", "prestigeKillGold4 IL_01FD", "prestigeKillGold5 IL_0220", "prestigeKillGold6 IL_0243",
+      "prestigeKillGold7 IL_0266", "prestigeKillGold8 IL_0289", "supTechGold1Bonus IL_02B0", "techKillGold1 IL_02CA", "supTechGold2Bonus IL_02ED",
+      "techKillGold2 IL_0307", "supTechGold3 IL_0326", "tournKillGold1 IL_0349", "tournKillGold2 IL_036C", "ticketGold1 IL_038F",
+      "ticketGold2 IL_03B2", "ticketGold3 IL_03D5", "ultimusKillGold IL_03F8", "ultimusKillGold2 IL_041B", "gemsKillGold IL_043E",
+      "gemsGoldProgressive IL_045B", "gemsGoldProgressive IL_046D", "gemsGoldProgressive IL_0477", "masteryKillGold IL_04A2", "runeKillGold1 IL_04C5",
+      "runeKillGold2 IL_04E8", "runeKillGold3 IL_050B", "runeKillGold4 IL_052E", "runeKillGold5 IL_0551", "runeKillGold6 IL_0574",
+      "runeMasterGold7 IL_0591", "runeMasterGold7 IL_05A3", "runeMasterGold7 IL_05AD", "runeMasterGold8 IL_05D4", "runeMasterGold8 IL_05E6",
+      "runeMasterGold8 IL_05F0", "chalRangeKills IL_0617", "chalSpendGems1 IL_0634", "chalSpendGems2 IL_0651", "chalSpendGems3 IL_066E",
+      "chalGoblinKills IL_068B", "chalheroLevel2750 IL_06A8", "chalTotalHeroLevelsSingleRun IL_06C5", "chalSynergiesActive50 IL_06E2",
+      "lbIconEnergy2 IL_06FF", "lbIconEnergy4 IL_071C", "lbIconEnergy6 IL_0739", "lbIconEnergy8 IL_0756", "lbIconEnergy10 IL_0773",
+      "lbIconEnergy12 IL_0790", "lbIconEnergy14 IL_07AD", "lbIconEnergy16 IL_07CA", "lbIconPrestige1 IL_07E7", "lbIconPrestige3 IL_0804",
+      "lbIconPrestige5 IL_0821", "lbIconPrestige7 IL_083E", "lbIconPrestige9 IL_085B", "lbIconPrestige11 IL_0878", "lbIconPrestige13 IL_0895",
+      "lbIconPrestige15 IL_08B2", "lbIconTech1 IL_08CF", "lbIconTech3 IL_08EC", "lbIconTech5 IL_0909", "lbIconTech7 IL_0926", "lbIconTech9 IL_0943",
+      "lbIconTech11 IL_0960", "lbIconTech13 IL_097D", "lbIconTech15 IL_099A", "lbIconTickets1 IL_09B7", "lbIconTickets3 IL_09D4",
+      "lbIconTickets5 IL_09F1", "lbIconTickets7 IL_0A0E", "lbIconTickets8 IL_0A2B", "lbIconTokensSupreme2 IL_0A48", "lbIconTokensSupreme6 IL_0A65",
+      "lbIconMastery3 IL_0A82", "bgChalHighestWaveMap1a IL_0A9F", "bgChalHighestWaveMap1b IL_0ABC", "bgChalHighestWaveMap5b IL_0AD9",
+      "bgChalPrestige3 IL_0AF6", "bgChalKillEnemies IL_0B13", "bgChalHighestHeroRank2 IL_0B30", "bgChalHighestHeroRank5 IL_0B4D",
+      "bgChalAllHeroRanks2 IL_0B6A", "bgChalAllHeroRanks4 IL_0B87", "bgChalAchievementStars3 IL_0BA4", "bgChal_noGold_wave25k IL_0BC1",
+      "bgChal_prestiges_over40k IL_0BDE", "bgChal_allGoldBosses_singleWave IL_0BFB", "fontColorChallengeCompleted IL_0C18",
+      "fontColorChallengeCompleted IL_0C3B", "fontStyleChallengeCompleted IL_0C5E", "fontStyleChallengeCompleted IL_0C81", "giftcodeKillGold IL_0CAB",
+      "iapKillGold IL_0CC8", "isAutomationActive IL_0CE7", "onMapNum IL_0D05", "onMapNum IL_0D28", "map5Perks_equipped IL_0D35", "onMapNum IL_0D6D",
+      "map7Perks_goldGroup2 IL_0D8C", "onMapNum IL_0DC9", "wavePerkKillGold IL_0DF4", "wavePerkKillGold IL_0E13"
+    ],
+    "ci::bew": [
+      "prestigeBonusGoldChance IL_0022", "tournBonusGoldChance IL_002F", "ticketSuperGoldChance IL_003C", "chalGoldSkillKills IL_0048",
+      "isAutomationActive IL_0058", "onMapNum IL_0071", "map5Perks_equipped IL_007E", "onMapNum IL_009D", "map7Perks_goldGroup2 IL_00BC",
+      "spellKillGold IL_0139", "spellKillGold IL_0147"
+    ],
+    "ci::bex": [
+      "researchBonusGoldAmt IL_0031", "tournBonusGoldAmt IL_004C", "ticketSuperGoldAmount IL_0067", "runeBonusGoldAmt IL_0082",
+      "chalDebuffedKills IL_0097", "chalBattlepassLevel3 IL_00AF", "bgChalSuperGoldProcs IL_00C7", "isAutomationActive IL_00DF", "onMapNum IL_00F9",
+      "map5Perks_equipped IL_0106", "onMapNum IL_0133", "map7Perks_goldGroup2 IL_0152"
+    ],
+    "ci::bey": [
+      "prestigeUltraGoldChance IL_0022", "ultimusUltraGoldChance IL_002F", "ticketUltraGoldChance IL_003C", "runeUltraGoldChance IL_0049",
+      "lbIconMastery4 IL_0061", "onMapNum IL_0071", "map7Perks_goldGroup2 IL_0090", "spellKillGold IL_0102", "spellKillGold IL_0110"
+    ],
+    "ci::bez": [
+      "ultimusUltraGoldAmount IL_0031", "runeUltraGoldAmt IL_004C", "masteryUltraGoldAmount IL_0067", "chalUltraGoldHoarders IL_007C",
+      "bgChalUltraGoldProcs IL_0094", "fontColorChallengeCompleted IL_00AC", "onMapNum IL_00CB", "map7Perks_goldGroup2 IL_00EA"
+    ],
+    "ci::bga": ["prestigeBossGold IL_007A", "techBossGold IL_0094", "ultimusBossGold IL_00AE", "masteryBossGold IL_00C8"],
+    "ci::bgd": [
+      "prestigeHoarderGold IL_005A", "techHoarderGold IL_0074", "ultimusHoarderGold IL_008E", "lbIconTech2 IL_00A2", "lbIconTickets2 IL_00B6",
+      "bgChalKillGoblins IL_00CA", "wavePerkHoarderGold IL_00DE", "wavePerkHoarderGold IL_0101"
+    ],
+    "ci::bii": ["researchMimicGold IL_0011", "prestigeMimicGold IL_002B", "lbIconTechSupreme1 IL_003F"],
+    "ci::bfa": ["techDivineGoldChance IL_0011"],
+    "ci::bfb": ["ticketDivineGoldAmount IL_0023", "ultimusDivineGoldAmt IL_003E"],
+    "ci::bfd": [
+      "bpKillExp_double IL_005C", "bpKillExp IL_0069", "researchKillExp IL_0077", "prestigeKillExp IL_0085", "supTechExp1Bonus IL_0094",
+      "techKillExp IL_00A2", "supTechProgressiveExp IL_00B1", "supTechProgressiveExp IL_00C0", "supTechProgressiveExp IL_00CA",
+      "tournKillExp IL_00E1", "tournKillExpProgressive IL_00F0", "tournKillExpProgressive IL_00FE", "tournKillExpProgressive IL_0108",
+      "ticketRankExp1 IL_011E", "ticketRankExp1 IL_012C", "ticketRankExp1 IL_0136", "ultimusRankExp IL_014F", "gemsKillExp IL_015E",
+      "gemsKillExp IL_016C", "gemsKillExp IL_0176", "runeKillExp1 IL_018F", "runeKillExp2 IL_019D", "runeMasterProgExp3 IL_01AD",
+      "runeKillExp3 IL_01C0", "runeKillExp3 IL_01CE", "runeKillExp3 IL_01D8", "runeKillExp4 IL_01F0", "runeKillExp4 IL_01FE", "runeKillExp4 IL_0208",
+      "chalTrainerKills IL_0220", "chalHighestRank IL_0238", "chalTotalRanks IL_0250", "chalRank20Plus IL_0268", "chalAllHeroRank250 IL_0280",
+      "chalRank500Hero IL_0298", "lbIconPrestige2 IL_02B0", "lbIconPrestige4 IL_02C8", "lbIconPrestige6 IL_02E0", "lbIconPrestige8 IL_02F8",
+      "lbIconPrestige10 IL_0310", "bgChalHighestWaveMap3a IL_0328", "bgChalAchievementStars1 IL_0340"
+    ],
+    "ci::bfe": [
+      "taskMasterPermExp IL_0102", "researchKillExpPct IL_0114", "prestigeKillExpPct IL_012E", "runeMasterRankExpPct IL_0148",
+      "ticketRankExp2 IL_0162", "ultimusRankExpPct IL_017C", "masteryRankExpPct IL_0196", "lbIconPrestige12 IL_01AA", "lbIconPrestige14 IL_01BE",
+      "lbIconPrestige16 IL_01D2", "lbIconTokensSupreme4 IL_01E6", "lbIconTokensSupreme8 IL_01FA", "lbIconMastery5 IL_020E",
+      "bgChal_allMastery_1 IL_0222", "bgChal_allMastery_5 IL_0236", "fontColorChallengeCompleted IL_024A", "chalRank2kAllHeroes IL_0264",
+      "giftcodeKillExp IL_027E", "iapKillExp IL_0292", "isAutomationActive IL_02A6", "onMapNum IL_02BF", "map3Perks_equipped IL_02CC",
+      "onMapNum IL_02FB", "onMapNum IL_0315", "onMapNum IL_032C", "onMapNum IL_0350", "map7Perks_expGroup3 IL_036F", "wavePerkKillExp IL_03A3",
+      "wavePerkKillExp IL_03C6"
+    ],
+    "ci::bff": [
+      "prestigeBonusExpChance IL_002F", "tournBonusExpChance IL_003C", "isAutomationActive IL_0048", "onMapNum IL_0061", "map3Perks_equipped IL_006E",
+      "onMapNum IL_008D", "map7Perks_expGroup3 IL_00AC", "spellKillExp IL_0156", "spellKillExp IL_0164"
+    ],
+    "ci::bfg": [
+      "researchBonusExpAmt IL_0058", "tournBonusExpAmt IL_0072", "runeBonusExpAmt IL_008C", "bgChalSuperExpProcs IL_00A0",
+      "isAutomationActive IL_00B4", "onMapNum IL_00CD", "map3Perks_equipped IL_00DA", "onMapNum IL_0106", "map7Perks_expGroup3 IL_0125"
+    ],
+    "ci::bfh": [
+      "ultimusUltraExpChance IL_0053", "ticketUltraExpChance IL_0060", "runeUltraExpChance IL_006D", "lbIconMastery6 IL_0085", "onMapNum IL_0095",
+      "map7Perks_expGroup3 IL_00B4", "spellKillExp IL_0114", "spellKillExp IL_0122"
+    ],
+    "ci::bfi": [
+      "ultimusUltraExpAmount IL_002B", "chalUltraExpTrainers IL_003F", "bgChalUltraExpProcs IL_0053", "fontColorChallengeCompleted IL_0067",
+      "onMapNum IL_0082", "map7Perks_expGroup3 IL_00A1"
+    ],
+    "ci::bgb": ["researchBossExp IL_0097", "techBossExp IL_00B1", "masteryBossExp IL_00CB"],
+    "ci::bij": ["onMapNum IL_000B", "map3Perks_equipped IL_0018", "ultimusMimicExp IL_0048", "lbIconTechSupreme3 IL_005C"],
+    "ci::bgl": [
+      "prestigeTrainerExp IL_004D", "techTrainerExp IL_0067", "ultimusTrainerExp IL_0081", "masteryTrainerExp IL_009B", "wavePerkTrainerExp IL_00AF",
+      "wavePerkTrainerExp IL_00D2", "lbIconTech10 IL_00E1", "lbIconTickets6 IL_00F5", "bgChalKillTrainers IL_0109",
+      "fontStyleChallengeCompleted IL_011D"
+    ],
+    "ci::bfj": ["gemsDivineExpChance IL_0011", "tournDivineExpChance IL_001C"],
+    "ci::bfk": ["supTechDivineExpAmount IL_001E"],
+    "ci::bfw": [
+      "prestigeEnergyIncome IL_003C", "prestigeEnergyIncome2 IL_0049", "techEnergyIncome IL_0056", "supTechEnergyIncome2 IL_0063",
+      "tournEnergyIncome IL_0072", "ticketEnergyIncome IL_007F", "ultimusEnergyIncome IL_008C", "ultimusEnergyIncome2 IL_0099",
+      "gemsEnergyIncome IL_00A8", "runeEnergyIncome IL_00B7", "runeEnergyIncome2 IL_00C4", "runeEnergyIncome3 IL_00D3",
+      "runeMasterEnergyIncome4 IL_00E2", "runeMasterEnergyIncome5 IL_00F1", "masteryEnergyIncome IL_0100", "bpEnergyIncome IL_0110",
+      "communityEventEnergyBonus IL_011D", "taskMasterPermEnergy IL_012A", "giftcodeEnergy IL_0137", "chalProducerKills IL_0143",
+      "chalHoldEnergy1 IL_0153", "chalHoldEnergy2 IL_0163", "chalHoldEnergy3 IL_0173", "chalWaveIn20Min IL_0183", "chalEnergySingleRun IL_0193",
+      "chal_highestWave_allMaps_50k IL_01A4", "lbIconGems2 IL_01B5", "lbIconGems4 IL_01C5", "lbIconGems6 IL_01D5", "lbIconGems8 IL_01E5",
+      "lbIconGems10 IL_01F5", "lbIconGems12 IL_0205", "lbIconTokensSupreme3 IL_0216", "lbIconTokensSupreme7 IL_0226",
+      "bgChalHighestWaveMap6a IL_0237", "bgChalHighestWaveMap6b IL_0247", "bgChalPrestige4 IL_0258", "bgChalAchievementStars2 IL_0268",
+      "fontColorChallengeCompleted IL_0278", "fontStyleChallengeCompleted IL_028F", "onMapNum IL_02A6", "map6Perks_equipped IL_02B3",
+      "onMapNum IL_02D2", "map7Perks_energyGroup4 IL_02F1", "wavePerkEnergyIncome IL_0324", "wavePerkEnergyIncome IL_0342", "lbIconGems13 IL_0372",
+      "lbIconGems14 IL_0386", "lbIconMastery7 IL_039A", "bgChal_totalRanks_200k IL_03AE", "fontColorChallengeCompleted IL_03C2",
+      "isAutomationActive IL_03DC", "onMapNum IL_03F5"
+    ],
+    "ci::bfl": [
+      "prestigeBonusEnergyChance IL_002F", "tournBonusEnergyChance IL_003C", "isAutomationActive IL_0048", "onMapNum IL_0061",
+      "map6Perks_equipped IL_006E", "onMapNum IL_008D", "map7Perks_energyGroup4 IL_00AC", "spellKillEnergy IL_00F3", "spellKillEnergy IL_0101"
+    ],
+    "ci::bfm": [
+      "tournBonusEnergyAmt IL_0038", "runeBonusEnergyAmt IL_0052", "chalEnergyFromSkills IL_0066", "bgChalSuperEnergyProcs IL_007A",
+      "isAutomationActive IL_008E", "onMapNum IL_00A7", "map6Perks_equipped IL_00B4", "onMapNum IL_00E0", "map7Perks_energyGroup4 IL_00FF"
+    ],
+    "ci::bfn": [
+      "prestigeUltraEnergyChance IL_0022", "ultimusUltraEnergyChance IL_002F", "tournUltraEnergyChance IL_003C", "runeUltraEnergyChance IL_0049",
+      "lbIconMastery8 IL_0061", "onMapNum IL_0071", "map7Perks_energyGroup4 IL_0090", "spellKillEnergy IL_00F0", "spellKillEnergy IL_00FE"
+    ],
+    "ci::bfo": [
+      "ultimusUltraEnergyAmount IL_002B", "masteryUltraEnergyAmount IL_0045", "bgChalUltraEnergyProcs IL_0059", "fontColorChallengeCompleted IL_006D",
+      "onMapNum IL_0088", "map7Perks_energyGroup4 IL_00A7"
+    ],
+    "ci::bik": [
+      "tournMimicEnergy IL_0011", "ticketMimicEnergy IL_002B", "ultimusMimicEnergy IL_0045", "masteryMimicEnergy IL_005F",
+      "lbIconTechSupreme2 IL_0073"
+    ],
+    "ci::bgh": [
+      "prestigeProducerEnergy IL_0067", "tournProducerEnergy IL_0081", "ultimusProducerEnergy IL_009B", "lbIconTech6 IL_00AF",
+      "lbIconTickets4 IL_00C3", "bgChalKillProducers IL_00D7", "wavePerkProducerEnergy IL_00EB", "wavePerkProducerEnergy IL_010E"
+    ],
+    "ci::bfp": ["ultimusDivineEnergyChance IL_0011", "masteryDivineEnergyChance IL_001C"],
+    "ci::bfq": ["ultimusDivineEnergyAmt IL_001E"],
+    "cl::bks": [
+      "bpDamage IL_007F", "communityEventDamageBonus IL_0095", "taskMasterPermDmg IL_00AB", "researchDmg1 IL_00C6", "researchDmg2 IL_00E9",
+      "researchDmg3 IL_010C", "researchDmg4 IL_012F", "researchDmg5 IL_0152", "researchDmg6 IL_0175", "researchDmg7 IL_0198", "prestigeDmg1 IL_01BB",
+      "prestigeDmg2 IL_01DE", "prestigeDmg3 IL_0201", "prestigeDmg4 IL_0224", "prestigeDmg5 IL_0247", "prestigeDmg6 IL_026A", "prestigeDmg7 IL_028D",
+      "supTechDmg1Bonus IL_02B4", "techDmg1 IL_02CE", "supTechDmg2Bonus IL_02F1", "techDmg2 IL_030B", "supTechDamage3 IL_032A", "tournDmg1 IL_034D",
+      "tournDmg2 IL_0370", "ticketDamage1 IL_0393", "ticketDamage2 IL_03B6", "ticketDamage3 IL_03D9", "ultimusDmg IL_03FC", "ultimusDmg2 IL_041F",
+      "gemsDmg IL_0442", "gemsDmgProgressive IL_045F", "gemsDmgProgressive IL_0471", "gemsDmgProgressive IL_047B", "runeDmg1 IL_04A6",
+      "runeDmg2 IL_04C9", "runeDmg3 IL_04EC", "runeDmg4 IL_050F", "runeDmg5 IL_0532", "runeDmg6 IL_0555", "runeMasterDmg7 IL_0572",
+      "runeMasterDmg7 IL_0584", "runeMasterDmg7 IL_058E", "runeMasterDmg8 IL_05B5", "runeMasterDmg8 IL_05C7", "runeMasterDmg8 IL_05D1",
+      "masteryDamage IL_05FE", "chalHeroLevel1 IL_061B", "chalHeroLevel2 IL_0638", "chalHeroLevel3 IL_0655", "chalMeleeKills IL_0672",
+      "chalBattlepassLevel2 IL_068F", "chalDailyTasksCompleted IL_06AC", "chalHighestKillcount IL_06C9", "chalBattlepassLevel75 IL_06E6",
+      "chalWaveOnlyCommonHeroes IL_0703", "chalWavePerksDamage15 IL_0720", "chal_kills_allMaps_10m IL_073D", "chal_kills_100m_singleHero IL_075A",
+      "lbIconGold2 IL_0777", "lbIconGold4 IL_0794", "lbIconGold6 IL_07B1", "lbIconGold8 IL_07CE", "lbIconGold10 IL_07EB", "lbIconGold12 IL_0808",
+      "lbIconGold14 IL_0825", "lbIconGold16 IL_0842", "lbIconEnergy1 IL_085F", "lbIconEnergy3 IL_087C", "lbIconEnergy5 IL_0899",
+      "lbIconEnergy7 IL_08B6", "lbIconEnergy9 IL_08D3", "lbIconEnergy11 IL_08F0", "lbIconEnergy13 IL_090D", "lbIconEnergy15 IL_092A",
+      "lbIconGems1 IL_0947", "lbIconTourney1 IL_0964", "lbIconTourney3 IL_0981", "lbIconTourney5 IL_099E", "lbIconTourney7 IL_09BB",
+      "lbIconTourney8 IL_09D8", "lbIconTokensSupreme1 IL_09F5", "lbIconTokensSupreme5 IL_0A12", "lbIconMastery1 IL_0A2F", "bgChalTimePlayed IL_0A4C",
+      "bgChalHighestWaveMap5a IL_0A69", "bgChalHighestWaveMap2b IL_0A86", "bgChalPrestige2 IL_0AA3", "bgChalKillBosses IL_0AC0",
+      "bgChalHighestHeroRank3 IL_0ADD", "bgChalHighestHeroRank6 IL_0AFA", "bgChalAllHeroRanks1 IL_0B17", "bgChalAllHeroRanks3 IL_0B34",
+      "bgChalAchievementStars4 IL_0B51", "bgChal_allMeleeHeroes_10mKills IL_0B6E", "fontColorChallengeCompleted IL_0B8B",
+      "fontColorChallengeCompleted IL_0BAE", "fontStyleChallengeCompleted IL_0BD1", "fontStyleChallengeCompleted IL_0BF4",
+      "fontStyleChallengeCompleted IL_0C17", "isAutomationActive IL_0C3B", "giftcodeDamage IL_0C63", "adsWatched IL_0C86", "iapDamage IL_0CA5",
+      "onMapNum IL_0CC4", "map5Perks_equipped IL_0CD1", "onMapNum IL_0D09", "onMapNum IL_0D2C", "map7Perks_dmgGroup1 IL_0D4A", "onMapNum IL_0D8B",
+      "wavePerkDamage IL_0DB6", "wavePerkDamage IL_0DD9"
+    ],
+    "cl::bku": [
+      "researchAttSpeed IL_0038", "researchAttSpeed2 IL_0052", "techAttSpeed IL_006C", "runeAttSpeed IL_0086", "onMapNum IL_009A", "onMapNum IL_00B4",
+      "map5Perks_equipped IL_00C1", "onMapNum IL_00ED", "map7Perks_synergyGroup7 IL_010C", "wavePerkAttSpeed IL_0140", "wavePerkAttSpeed IL_0163"
+    ],
+    "cl::bkz": [
+      "researchCritChance IL_0022", "techCritChance IL_002F", "runeCritChance IL_003C", "ticketCritChance IL_0049", "wavePerkCritChance IL_0055",
+      "wavePerkCritChance IL_0073"
+    ],
+    "cl::blb": [
+      "prestigeCritDmg IL_0031", "techCritDmg IL_004C", "runeCritDmg IL_0067", "ticketCritDamage IL_0082", "wavePerkCritDmg IL_0097",
+      "wavePerkCritDmg IL_00BA"
+    ],
+    "cl::bld": [
+      "prestigeSuperCritChance IL_0022", "tournSuperCritChance IL_002F", "ticketSuperCritChance IL_003C", "gemsSuperCritChance IL_0049",
+      "runeSuperCritChance IL_0056", "isAutomationActive IL_0062", "onMapNum IL_007B", "map5Perks_equipped IL_0088", "onMapNum IL_00A7",
+      "map7Perks_dmgGroup1 IL_00C5"
+    ],
+    "cl::blf": [
+      "researchSuperCritDmg IL_0031", "tournSuperCritDmg IL_004C", "ticketSuperCritDamage IL_0067", "gemsSuperCritDmg IL_0082",
+      "runeSuperCritDmg IL_009D", "isAutomationActive IL_00B2", "onMapNum IL_00CC", "map5Perks_equipped IL_00D9", "onMapNum IL_0106",
+      "map7Perks_dmgGroup1 IL_0124"
+    ],
+    "cl::blh": [
+      "ultimusUltraCritChance IL_0022", "runeUltraCritChance IL_002F", "lbIconMastery2 IL_0047", "chalKills25mSingleHero IL_0057", "onMapNum IL_0068",
+      "map7Perks_dmgGroup1 IL_0086"
+    ],
+    "cl::blj": [
+      "ultimusUltraCritDamage IL_0031", "runeUltraCritDmg IL_004C", "masteryUltraCritDmg IL_0067", "fontColorChallengeCompleted IL_007C",
+      "onMapNum IL_009B", "map7Perks_dmgGroup1 IL_00B9"
+    ],
+    "cl::blp": ["prestigeBossDmg IL_001A", "techBossDmg IL_0032"],
+    "cl::blq": ["ticketUltraBossDmg IL_005A"],
+    "cl::bll": ["researchDivineCritChance IL_0011"],
+    "cl::bln": ["prestigeDivineCritDmg IL_001F", "ultimusDivineCritDmg IL_0038"],
+    "ci::bih": [
+      "ultimusBossChestSpawnChance IL_0008", "masteryBossChestSpawnChance IL_0017", "runeMasterMimicChance IL_0026", "lbIconTech16 IL_0032",
+      "onMapNum IL_0045", "map3Perks_equipped IL_0052", "onMapNum IL_0071", "map7Perks_bossGroup5 IL_0090"
+    ],
+    "ci::big": [
+      "ultimusExtraBossChance IL_0008", "ticketExtraBossChance IL_0017", "masteryBossExtraChance IL_0024", "onMapNum IL_0032",
+      "map3Perks_equipped IL_003F"
+    ],
+    "ci::bet": ["masteryEnemySpawnSpeed IL_0011", "onMapNum IL_0025", "map4Perks_equipped IL_0032"],
+    "ci::bes": ["onMapNum IL_000B", "map2Perks_equipped IL_0018", "bgChalHighestWaveMap2a IL_0050"],
+    "ci::bif": ["researchTowerLives IL_0006", "ticketTowerLives IL_0011"],
+    "ci::bgc": [
+      "tournHoarderSpawns IL_0008", "runeHoarderSpawns IL_0015", "ultimusHoarderSpawns IL_0022", "wavePerkHoarderSpawns IL_002E",
+      "wavePerkHoarderSpawns IL_004C", "lbIconTourney2 IL_005F"
+    ],
+    "ci::bge": ["researchHoarderCd IL_0011", "ultimusHoarderCd IL_002B", "lbIconTech4 IL_003F"],
+    "ci::bgf": ["prestigeGoldenGoblinChance IL_0006", "ticketGoldenGoblin IL_0011", "ultimusGoblinGoldenChance IL_001E", "supTechGoldenGoblinChance IL_0029"],
+    "ci::bgg": [
+      "tournProducerSpawns IL_0008", "runeProducerSpawns IL_0015", "ultimusProducerSpawns IL_0022", "onMapNum IL_002E", "map6Perks_equipped IL_003B",
+      "wavePerkProducerSpawns IL_0058", "wavePerkProducerSpawns IL_0076", "lbIconTourney4 IL_0089"
+    ],
+    "ci::bgi": ["researchProducerCd IL_0011", "ultimusProducerCd IL_002B", "onMapNum IL_003F", "map6Perks_equipped IL_004C", "lbIconTech8 IL_0076"],
+    "ci::bgj": [
+      "prestigeGoldenProducerChance IL_0008", "ticketGoldenProducer IL_0015", "ultimusProducerGoldenChance IL_0022",
+      "supTechGoldenProducerChance IL_002F", "onMapNum IL_003B", "map6Perks_equipped IL_0048"
+    ],
+    "ci::bgk": ["wavePerkTrainerSpawns IL_0007", "wavePerkTrainerSpawns IL_0025", "onMapNum IL_0038", "map3Perks_equipped IL_0045"],
+    "ci::bgm": ["researchTrainerCd IL_0011", "runeTrainerCd IL_002B", "ultimusTrainerCd IL_0045"],
+    "ci::bgn": ["prestigeGoldenTrainerChance IL_0006", "ticketGoldenTrainer IL_0011", "ultimusTrainerGoldenChance IL_001C", "supTechGoldenTrainerChance IL_0027"],
+    "cf::bba": [
+      "isAutomationActive IL_0079", "functionEffectDamageLevel IL_009C", "functionEffectDamageLevel IL_00B5", "functionEffectGoldLevel IL_0110",
+      "functionEffectGoldLevel IL_0129", "functionEffectEnergyLevel IL_0184", "functionEffectEnergyLevel IL_019D", "functionEffectExpLevel IL_01F7",
+      "functionEffectExpLevel IL_0211"
+    ]
+  }
+}

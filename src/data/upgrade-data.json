@@ -1,0 +1,4598 @@
+{
+  "source": {
+    "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+    "steamBuildId": "27529388",
+    "unityVersion": "6000.3.28f1",
+    "label": "v17.1"
+  },
+  "icons": {
+    "gold": "icons/gold.webp",
+    "energyPrice": "icons/energyPrice.webp",
+    "gems": "icons/gems.webp",
+    "prestige": "icons/prestige.webp",
+    "tech": "icons/tech.webp",
+    "techSupreme": "icons/techSupreme.webp",
+    "tournament": "icons/tournament.webp",
+    "tickets": "icons/tickets.webp",
+    "tokenBlue": "icons/tokenBlue.webp",
+    "tokenRed": "icons/tokenRed.webp",
+    "tokenGreen": "icons/tokenGreen.webp",
+    "tokenSupreme": "icons/tokenSupreme.webp",
+    "mastery": "icons/mastery.webp"
+  },
+  "trees": {
+    "research": {
+      "cells": [
+        {
+          "cell": "att speed",
+          "upgrade": "att speed",
+          "upgradeNum": 1,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 10,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "att speed 2",
+          "upgrade": "att speed",
+          "upgradeNum": 2,
+          "statAmt": 3,
+          "maxLevel": 10,
+          "baseCost": 249999998976,
+          "multCost": 3,
+          "waveReq": 25000,
+          "extra": {}
+        },
+        {
+          "cell": "bonus exp amt",
+          "upgrade": "super exp amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 300,
+          "multCost": 3,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "bonus gold amt",
+          "upgrade": "super gold amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 300,
+          "multCost": 3,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "boss exp",
+          "upgrade": "boss exp",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": 2,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "crit chance",
+          "upgrade": "crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 25,
+          "baseCost": 15,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage (7)",
+          "upgrade": "damage",
+          "upgradeNum": 7,
+          "statAmt": 125,
+          "maxLevel": 999999,
+          "baseCost": 2.4999998905058816e+24,
+          "multCost": 4,
+          "waveReq": 75000,
+          "extra": {}
+        },
+        {
+          "cell": "damage 1",
+          "upgrade": "damage",
+          "upgradeNum": 1,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage 2",
+          "upgrade": "damage",
+          "upgradeNum": 2,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 75,
+          "multCost": 1,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "damage 3",
+          "upgrade": "damage",
+          "upgradeNum": 3,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 1000,
+          "multCost": 1,
+          "waveReq": 750,
+          "extra": {}
+        },
+        {
+          "cell": "damage 4",
+          "upgrade": "damage",
+          "upgradeNum": 4,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 10000,
+          "multCost": 1,
+          "waveReq": 1500,
+          "extra": {}
+        },
+        {
+          "cell": "damage 5",
+          "upgrade": "damage",
+          "upgradeNum": 5,
+          "statAmt": 75,
+          "maxLevel": 999999,
+          "baseCost": 100000,
+          "multCost": 1,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "damage 6",
+          "upgrade": "damage",
+          "upgradeNum": 6,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 1500000026624,
+          "multCost": 3,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "divine crit chance",
+          "upgrade": "divine crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 7.500000103863209e+23,
+          "multCost": 8,
+          "waveReq": 70000,
+          "extra": {}
+        },
+        {
+          "cell": "enemy hp",
+          "upgrade": "enemy hp",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 25,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "exp",
+          "upgrade": "rank exp",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 999999,
+          "baseCost": 25,
+          "multCost": 1.600000023841858,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "exp (%)",
+          "upgrade": "rank exp (%)",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 999999,
+          "baseCost": 25000000094208,
+          "multCost": 4,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "game speed",
+          "upgrade": "game speed",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 1,
+          "baseCost": 50000,
+          "multCost": 5,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "gold 1",
+          "upgrade": "gold drop",
+          "upgradeNum": 1,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "gold 2",
+          "upgrade": "gold drop",
+          "upgradeNum": 2,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 75,
+          "multCost": 1,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "gold 3",
+          "upgrade": "gold drop",
+          "upgradeNum": 3,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 1000,
+          "multCost": 1,
+          "waveReq": 750,
+          "extra": {}
+        },
+        {
+          "cell": "gold 4",
+          "upgrade": "gold drop",
+          "upgradeNum": 4,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 10000,
+          "multCost": 1,
+          "waveReq": 1500,
+          "extra": {}
+        },
+        {
+          "cell": "gold 5",
+          "upgrade": "gold drop",
+          "upgradeNum": 5,
+          "statAmt": 75,
+          "maxLevel": 999999,
+          "baseCost": 100000,
+          "multCost": 1,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "gold 6",
+          "upgrade": "gold drop",
+          "upgradeNum": 6,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 1500000026624,
+          "multCost": 3,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "hoarder cd",
+          "upgrade": "hoarder cooldown",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 25,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "mimic gold",
+          "upgrade": "mimic chest gold",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 25000000094208,
+          "multCost": 2,
+          "waveReq": 35000,
+          "extra": {}
+        },
+        {
+          "cell": "mimic prestige pts",
+          "upgrade": "mimic chest prestige pts",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 2500000068141056,
+          "multCost": 2,
+          "waveReq": 45000,
+          "extra": {}
+        },
+        {
+          "cell": "pp (6)",
+          "upgrade": "prestige power",
+          "upgradeNum": 6,
+          "statAmt": 125,
+          "maxLevel": 999999,
+          "baseCost": 7.499999833647231e+22,
+          "multCost": 4,
+          "waveReq": 65000,
+          "extra": {}
+        },
+        {
+          "cell": "pp 1",
+          "upgrade": "prestige power",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 10,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "pp 2",
+          "upgrade": "prestige power",
+          "upgradeNum": 2,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 150,
+          "multCost": 1,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "pp 3",
+          "upgrade": "prestige power",
+          "upgradeNum": 3,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 2500,
+          "multCost": 1,
+          "waveReq": 750,
+          "extra": {}
+        },
+        {
+          "cell": "pp 4",
+          "upgrade": "prestige power",
+          "upgradeNum": 4,
+          "statAmt": 75,
+          "maxLevel": 999999,
+          "baseCost": 40000,
+          "multCost": 1,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "pp 5",
+          "upgrade": "prestige power",
+          "upgradeNum": 5,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 24999999488,
+          "multCost": 3,
+          "waveReq": 25000,
+          "extra": {}
+        },
+        {
+          "cell": "producer cd",
+          "upgrade": "producer cooldown",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 100,
+          "multCost": 3,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "rune rarity",
+          "upgrade": "runes rarity",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 25,
+          "baseCost": 2499999956992,
+          "multCost": 3,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "shadow/alien hp reduction",
+          "upgrade": "shadow alien hp reduction",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 10000,
+          "multCost": 3,
+          "waveReq": 1000,
+          "extra": {}
+        },
+        {
+          "cell": "skill duration",
+          "upgrade": "skill duration",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 100,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "spell duration",
+          "upgrade": "spell duration",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 100,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "super crit dmg",
+          "upgrade": "super crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 125,
+          "multCost": 4,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "synergy bonus",
+          "upgrade": "synergy effect",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 250,
+          "multCost": 5,
+          "waveReq": 400,
+          "extra": {}
+        },
+        {
+          "cell": "tower lives",
+          "upgrade": "tower lives",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1000,
+          "multCost": 8,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "trainer cd",
+          "upgrade": "trainer cooldown",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 1000,
+          "multCost": 3,
+          "waveReq": 500,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus max spawns",
+          "upgrade": "ultimus max spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 7500000204423168,
+          "multCost": 2,
+          "waveReq": 35000,
+          "extra": {}
+        },
+        {
+          "cell": "unlock wave perks",
+          "upgrade": "wave perk unlock",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 1,
+          "baseCost": 10000000,
+          "multCost": 1,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "wave perk waves",
+          "upgrade": "wave perk waves",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 15000000,
+          "multCost": 1,
+          "waveReq": 8000,
+          "extra": {}
+        }
+      ]
+    },
+    "prestige": {
+      "cells": [
+        {
+          "cell": "2x tech chance",
+          "upgrade": "2x tech drop chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1e+45,
+          "multCost": 12,
+          "waveReq": 30000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "2x ultimus token chance",
+          "upgrade": "2x ultimus tokens chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1e+28,
+          "multCost": 5,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "battlepass exp",
+          "upgrade": "battlepass exp",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 75000000,
+          "multCost": 4,
+          "waveReq": 500,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "bonus energy chance",
+          "upgrade": "super energy chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 500000,
+          "multCost": 5,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "bonus exp chance",
+          "upgrade": "super exp chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 15000,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "bonus gold chance",
+          "upgrade": "super gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 10000,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "boss damage",
+          "upgrade": "boss dmg",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 250000,
+          "multCost": 2,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "boss gold",
+          "upgrade": "boss gold",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 250000,
+          "multCost": 2,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "crit dmg",
+          "upgrade": "crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 10000,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 1",
+          "upgrade": "damage",
+          "upgradeNum": 1,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 500,
+          "multCost": 1.100000023841858,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 2",
+          "upgrade": "damage",
+          "upgradeNum": 2,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 100000,
+          "multCost": 1.2000000476837158,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 3",
+          "upgrade": "damage",
+          "upgradeNum": 3,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 2000000000,
+          "multCost": 1.2999999523162842,
+          "waveReq": 1000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 4",
+          "upgrade": "damage",
+          "upgradeNum": 4,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 5000000000000,
+          "multCost": 1.399999976158142,
+          "waveReq": 2500,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 5",
+          "upgrade": "damage",
+          "upgradeNum": 5,
+          "statAmt": 75,
+          "maxLevel": 999999,
+          "baseCost": 100000000000000000,
+          "multCost": 1.5,
+          "waveReq": 5000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 6",
+          "upgrade": "damage",
+          "upgradeNum": 6,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 1e+28,
+          "multCost": 3,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "damage 7",
+          "upgrade": "damage",
+          "upgradeNum": 7,
+          "statAmt": 125,
+          "maxLevel": 999,
+          "baseCost": 1e+52,
+          "multCost": 2,
+          "waveReq": 35000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "divine crit dmg",
+          "upgrade": "divine crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 4e+84,
+          "multCost": 64,
+          "waveReq": 70000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": 1,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 5000,
+          "multCost": 6,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "energy income 2",
+          "upgrade": "energy income",
+          "upgradeNum": 2,
+          "statAmt": 1,
+          "maxLevel": 999,
+          "baseCost": 1e+40,
+          "multCost": 8,
+          "waveReq": 20000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "game speed",
+          "upgrade": "game speed",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 1,
+          "baseCost": 416.667,
+          "multCost": 1,
+          "waveReq": 100,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold (8)",
+          "upgrade": "gold drop",
+          "upgradeNum": 8,
+          "statAmt": 150,
+          "maxLevel": 999,
+          "baseCost": 7.5e+86,
+          "multCost": 4,
+          "waveReq": 75000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "gold 1",
+          "upgrade": "gold drop",
+          "upgradeNum": 1,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 500,
+          "multCost": 1.100000023841858,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold 2",
+          "upgrade": "gold drop",
+          "upgradeNum": 2,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 100000,
+          "multCost": 1.2000000476837158,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold 3",
+          "upgrade": "gold drop",
+          "upgradeNum": 3,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 2000000000,
+          "multCost": 1.2999999523162842,
+          "waveReq": 1000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold 4",
+          "upgrade": "gold drop",
+          "upgradeNum": 4,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 5000000000000,
+          "multCost": 1.399999976158142,
+          "waveReq": 2500,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold 5",
+          "upgrade": "gold drop",
+          "upgradeNum": 5,
+          "statAmt": 75,
+          "maxLevel": 999999,
+          "baseCost": 100000000000000000,
+          "multCost": 1.5,
+          "waveReq": 5000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold 6",
+          "upgrade": "gold drop",
+          "upgradeNum": 6,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 1e+24,
+          "multCost": 2,
+          "waveReq": 8000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "gold 7",
+          "upgrade": "gold drop",
+          "upgradeNum": 7,
+          "statAmt": 125,
+          "maxLevel": 999,
+          "baseCost": 1e+52,
+          "multCost": 2,
+          "waveReq": 35000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "golden goblins",
+          "upgrade": "hoarder golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1e+64,
+          "multCost": 8,
+          "waveReq": 45000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "golden producers",
+          "upgrade": "producer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1e+64,
+          "multCost": 11,
+          "waveReq": 45000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "golden trainers",
+          "upgrade": "trainer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1e+64,
+          "multCost": 14,
+          "waveReq": 45000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "hoarder gold",
+          "upgrade": "hoarder gold",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 5000,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "kill exp",
+          "upgrade": "rank exp",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 999999,
+          "baseCost": 1500,
+          "multCost": 6,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "kill exp (%)",
+          "upgrade": "rank exp (%)",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 999,
+          "baseCost": 1e+40,
+          "multCost": 10,
+          "waveReq": 20000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "mastery power",
+          "upgrade": "mastery skill power",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1e+72,
+          "multCost": 8,
+          "waveReq": 50000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 1
+          }
+        },
+        {
+          "cell": "max ultimus spawns",
+          "upgrade": "ultimus max spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 3,
+          "baseCost": 100000000000000000000,
+          "multCost": 8,
+          "waveReq": 6000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "mimic gold",
+          "upgrade": "mimic chest gold",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 2.5e+67,
+          "multCost": 8,
+          "waveReq": 50000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "producer energy",
+          "upgrade": "producer energy",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 20,
+          "baseCost": 25000,
+          "multCost": 3,
+          "waveReq": 125,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "range",
+          "upgrade": "range",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 5000,
+          "multCost": 5,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "rune rarity",
+          "upgrade": "runes rarity",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 15000,
+          "multCost": 4,
+          "waveReq": 125,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "skill cd",
+          "upgrade": "skill cd",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 15,
+          "baseCost": 2500,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "skill power",
+          "upgrade": "skill power",
+          "upgradeNum": 1,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 500000,
+          "multCost": 6,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "skill power 2",
+          "upgrade": "skill power",
+          "upgradeNum": 2,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 1e+42,
+          "multCost": 12,
+          "waveReq": 25000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "spell cd",
+          "upgrade": "spell cd",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 15,
+          "baseCost": 5000,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "super crit chance",
+          "upgrade": "super crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 30000,
+          "multCost": 5,
+          "waveReq": 0,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "synergy bonus",
+          "upgrade": "synergy effect",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 5,
+          "baseCost": 1000000000000000000,
+          "multCost": 36,
+          "waveReq": 5000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "tech scrolls",
+          "upgrade": "tech reward",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 25000000000,
+          "multCost": 5,
+          "waveReq": 1000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "trainer exp",
+          "upgrade": "trainer exp",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 100000,
+          "multCost": 3,
+          "waveReq": 250,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultimus tokens",
+          "upgrade": "ultimus reward",
+          "upgradeNum": 0,
+          "statAmt": 15,
+          "maxLevel": 10,
+          "baseCost": 1e+56,
+          "multCost": 15,
+          "waveReq": 40000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultra crit chance on ads",
+          "upgrade": "ad bonus ultra crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1e+29,
+          "multCost": 8,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultra crit dmg on ads",
+          "upgrade": "ad bonus ultra crit damage",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 1e+28,
+          "multCost": 6,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultra energy chance",
+          "upgrade": "ultra energy chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1e+56,
+          "multCost": 15,
+          "waveReq": 40000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultra gold amount on ads",
+          "upgrade": "ad bonus ultra gold amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 1e+28,
+          "multCost": 6,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultra gold chance",
+          "upgrade": "ultra gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1e+45,
+          "multCost": 12,
+          "waveReq": 30000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "ultra gold chance on ads",
+          "upgrade": "ad bonus ultra gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1e+29,
+          "multCost": 8,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        },
+        {
+          "cell": "video ad bonus",
+          "upgrade": "ad reward",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 1e+30,
+          "multCost": 8,
+          "waveReq": 10000,
+          "extra": {
+            "overrideFormulaEndGameUpgrade": 0
+          }
+        }
+      ]
+    },
+    "tech": {
+      "cells": [
+        {
+          "cell": "att speed",
+          "upgrade": "att speed",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "enemy hp",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "boss dmg",
+          "upgrade": "boss dmg",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "crit dmg",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "boss exp",
+          "upgrade": "boss exp",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "trainer exp",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "boss gold",
+          "upgrade": "boss gold",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "hoarder gold",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "crit chance",
+          "upgrade": "crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 25,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "enemy hp",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "crit dmg",
+          "upgrade": "crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 15,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "crit chance",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "damage 1",
+          "upgrade": "damage",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": null,
+            "prevReqLevel1": 0,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "damage 2",
+          "upgrade": "damage",
+          "upgradeNum": 2,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 50,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "rune rarity",
+            "prevReqLevel1": 3,
+            "prevReqCell2": "boss dmg",
+            "prevReqLevel2": 3,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "divine gold chance",
+          "upgrade": "divine gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 50000,
+          "multCost": 1,
+          "waveReq": 70000,
+          "extra": {
+            "prevReqCell1": "wave perk rerolls",
+            "prevReqLevel1": 5,
+            "prevReqCell2": "supreme shards",
+            "prevReqLevel2": 2,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "enemy hp",
+          "upgrade": "enemy hp",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 15,
+          "baseCost": 2,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "damage 1",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": 1,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 50,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "spell duration",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "game speed",
+          "upgrade": "game speed",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 1,
+          "baseCost": 500,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "damage 2",
+            "prevReqLevel1": 2,
+            "prevReqCell2": "energy income",
+            "prevReqLevel2": 2,
+            "prevReqCell3": "gold 2",
+            "prevReqLevel3": 2,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "gold 2",
+          "upgrade": "gold drop",
+          "upgradeNum": 2,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 50,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "boss gold",
+            "prevReqLevel1": 3,
+            "prevReqCell2": "boss exp",
+            "prevReqLevel2": 3,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "hoarder gold",
+          "upgrade": "hoarder gold",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 4,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "prestige points",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "kill exp",
+          "upgrade": "rank exp",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 99999,
+          "baseCost": 4,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "kill gold 1",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "kill gold 1",
+          "upgrade": "gold drop",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 2,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "damage 1",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "prestige points",
+          "upgrade": "prestige power",
+          "upgradeNum": 1,
+          "statAmt": 15,
+          "maxLevel": 999999,
+          "baseCost": 4,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "kill gold 1",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "range",
+          "upgrade": "range",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "att speed",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "rune rarity",
+          "upgrade": "runes rarity",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "range",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "skill cd",
+          "upgrade": "skill cd",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 15,
+          "baseCost": 2,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "damage 1",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "skill duration",
+          "upgrade": "skill duration",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "spell cd",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "spell cd",
+          "upgrade": "spell cd",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 15,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "skill cd",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "spell duration",
+          "upgrade": "spell duration",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "skill duration",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "supreme shards",
+          "upgrade": "supreme shadow spawn chance",
+          "upgradeNum": 0,
+          "statAmt": 25,
+          "maxLevel": 2,
+          "baseCost": 35000,
+          "multCost": 1,
+          "waveReq": 15000,
+          "extra": {
+            "prevReqCell1": "synergy bonus",
+            "prevReqLevel1": 4,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "synergy bonus",
+          "upgrade": "synergy effect",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1000,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "game speed",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "trainer exp",
+          "upgrade": "trainer exp",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 4,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "kill exp",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        },
+        {
+          "cell": "wave perk rerolls",
+          "upgrade": "wave perk rerolls",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 3000,
+          "multCost": 1,
+          "waveReq": 8000,
+          "extra": {
+            "prevReqCell1": "synergy bonus",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 0
+          }
+        }
+      ]
+    },
+    "supremeTech": {
+      "cells": [
+        {
+          "cell": "boss exp max level",
+          "upgrade": "sup tech boss exp max level",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "sup trainer chance",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "boss gold max level",
+          "upgrade": "sup tech boss gold max level",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 2,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "sup goblin chance",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "boss rush waves",
+          "upgrade": "boss rush skipped waves",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 8,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "intro skip prestige",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "crit dmg max lvl",
+          "upgrade": "sup tech crit dmg max",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "enemy hp max level",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "divine exp amount",
+          "upgrade": "divine exp amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": 1,
+          "waveReq": 70000,
+          "extra": {
+            "prevReqCell1": "milestone bonus",
+            "prevReqLevel1": 10,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "dmg 1 bonus",
+          "upgrade": "sup tech dmg1 bonus",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": null,
+            "prevReqLevel1": 0,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "dmg 2 bonus",
+          "upgrade": "sup tech dmg2 bonus",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "crit dmg max lvl",
+            "prevReqLevel1": 5,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "dmg 3",
+          "upgrade": "damage",
+          "upgradeNum": 3,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "boss exp max level",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "enemy hp max level",
+          "upgrade": "sup tech enemy hp max",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "kill exp bonus",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": 2,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "sup producer chance",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "gold 1 bonus",
+          "upgrade": "sup tech gold1 bonus",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "dmg 1 bonus",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "gold 2 bonus",
+          "upgrade": "sup tech gold2 bonus",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "dmg 2 bonus",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "gold 3",
+          "upgrade": "gold drop",
+          "upgradeNum": 3,
+          "statAmt": 100,
+          "maxLevel": 999999,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "dmg 3",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "increase enemy weakness",
+          "upgrade": "increase enemy weakness",
+          "upgradeNum": 0,
+          "statAmt": 100,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "reduce enemy shield",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "intro skip prestige",
+          "upgrade": "prestige intro skip",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 5,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "tournament trophies",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "kill exp bonus",
+          "upgrade": "sup tech exp 1 bonus",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 50,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "prestige 1 bonus",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "milestone bonus",
+          "upgrade": "milestone effect",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 15,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "gold 2 bonus",
+            "prevReqLevel1": 1,
+            "prevReqCell2": "gold 3",
+            "prevReqLevel2": 1,
+            "prevReqCell3": "boss rush waves",
+            "prevReqLevel3": 1,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "prestige 1 bonus",
+          "upgrade": "sup tech prestige1 bonus",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "gold 1 bonus",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "prestige 2",
+          "upgrade": "prestige power",
+          "upgradeNum": 2,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": null,
+            "prevReqLevel1": 0,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "progressive exp",
+          "upgrade": "rank exp (progressive)",
+          "upgradeNum": 0,
+          "statAmt": 100,
+          "maxLevel": 999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "increase enemy weakness",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "reduce enemy shield",
+          "upgrade": "reduce enemy shield",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 5,
+          "baseCost": 2,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "prestige 2",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "sup goblin chance",
+          "upgrade": "hoarder golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": null,
+            "prevReqLevel1": 0,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "sup producer chance",
+          "upgrade": "producer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "boss gold max level",
+            "prevReqLevel1": 2,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "sup trainer chance",
+          "upgrade": "trainer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "energy income",
+            "prevReqLevel1": 1,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "tournament trophies",
+          "upgrade": "tournament trophies",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "ultimus drop",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        },
+        {
+          "cell": "ultimus drop",
+          "upgrade": "ultimus reward",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {
+            "prevReqCell1": "progressive exp",
+            "prevReqLevel1": 3,
+            "prevReqCell2": null,
+            "prevReqLevel2": 0,
+            "prevReqCell3": null,
+            "prevReqLevel3": 0,
+            "isSupremeCell": 1
+          }
+        }
+      ]
+    },
+    "tournament": {
+      "cells": [
+        {
+          "cell": "battlepass exp",
+          "upgrade": "battlepass exp",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 2500,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "bonus energy amt",
+          "upgrade": "super energy amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 2500,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "bonus energy chance",
+          "upgrade": "super energy chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 750,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "bonus exp amt",
+          "upgrade": "super exp amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 2000,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "bonus exp chance",
+          "upgrade": "super exp chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 500,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "bonus gold amt",
+          "upgrade": "super gold amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 1500,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "bonus gold chance",
+          "upgrade": "super gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 400,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage 1",
+          "upgrade": "damage",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 50,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage 2",
+          "upgrade": "damage",
+          "upgradeNum": 2,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 1500,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "divine exp chance",
+          "upgrade": "divine exp chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 20000000,
+          "multCost": 1,
+          "waveReq": 70000,
+          "extra": {}
+        },
+        {
+          "cell": "enemy hp skip chance",
+          "upgrade": "enemy hp skip chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 1500000,
+          "multCost": 1,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1250,
+          "multCost": 5,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "hoarder spawns",
+          "upgrade": "hoarder num spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 3,
+          "baseCost": 1500,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "kill exp",
+          "upgrade": "rank exp",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 999999,
+          "baseCost": 100,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "kill exp (progressive)",
+          "upgrade": "rank exp (progressive)",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 4999,
+          "baseCost": 100000,
+          "multCost": 1,
+          "waveReq": 10000,
+          "extra": {}
+        },
+        {
+          "cell": "kill gold 1",
+          "upgrade": "gold drop",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 999999,
+          "baseCost": 50,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "kill gold 2",
+          "upgrade": "gold drop",
+          "upgradeNum": 2,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 1500,
+          "multCost": 1,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "max boss rush wave",
+          "upgrade": "boss rush max wave",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 7500,
+          "multCost": 1,
+          "waveReq": 1500,
+          "extra": {}
+        },
+        {
+          "cell": "milestone effect",
+          "upgrade": "milestone effect",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 5,
+          "baseCost": 35000,
+          "multCost": 3,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "mimic energy",
+          "upgrade": "mimic chest energy",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 3000000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {}
+        },
+        {
+          "cell": "producer energy",
+          "upgrade": "producer energy",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 2500,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "producer spawns",
+          "upgrade": "producer num spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 4000,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "rune rarity",
+          "upgrade": "runes rarity",
+          "upgradeNum": 0,
+          "statAmt": 20,
+          "maxLevel": 10,
+          "baseCost": 3000000,
+          "multCost": 1,
+          "waveReq": 45000,
+          "extra": {}
+        },
+        {
+          "cell": "runemaster spawns",
+          "upgrade": "runemaster spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 25000000,
+          "multCost": 1,
+          "waveReq": 65000,
+          "extra": {}
+        },
+        {
+          "cell": "shadow alien hp reduction",
+          "upgrade": "shadow alien hp reduction",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 15000,
+          "multCost": 2,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "shadow runes",
+          "upgrade": "runes reward",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 4000000,
+          "multCost": 1,
+          "waveReq": 45000,
+          "extra": {}
+        },
+        {
+          "cell": "skill power",
+          "upgrade": "skill power",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 2500,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "spell duration",
+          "upgrade": "spell duration",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 12,
+          "baseCost": 2500,
+          "multCost": 3,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "super crit chance",
+          "upgrade": "super crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 1250,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "super crit dmg",
+          "upgrade": "super crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 1250,
+          "multCost": 2,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "supreme alien spawn chance",
+          "upgrade": "supreme alien spawn chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 2500000,
+          "multCost": 2,
+          "waveReq": 25000,
+          "extra": {}
+        },
+        {
+          "cell": "supreme shadow spawn chance",
+          "upgrade": "supreme shadow spawn chance",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 1000000,
+          "multCost": 1,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "tech reward",
+          "upgrade": "tech reward",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 5000,
+          "multCost": 4,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus cd",
+          "upgrade": "ultimus cooldown",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 25000,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus max spawns",
+          "upgrade": "ultimus max spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 7,
+          "baseCost": 1000000,
+          "multCost": 2,
+          "waveReq": 15000,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus rewards",
+          "upgrade": "ultimus reward",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 25000,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "ultra energy chance",
+          "upgrade": "ultra energy chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 500000,
+          "multCost": 1,
+          "waveReq": 15000,
+          "extra": {}
+        },
+        {
+          "cell": "wave perk effects",
+          "upgrade": "wave perk effect",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 500000,
+          "multCost": 1,
+          "waveReq": 12000,
+          "extra": {}
+        },
+        {
+          "cell": "workshop cooldown",
+          "upgrade": "automation workshop cooldown",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 7500,
+          "multCost": 3,
+          "waveReq": 1500,
+          "extra": {}
+        }
+      ]
+    },
+    "weekly": {
+      "cells": [
+        {
+          "cell": "2x supreme runes chance",
+          "upgrade": "2x supreme runes chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 450,
+          "multCost": null,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "crit chance",
+          "upgrade": "crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 15,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "crit damage",
+          "upgrade": "crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 10,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage 1",
+          "upgrade": "damage",
+          "upgradeNum": 1,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 5,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage 2",
+          "upgrade": "damage",
+          "upgradeNum": 2,
+          "statAmt": 350,
+          "maxLevel": 999999,
+          "baseCost": 300,
+          "multCost": null,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "damage 3",
+          "upgrade": "damage",
+          "upgradeNum": 3,
+          "statAmt": 1250,
+          "maxLevel": 999999,
+          "baseCost": 1000,
+          "multCost": null,
+          "waveReq": 10000,
+          "extra": {}
+        },
+        {
+          "cell": "divine gold amount",
+          "upgrade": "divine gold amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1500,
+          "multCost": null,
+          "waveReq": 70000,
+          "extra": {}
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 150,
+          "multCost": null,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "exp 1",
+          "upgrade": "rank exp (progressive)",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 999,
+          "baseCost": 30,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "exp 2",
+          "upgrade": "rank exp (%)",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 25,
+          "baseCost": 300,
+          "multCost": null,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "extra boss chance",
+          "upgrade": "extra boss chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": null,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "free hero level",
+          "upgrade": "hero level free chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 450,
+          "multCost": null,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "gold 1",
+          "upgrade": "gold drop",
+          "upgradeNum": 1,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 5,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "gold 2",
+          "upgrade": "gold drop",
+          "upgradeNum": 2,
+          "statAmt": 350,
+          "maxLevel": 999999,
+          "baseCost": 300,
+          "multCost": null,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "gold 3",
+          "upgrade": "gold drop",
+          "upgradeNum": 3,
+          "statAmt": 1250,
+          "maxLevel": 999999,
+          "baseCost": 1000,
+          "multCost": null,
+          "waveReq": 10000,
+          "extra": {}
+        },
+        {
+          "cell": "golden goblin",
+          "upgrade": "hoarder golden chance",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "golden power mage",
+          "upgrade": "producer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "golden trainer",
+          "upgrade": "trainer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "instant skill cd",
+          "upgrade": "skill cd instant chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "instant spell cd",
+          "upgrade": "spell cd instant chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 100,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "max boss rush",
+          "upgrade": "boss rush max wave",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 150,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "mimic energy",
+          "upgrade": "mimic chest energy",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 30000,
+          "extra": {}
+        },
+        {
+          "cell": "reduce level cost",
+          "upgrade": "hero level cost",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 25,
+          "baseCost": 75,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "runemaster spawns",
+          "upgrade": "runemaster spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 3,
+          "baseCost": 2500,
+          "multCost": null,
+          "waveReq": 55000,
+          "extra": {}
+        },
+        {
+          "cell": "shadow alien hp scaling",
+          "upgrade": "shadow alien hp scaling",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 125,
+          "multCost": null,
+          "waveReq": 4000,
+          "extra": {}
+        },
+        {
+          "cell": "skill immune limit",
+          "upgrade": "enemy skill immune limit",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 300,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "skill power",
+          "upgrade": "skill power",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 5,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 15000,
+          "extra": {}
+        },
+        {
+          "cell": "super crit chance",
+          "upgrade": "super crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": null,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "super crit damage",
+          "upgrade": "super crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 50,
+          "multCost": null,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "super gold amount",
+          "upgrade": "super gold amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 50,
+          "multCost": null,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "super gold chance",
+          "upgrade": "super gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": null,
+          "waveReq": 2500,
+          "extra": {}
+        },
+        {
+          "cell": "supreme alien spawn chance",
+          "upgrade": "supreme alien spawn chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 1000,
+          "multCost": null,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "tower lives",
+          "upgrade": "tower lives",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 25,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus max spawns",
+          "upgrade": "ultimus max spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 200,
+          "multCost": null,
+          "waveReq": 10000,
+          "extra": {}
+        },
+        {
+          "cell": "ultra boss dmg",
+          "upgrade": "ultra boss dmg",
+          "upgradeNum": 0,
+          "statAmt": 50,
+          "maxLevel": 10,
+          "baseCost": 300,
+          "multCost": null,
+          "waveReq": 35000,
+          "extra": {}
+        },
+        {
+          "cell": "ultra exp chance",
+          "upgrade": "ultra exp chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 300,
+          "multCost": null,
+          "waveReq": 15000,
+          "extra": {}
+        },
+        {
+          "cell": "ultra gold chance",
+          "upgrade": "ultra gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 15000,
+          "extra": {}
+        },
+        {
+          "cell": "wave perk effect",
+          "upgrade": "wave perk effect",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 10000,
+          "extra": {}
+        }
+      ]
+    },
+    "ultimus": {
+      "cells": [
+        {
+          "cell": "alien tech drop",
+          "upgrade": "tech reward",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 50,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "battlepass exp",
+          "upgrade": "battlepass exp",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 125,
+          "multCost": 3,
+          "waveReq": 10000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "boss gold",
+          "upgrade": "boss gold",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 40000,
+          "multCost": 2,
+          "waveReq": 30000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "boss gold chest chance",
+          "upgrade": "mimic chest spawn chance",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 7500,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "boss rush waves",
+          "upgrade": "boss rush skipped waves",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 35000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "damage 1",
+          "upgrade": "damage",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 9999999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "divine crit dmg",
+          "upgrade": "divine crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1000000,
+          "multCost": 2,
+          "waveReq": 70000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "divine energy amt",
+          "upgrade": "divine energy amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1000000,
+          "multCost": 2,
+          "waveReq": 70000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "divine energy chance",
+          "upgrade": "divine energy chance ",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 750000,
+          "multCost": 2,
+          "waveReq": 70000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "divine gold amt",
+          "upgrade": "divine gold amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1000000,
+          "multCost": 2,
+          "waveReq": 70000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "dmg 2",
+          "upgrade": "damage",
+          "upgradeNum": 2,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 5000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "double alien drop chance",
+          "upgrade": "2x tech drop chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": 2,
+          "waveReq": 10000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "double shadow drop chance",
+          "upgrade": "2x rune drop chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": 2,
+          "waveReq": 10000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "enemy hp scaling",
+          "upgrade": "enemy hp scaling reduction",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 35000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "enemy shield weakness",
+          "upgrade": "increase enemy weakness",
+          "upgradeNum": 0,
+          "statAmt": 50,
+          "maxLevel": 10,
+          "baseCost": 15000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "energy income 1",
+          "upgrade": "energy income",
+          "upgradeNum": 1,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "energy income 2",
+          "upgrade": "energy income",
+          "upgradeNum": 2,
+          "statAmt": 3,
+          "maxLevel": 25,
+          "baseCost": 10000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "extra boss chance",
+          "upgrade": "extra boss chance",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 30000,
+          "multCost": 2,
+          "waveReq": 30000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "gold 2",
+          "upgrade": "gold drop",
+          "upgradeNum": 2,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 5000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "gold drop 1",
+          "upgrade": "gold drop",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 9999999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "golden goblin chance",
+          "upgrade": "hoarder golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 2500,
+          "multCost": 2,
+          "waveReq": 20000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "golden producer chance",
+          "upgrade": "producer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 12500,
+          "multCost": 2,
+          "waveReq": 20000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "golden trainer chance",
+          "upgrade": "trainer golden chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 35000,
+          "multCost": 2,
+          "waveReq": 20000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "hero level cost",
+          "upgrade": "hero level cost",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 35000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "hoarder cd",
+          "upgrade": "hoarder cooldown",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": 2,
+          "waveReq": 16000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "hoarder gold",
+          "upgrade": "hoarder gold",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 2,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "hoarder num spawns",
+          "upgrade": "hoarder num spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1000,
+          "multCost": 3,
+          "waveReq": 16000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "increase daily gift runes",
+          "upgrade": "daily gift runes",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 300,
+          "multCost": 3,
+          "waveReq": 15000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "increase gems on ads",
+          "upgrade": "ad gems",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 400,
+          "multCost": 3,
+          "waveReq": 15000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "intro skip",
+          "upgrade": "prestige intro skip",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 5,
+          "baseCost": 15000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "map perks",
+          "upgrade": "map perks",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 15,
+          "baseCost": 75,
+          "multCost": 2,
+          "waveReq": 10000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "mastery skill power",
+          "upgrade": "mastery skill power",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 40000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "mimic energy",
+          "upgrade": "mimic chest energy",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 15000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "mimic exp",
+          "upgrade": "mimic chest exp",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 25000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "prestige 2",
+          "upgrade": "prestige power",
+          "upgradeNum": 2,
+          "statAmt": 50,
+          "maxLevel": 999999,
+          "baseCost": 5000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "prestige power 1",
+          "upgrade": "prestige power",
+          "upgradeNum": 1,
+          "statAmt": 10,
+          "maxLevel": 9999999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "producer cd",
+          "upgrade": "producer cooldown",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 600,
+          "multCost": 2,
+          "waveReq": 16000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "producer energy",
+          "upgrade": "producer energy",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 2,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "producer num spawns",
+          "upgrade": "producer num spawns",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 1250,
+          "multCost": 3,
+          "waveReq": 16000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "rank exp",
+          "upgrade": "rank exp",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 9999999,
+          "baseCost": 1,
+          "multCost": 1,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "rank exp %",
+          "upgrade": "rank exp (%)",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 25,
+          "baseCost": 10000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "rune rarity chance",
+          "upgrade": "runes rarity",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 20000,
+          "multCost": 2,
+          "waveReq": 30000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "shadow alien hp scaling",
+          "upgrade": "shadow alien hp scaling",
+          "upgradeNum": 0,
+          "statAmt": 3,
+          "maxLevel": 10,
+          "baseCost": 15000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "shadow runes drop",
+          "upgrade": "runes reward",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 3,
+          "baseCost": 50,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "shadow/alien hp skip",
+          "upgrade": "shadow alien hp skip",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": 2,
+          "waveReq": 10000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "starting gold",
+          "upgrade": "starting gold",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 75,
+          "multCost": 2,
+          "waveReq": 10000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "supreme tech drop",
+          "upgrade": "supreme alien tech drop",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 50000,
+          "multCost": 1,
+          "waveReq": 35000,
+          "extra": {
+            "tokenColor": 3
+          }
+        },
+        {
+          "cell": "trainer cd",
+          "upgrade": "trainer cooldown",
+          "upgradeNum": 0,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 750,
+          "multCost": 2,
+          "waveReq": 16000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "trainer exp",
+          "upgrade": "trainer exp",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "ultra crit amt",
+          "upgrade": "ultra crit dmg",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "ultra crit chance",
+          "upgrade": "ultra crit chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 0
+          }
+        },
+        {
+          "cell": "ultra energy amt",
+          "upgrade": "ultra energy amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "ultra energy amt on ads",
+          "upgrade": "ad bonus ultra energy amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 300,
+          "multCost": 3,
+          "waveReq": 15000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "ultra energy chance",
+          "upgrade": "ultra energy chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "ultra energy chance on ads",
+          "upgrade": "ad bonus ultra energy chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 400,
+          "multCost": 3,
+          "waveReq": 15000,
+          "extra": {
+            "tokenColor": 1
+          }
+        },
+        {
+          "cell": "ultra exp amt",
+          "upgrade": "ultra exp amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "ultra exp amt on ads",
+          "upgrade": "ad bonus ultra exp amount",
+          "upgradeNum": 0,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 300,
+          "multCost": 3,
+          "waveReq": 15000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "ultra exp chance",
+          "upgrade": "ultra exp chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "ultra exp chance on ads",
+          "upgrade": "ad bonus ultra exp chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 400,
+          "multCost": 3,
+          "waveReq": 15000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "ultra gold amt",
+          "upgrade": "ultra gold amount",
+          "upgradeNum": 0,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "ultra gold chance",
+          "upgrade": "ultra gold chance",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": 2,
+          "waveReq": 5000,
+          "extra": {
+            "tokenColor": 2
+          }
+        },
+        {
+          "cell": "wave perk waves",
+          "upgrade": "wave perk waves",
+          "upgradeNum": 0,
+          "statAmt": 1,
+          "maxLevel": 10,
+          "baseCost": 600,
+          "multCost": 2,
+          "waveReq": 16000,
+          "extra": {
+            "tokenColor": 0
+          }
+        }
+      ]
+    },
+    "gems": {
+      "cells": [
+        {
+          "cell": "alien shadow hp scaling",
+          "upgrade": "shadow alien hp scaling",
+          "upgradeNum": null,
+          "statAmt": 3,
+          "maxLevel": 10,
+          "baseCost": 750,
+          "multCost": null,
+          "waveReq": 1000,
+          "extra": {}
+        },
+        {
+          "cell": "battlepass exp",
+          "upgrade": "battlepass exp",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage",
+          "upgrade": "damage",
+          "upgradeNum": null,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 50,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "damage (progressive)",
+          "upgrade": "damage (progressive)",
+          "upgradeNum": null,
+          "statAmt": 1000,
+          "maxLevel": 99,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "divine exp chance",
+          "upgrade": "divine exp chance",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 2500,
+          "multCost": null,
+          "waveReq": 70000,
+          "extra": {}
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": null,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 1000,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "game speed",
+          "upgrade": "game speed",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 1,
+          "baseCost": 2500,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "gold (progressive)",
+          "upgrade": "gold drop (progressive)",
+          "upgradeNum": null,
+          "statAmt": 1000,
+          "maxLevel": 99,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 20000,
+          "extra": {}
+        },
+        {
+          "cell": "kill exp",
+          "upgrade": "rank exp (progressive)",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 999999,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "kill gold",
+          "upgrade": "gold drop",
+          "upgradeNum": null,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 50,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "offline resource types",
+          "upgrade": "offline resource type",
+          "upgradeNum": null,
+          "statAmt": 0,
+          "maxLevel": 4,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "offline rewards",
+          "upgrade": "offline rewards",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 5,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 250,
+          "extra": {}
+        },
+        {
+          "cell": "prestige power",
+          "upgrade": "prestige power",
+          "upgradeNum": null,
+          "statAmt": 25,
+          "maxLevel": 999999,
+          "baseCost": 100,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "rune rarity",
+          "upgrade": "runes rarity",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 750,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "rune reward",
+          "upgrade": "runes reward",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 3,
+          "baseCost": 1000,
+          "multCost": null,
+          "waveReq": 150,
+          "extra": {}
+        },
+        {
+          "cell": "skill power",
+          "upgrade": "skill power",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 750,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "super crit chance",
+          "upgrade": "super crit chance",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 15,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "super crit dmg",
+          "upgrade": "super crit dmg",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 250,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "tech reward",
+          "upgrade": "tech reward",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 400,
+          "extra": {}
+        },
+        {
+          "cell": "tournament trophies",
+          "upgrade": "tournament trophies",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 500,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus cd",
+          "upgrade": "ultimus cooldown",
+          "upgradeNum": null,
+          "statAmt": 3,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "ultimus rewards",
+          "upgrade": "ultimus reward",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 750,
+          "multCost": null,
+          "waveReq": 5000,
+          "extra": {}
+        },
+        {
+          "cell": "video ad duration",
+          "upgrade": "ad duration",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        },
+        {
+          "cell": "video ad reward",
+          "upgrade": "ad reward",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 500,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {}
+        }
+      ]
+    },
+    "mastery": {
+      "cells": [
+        {
+          "cell": "alien tech",
+          "upgrade": "tech reward",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 2,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "battlepass exp",
+          "upgrade": "battlepass exp",
+          "upgradeNum": null,
+          "statAmt": 2,
+          "maxLevel": 5,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "boss exp",
+          "upgrade": "boss exp",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 2,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "boss gold",
+          "upgrade": "boss gold",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "damage",
+          "upgrade": "damage",
+          "upgradeNum": null,
+          "statAmt": 100,
+          "maxLevel": 999,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 3
+          }
+        },
+        {
+          "cell": "divine energy chance",
+          "upgrade": "divine energy chance ",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 5,
+          "baseCost": 15,
+          "multCost": null,
+          "waveReq": 70000,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "enemy hp scaling",
+          "upgrade": "enemy hp scaling reduction",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 5,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 10
+          }
+        },
+        {
+          "cell": "enemy spawn speed",
+          "upgrade": "enemy spawn speed",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 5,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "energy income",
+          "upgrade": "energy income",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 999,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 10
+          }
+        },
+        {
+          "cell": "extra boss chance",
+          "upgrade": "extra boss chance",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "hero level cost",
+          "upgrade": "hero level cost",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "instant spell cd",
+          "upgrade": "spell cd instant chance",
+          "upgradeNum": null,
+          "statAmt": 2,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "kill gold",
+          "upgrade": "gold drop",
+          "upgradeNum": null,
+          "statAmt": 100,
+          "maxLevel": 999,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 3
+          }
+        },
+        {
+          "cell": "map perks",
+          "upgrade": "map perks",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "milestone bonus",
+          "upgrade": "milestone effect",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "mimic energy",
+          "upgrade": "mimic chest energy",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "mimic spawn chance",
+          "upgrade": "mimic chest spawn chance",
+          "upgradeNum": null,
+          "statAmt": 2,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "prestige power",
+          "upgrade": "prestige power",
+          "upgradeNum": null,
+          "statAmt": 100,
+          "maxLevel": 999,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 3
+          }
+        },
+        {
+          "cell": "rank exp (%)",
+          "upgrade": "rank exp (%)",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 999,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 10
+          }
+        },
+        {
+          "cell": "skill power",
+          "upgrade": "skill power",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "supreme runes amount",
+          "upgrade": "supreme shadow runes",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 1,
+          "baseCost": 35,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "supreme tech amount",
+          "upgrade": "supreme alien tech drop",
+          "upgradeNum": null,
+          "statAmt": 1,
+          "maxLevel": 2,
+          "baseCost": 15,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "synergy 1-2 bonus",
+          "upgrade": "synergy effect (tier 1-2)",
+          "upgradeNum": null,
+          "statAmt": 40,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "synergy 3-4 bonus",
+          "upgrade": "synergy effect (tier 3-4)",
+          "upgradeNum": null,
+          "statAmt": 15,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "training dummy exp",
+          "upgrade": "trainer exp",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 10,
+          "baseCost": 2,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "ultimus tokens",
+          "upgrade": "ultimus reward",
+          "upgradeNum": null,
+          "statAmt": 10,
+          "maxLevel": 5,
+          "baseCost": 2,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "ultra crit dmg",
+          "upgrade": "ultra crit dmg",
+          "upgradeNum": null,
+          "statAmt": 50,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "ultra energy amount",
+          "upgrade": "ultra energy amount",
+          "upgradeNum": null,
+          "statAmt": 50,
+          "maxLevel": 10,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 10
+          }
+        },
+        {
+          "cell": "ultra gold amount",
+          "upgrade": "ultra gold amount",
+          "upgradeNum": null,
+          "statAmt": 50,
+          "maxLevel": 10,
+          "baseCost": 1,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        },
+        {
+          "cell": "wave perk bonus",
+          "upgrade": "wave perk effect",
+          "upgradeNum": null,
+          "statAmt": 5,
+          "maxLevel": 5,
+          "baseCost": 3,
+          "multCost": null,
+          "waveReq": 0,
+          "extra": {
+            "stopCostIncreaseAtLevel": 5
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+NOTICE
+
+Idle Hero TD Team Builder is an unofficial, fan-made tool. It is not affiliated
+with, endorsed by or sponsored by Swell Games. "Idle Hero TD" and everything
+that comes from the game belong to Swell Games.
+
+What the MIT license covers
+---------------------------
+The MIT license in the LICENSE file covers only this project's own source code
+and documentation (the TypeScript/React application, the scripts under
+scripts/, the tools under tools/, the tests and the project notes), except for
+the game-derived content listed below.
+
+What it does not cover
+----------------------
+All content derived from the game, wherever it appears in this repository:
+- The data files under src/data/ (src/data/*.json). They are extracted from the
+  game and describe its heroes, synergies, milestones, effect values and unlock
+  ranks. src/data/combat-style-priors.json is derived from in-game presets
+  (heuristic combat style hints, not the game's own balance data); it is
+  game-derived content as well.
+- analysis/effect-amount-golden.json (effect amounts read from the game's code)
+  and analysis/game-recommended-teams.json (the game's own example teams).
+- pipeline/team-model/ (the game's combat style, synergy, skill, mastery and
+  reward formulas and constants, with the code locations they were read from).
+- pipeline/neutral-context.json (the game's field and method names and how its
+  code uses them), pipeline/expectations.json (the game's build identity and
+  data counts) and pipeline/upgrade-model.json (the game's upgrade, cost,
+  account rule and save field data, with the code locations it was read from).
+- Facts about the game quoted in the documentation and project notes (names,
+  values, unlock ranks, descriptions of the game's code and data).
+- Any image taken from the game, including everything under public/game-assets/.
+
+The data, the names in it, the images and the game's design belong to Swell
+Games.
+
+These materials are included only so the tool can work and are not licensed
+under MIT. Nothing in this repository grants you rights to them.
+
+The project is read-only with respect to the game: it never modifies the game
+files, the game's registry entries or any save file. It does not ship the game's
+binaries or asset bundles.
+
+If you are the rights holder and want any of this content removed, please open
+an issue or contact the maintainer and it will be removed.
+
+---
+
+BİLDİRİM (Türkçe)
+
+Idle Hero TD Team Builder, hayran yapımı, resmi olmayan bir araçtır. Swell Games
+ile bağlantısı yoktur; onlar tarafından onaylanmamış ya da desteklenmemiştir.
+"Idle Hero TD" ve oyundan gelen her şey Swell Games'e aittir.
+
+MIT lisansı (LICENSE dosyası) yalnızca bu projenin kendi kaynak kodunu ve
+belgelerini kapsar; aşağıda sayılan oyun türevi içerik bunun dışındadır.
+
+MIT kapsamında OLMAYANLAR (depoda nerede olursa olsun oyundan türetilmiş her
+içerik):
+- src/data/ altındaki veri dosyaları (src/data/*.json). Oyundan çıkarılırlar;
+  hero'ları, synergy'leri, milestone'ları, effect değerlerini ve unlock
+  rank'larını anlatırlar. src/data/combat-style-priors.json oyun içi
+  preset'lerden türetilmiştir (sezgisel combat style ipuçları, oyunun kendi
+  denge verisi değil); o da oyun türevi içeriktir.
+- analysis/effect-amount-golden.json (oyunun kodundan okunmuş effect değerleri)
+  ve analysis/game-recommended-teams.json (oyunun kendi örnek takımları).
+- pipeline/team-model/ (oyunun combat style, synergy, skill, mastery ve ödül
+  formülleri ile sabitleri, okundukları kod yerleriyle birlikte).
+- pipeline/neutral-context.json (oyunun alan ve metot adları, kodunun onları
+  nasıl kullandığı), pipeline/expectations.json (oyunun build kimliği ve veri
+  sayıları) ve pipeline/upgrade-model.json (oyunun upgrade, maliyet, hesap
+  kuralı ve save alanı verisi, okunduğu kod yerleriyle birlikte).
+- Belgelerde ve proje notlarında aktarılan oyun bilgileri (isimler, değerler,
+  unlock rank'ları, oyunun kodu ve verisi hakkındaki açıklamalar).
+- Oyundan alınmış her görsel; public/game-assets/ altındakilerin tamamı dahil.
+
+Veri, içindeki isimler, görseller ve oyunun tasarımı Swell Games'e aittir.
+
+Bu materyaller yalnızca araç çalışsın diye bulunur ve MIT ile lisanslanmamıştır.
+Proje oyunu, oyunun registry kayıtlarını ya da save dosyalarını değiştirmez.
+
+Hak sahibiyseniz ve bu içeriklerin kaldırılmasını istiyorsanız bir issue açın ya
+da bakımcıyla iletişime geçin; içerik kaldırılacaktır.

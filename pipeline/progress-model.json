@@ -1,0 +1,59 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "The game rules the upgrade guide's 'what to do now' section reads from the save besides the upgrade and team models: the preset a map loads, the gates of an ascension and the weekly tasks. Hand-written like upgrade-model.json; every constant names the instruction it was read from. The IL dumps are under forensics/research/2026-12-24-v17-1/next-steps/il/ (local), and tests/progress-model.test.mjs re-reads them.",
+    "The hero level costs come from upgrade-model.json formulas.heroLevel, the mastery levels from skill-mastery.json rules, the synergy tiers and combat style unlocks from src/data/game-data.json."
+  ],
+  "defaultPreset": {
+    "saveField": "listDefaultPresets",
+    "mapField": "onMapNum",
+    "rule": "listDefaultPresets[map] is the preset (1 to 9) the game loads on that map when a run starts; 0 loads none",
+    "il": {"read": "cf::prestigeEnd IL_091B", "test": "cf::prestigeEnd IL_0930", "load": "cf::prestigeEnd IL_0965"},
+    "evidence": "cf::prestigeEnd IL_091B (bt.listDefaultPresets) IL_0925 (bt.onMapNum) IL_0930 (above 0) IL_0950-IL_0965 (gi::bvz(preset) on the hero presets panel)",
+    "status": "verified"
+  },
+  "ascension": {
+    "panel": {
+      "rule": "the ascension panel opens when the hero ranks statistic reaches heroRanks and heroesAtRank heroes have reached the rank before their ascension, or once any hero has ascended (orAscended)",
+      "heroRanks": {"saveField": "statHeroRanks", "atLeast": 212500, "il": "cu::updPanel IL_007A"},
+      "heroesAtRank": {"field": "highestRankBeforeAscension", "rank": 5000, "count": 42, "il": {"rank": "cu::updPanel IL_0065", "count": "cu::updPanel IL_0082", "counter": "ci::bdu IL_0020"}},
+      "orAscended": {"saveField": "statTotalAscensions", "above": 0, "il": "cu::updPanel IL_008B"},
+      "evidence": "cu::updPanel IL_0065 (5000) IL_006A (ci::bdu: hero prefabs whose highestRankBeforeAscension is at least 5000, ci::bdu IL_0020 IL_0026) IL_0075 (bt.statHeroRanks) IL_007A (212500) IL_0082 (42) IL_008B (bt.statTotalAscensions) IL_0090 (above 0) IL_0093 (main panel) IL_00B0 (locked panel)"
+    },
+    "hero": {"rank": 5000, "il": "cu::updPanel IL_0466", "evidence": "cu::updPanel IL_045C (cp.rank) IL_0466 (5000) IL_046B (below: the button is covered) IL_046D (ascButtonReady)"},
+    "limit": {
+      "rule": "at most max heroes may stand in the ascended list at once, and at most one of oneOf; a hero leaves the list when its rank reaches leaveAtRank again",
+      "saveField": "ascendedHeroList",
+      "max": 3,
+      "oneOf": {"heroes": ["archer", "ballista", "veteran"], "il": ["cu::updPanel IL_026C", "cu::updPanel IL_0272", "cu::updPanel IL_0278"]},
+      "leaveAtRank": {"value": 3500, "il": "cl::bmd IL_009F"},
+      "il": {"max": "cu::updPanel IL_0492", "add": "cu::ascendHero IL_0103", "remove": "cl::bmd IL_00CD"},
+      "evidence": "cu::updPanel IL_01F3 (bt.ascendedHeroList count) IL_026A-IL_027D (an archer, ballista or veteran in the list) IL_0491 IL_0492 (3 or more: limitLockedCover) IL_0495-IL_04C6 (then an archer, ballista or veteran is locked too); cu::ascendHero IL_00F3-IL_0103 (the ascending hero is added); cl::bmd IL_008A-IL_00CD (rank == 3500: removed)"
+    },
+    "reset": {
+      "rule": "ascending sets rank 1, rank exp 0, mastery level 0 and combat style 0 (balanced), adds 1 to the ascension level and the new ascension level to the ascension points",
+      "il": "cu::ascendHero IL_0046",
+      "evidence": "cu::ascendHero IL_0040-IL_0046 (rank 1) IL_0056-IL_005F (rankExp 0) IL_006F-IL_0075 (skillMasteryLevel 0) IL_0085-IL_0086 (combatStyle 0) IL_0097-IL_00A1 (ascensionLevel + 1) IL_00B2-IL_00D7 (ascensionPoints + ascensionLevel)"
+    },
+    "status": "verified"
+  },
+  "weeklyTasks": {
+    "saveFields": {"type": "weeklyTasks", "tier": "weeklyTasksTier", "current": "weeklyTasksCurrValue", "required": "weeklyTasksReqValue", "param": "weeklyTasksParamValue"},
+    "enum": "WeeklyTasks",
+    "members": [
+      "reachWaveOnMap", "passTotalWaves", "passWavesWithHero", "passWavesWithSynergy", "killEnemies", "killBosses", "killUltraBosses",
+      "killsWithHeroType", "killsWithSkills", "killsWithSpells", "killsWithCrit", "debuffEnemies", "buffHeroes", "goldProcEnemies",
+      "expProcEnemies", "energyProcWaves", "claimDailyGifts", "claimDailyTasks", "buyUpgrades1", "buyUpgrades2", "automationResources",
+      "automationPrestigeAndBossKills", "instantSkillAndSpells", "freeSkips", "goldenUltraKills", "supremeBossKills"
+    ],
+    "params": {
+      "reachWaveOnMap": {"kind": "map", "il": "fj::btw IL_01D8"},
+      "passWavesWithHero": {"kind": "hero", "il": "fj::btw IL_02B4"},
+      "passWavesWithSynergy": {"kind": "hero", "il": "fj::btw IL_0351"},
+      "killsWithSpells": {"kind": "spell", "il": "fj::btw IL_062D"}
+    },
+    "stars": {"value": 3, "il": "fj::btw IL_013B"},
+    "evidence": "enum WeeklyTasks (the element type of bt.weeklyTasks), members 0 to 25 in this order; fj::btw IL_0000-IL_006D (type, tier, current, required and param of one task) IL_009B / IL_00EB / IL_013B (stars 1 to 3 at tier 1, 2, 3) IL_01D6-IL_01D8 (the map name of the param, ci::bjv) IL_02B2-IL_02B9 and IL_034F-IL_0356 (the hero of the param, cq.listAllHeroPrefabs) IL_062B-IL_062D (the spell name of the param, ci::bjx); the title of task t is the text MissionsWeeklyCell_<t>_title",
+    "status": "verified"
+  }
+}
