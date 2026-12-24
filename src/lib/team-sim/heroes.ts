@@ -1,0 +1,239 @@
+// The heroes of the simulation, frame by frame as cl.Update runs them:
+// - skill timers (skill-timing.json timerOrder): the active time counts down first; when it ends the
+//   instant cooldown roll is made once (with the warlock mastery chance the hero holds); the cooldown
+//   counts down whenever no active time is left, from the frame the active time ends, at the product of
+//   the cooldown buffs the hero holds (skill-timing.json cooldownSpeed buffRule: a warlock or necromancer
+//   cast writes its buff on the heroes of its range, itself included; the latest writer overwrites; each
+//   window counts down after the tick and clears its buff at 0);
+// - targeting (goals-waves.json enemy.targeting): the retarget timer runs to gameSpeedEffect, and a
+//   hero also retargets when its target is gone; it takes the eligible enemy with the smallest
+//   distanceToTower (the leading one, first spawned on a tie). Eligible (cl::bml): alive, spawned, in
+//   range; while a hero type of skillReady has its skill ready (cl::bmn), a mark hero only skips an enemy
+//   carrying its mark whose futureHp is spent; every other hero skips any enemy whose futureHp is spent
+//   (by::zp, the overkill guard); in Skill Support mode a hero also skips an enemy carrying its mark;
+// - attacks: the attack timer adds the frame's game time while the hero has a target and fires while it
+//   holds a whole interval (1 / attSpeed); after a frame in which it reached one the leftover is dropped,
+//   so the interval is in effect rounded up to whole frames (frame time × game speed), and a timer that
+//   fills while the target is spent and no other enemy is eligible starts again from 0. A Skill Support
+//   hero only runs it while its skill is ready, and its attacks deal 0;
+// - casts (skill-timing.json castRule): on an attack once the cooldown is spent, unless a mark hero's
+//   target already carries its mark; a cast sets the active time and the cooldown, a mark falls on the
+//   target (and the mastery's extra marks near it), an area or strikes cast replaces the attack and
+//   lands after the wind-up, a cast shot multiplies the attack's hit. An attack lowers the target's
+//   futureHp by its damage at once.
+import { inReach } from '../team-eval/geometry'
+import { f32 } from '../team-eval/f32'
+import { queue } from './hits'
+import { ALIVE, spent } from './state'
+import type { Enemy, HeroTimers, SimState } from './state'
+import type { SimHero } from './world'
+
+/** The starting skill state: a uniform point of the cycle active time + cooldown (the steady state), no buff held. */
+export function startTimers(state: SimState): HeroTimers[] {
+  return state.world.heroes.map((hero) => {
+    const { activeTime, cooldown } = hero.skill
+    const at = state.rng() * (activeTime + cooldown)
+    const active = at < activeTime ? activeTime - at : 0
+    return {
+      attack: 0, retarget: 0, target: null, active, cooldown: at < activeTime ? cooldown : activeTime + cooldown - at, accumulator: 0,
+      buffValue: [], buffLeft: [], buffInstant: [],
+    }
+  })
+}
+
+// A hero holds its buff fields only while a window is open: a cast gives it them, the end of its last window takes
+// them away, so the frames of a hero that holds no buff skip them. The fields taken away are kept for the hero's
+// next cast: every value and chance in them is 0 by then and every window closed (at most 0), as fresh ones.
+interface BuffFields { value: number[]; left: number[]; instant: number[] }
+const keptBuffs = new WeakMap<HeroTimers, BuffFields>()
+
+function holdBuffs(timers: HeroTimers, fields: number): void {
+  if (timers.buffLeft.length > 0) return
+  let kept = keptBuffs.get(timers)
+  if (!kept || kept.left.length !== fields) {
+    kept = { value: Array.from({ length: fields }, () => 0), left: Array.from({ length: fields }, () => 0), instant: Array.from({ length: fields }, () => 0) }
+    keptBuffs.set(timers, kept)
+  }
+  timers.buffValue = kept.value
+  timers.buffLeft = kept.left
+  timers.buffInstant = kept.instant
+}
+
+// cl::Update IL_0820-IL_084C: the product of the cooldown buffs the hero holds, each only while above 0.
+function buffRate(timers: HeroTimers): number {
+  const values = timers.buffValue
+  let rate = 1
+  for (let field = 0; field < values.length; field += 1) if (values[field] > 0) rate *= values[field]
+  return rate
+}
+
+// The instant chance shares the hero holds (cl.warlockMasteryInstantCdChance while its window is open).
+function heldChance(timers: HeroTimers): number {
+  const chances = timers.buffInstant
+  let chance = 0
+  for (let field = 0; field < chances.length; field += 1) chance += chances[field]
+  return chance
+}
+
+// After the tick: each open window counts down and clears its value and chance at 0 (cl::Update IL_0A32-IL_0AEE).
+function countDownBuffs(timers: HeroTimers, step: number): void {
+  const left = timers.buffLeft
+  let open = 0
+  for (let field = 0; field < left.length; field += 1) {
+    if (!(left[field] > 0)) continue
+    left[field] -= step
+    if (left[field] > 0) {
+      open += 1
+      continue
+    }
+    timers.buffValue[field] = 0
+    timers.buffInstant[field] = 0
+  }
+  if (open > 0) return
+  timers.buffValue = NO_BUFFS
+  timers.buffLeft = NO_BUFFS
+  timers.buffInstant = NO_BUFFS
+}
+
+/** The fields of a hero that holds no buff: empty, and never written (holdBuffs gives a hero its own before a cast writes). */
+const NO_BUFFS: number[] = []
+
+/**
+ * One frame of a hero's skill timers (skill-timing.json timerOrder, cooldownSpeed buffRule): the active time; at its
+ * end the instant roll with the chances the hero holds (cl::Update IL_03F9); the cooldown at the product of its
+ * buffs once the active time is over; then each buff window counts down and clears its value and chance at 0
+ * (cl::Update IL_0A32-IL_0AEE).
+ */
+export function runSkillTimers(state: SimState, hero: SimHero, timers: HeroTimers): void {
+  const { step } = state.world
+  if (timers.active > 0) {
+    timers.active -= step
+    if (timers.active <= 0) {
+      timers.active = 0
+      // cl::Update: the mastery accumulator is reset when the copy's own active time ends.
+      timers.accumulator = 0
+      const chance = timers.buffInstant.length > 0 ? hero.skill.instant + heldChance(timers) : hero.skill.instant
+      if (chance > 0 && state.rng() < chance) timers.cooldown = 0
+    }
+  }
+  // A hero that holds no buff has no buff fields (holdBuffs): its frames skip them.
+  if (timers.buffLeft.length === 0) {
+    if (timers.active <= 0 && timers.cooldown > 0) timers.cooldown -= step
+    return
+  }
+  if (timers.active <= 0 && timers.cooldown > 0) timers.cooldown -= step * buffRate(timers)
+  countDownBuffs(timers, step)
+}
+
+/**
+ * cl::bmo: the cast of a warlock or necromancer writes its buff on every hero of its range, itself included, in team
+ * order: the value (a draw of [lo, hi] per target for the necromancer), the window (the caster's active time, just
+ * set) and, with the warlock's mastery, the instant chance.
+ */
+export function castBuffs(state: SimState, hero: SimHero): void {
+  const cast = hero.buffCast
+  if (!cast) return
+  const window = state.heroes[hero.index].active
+  for (const target of cast.targets) {
+    const timers = state.heroes[target]
+    holdBuffs(timers, state.world.buffFields)
+    timers.buffValue[cast.field] = cast.lo === cast.hi ? cast.lo : f32(cast.lo + (cast.hi - cast.lo) * state.rng())
+    timers.buffLeft[cast.field] = window
+    if (cast.instant !== null) timers.buffInstant[cast.field] = cast.instant
+  }
+}
+
+const marked = (hero: SimHero, enemy: Enemy): boolean => hero.skill.markGroup >= 0 && enemy.marks[hero.skill.markGroup] >= 0
+
+/** cl::bml: the enemy can be this hero's target. */
+export function eligible(hero: SimHero, timers: HeroTimers, enemy: Enemy): boolean {
+  if (enemy.state !== ALIVE || !inReach(hero.position, enemy.position, hero.range)) return false
+  if (hero.skillHero && timers.cooldown <= 0) {
+    if (marked(hero, enemy) && spent(enemy)) return false
+  } else if (spent(enemy)) return false
+  return !(hero.support && marked(hero, enemy))
+}
+
+/** cl::bmg with targetPriority 0: the eligible enemy with the smallest distanceToTower. */
+function pickTarget(state: SimState, hero: SimHero, timers: HeroTimers): Enemy | null {
+  let best: Enemy | null = null
+  for (const enemy of state.enemies) {
+    if ((best === null || enemy.distance < best.distance) && eligible(hero, timers, enemy)) best = enemy
+  }
+  if (best) timers.retarget = 0
+  return best
+}
+
+// The mark of a cast on the target and on up to extraMarks unmarked enemies near it (list order).
+function mark(state: SimState, hero: SimHero, target: Enemy): void {
+  const group = hero.skill.markGroup
+  target.marks[group] = hero.index
+  let extra = hero.skill.extraMarks
+  for (const enemy of state.enemies) {
+    if (extra <= 0) return
+    if (enemy === target || enemy.state !== ALIVE || enemy.marks[group] >= 0 || !inReach(target.position, enemy.position, hero.skill.extraRadius)) continue
+    enemy.marks[group] = hero.index
+    extra -= 1
+  }
+}
+
+// An area or strikes cast: it lands after the wind-up, in place of the attack.
+function castInstead(state: SimState, hero: SimHero, target: Enemy, damage: number): void {
+  if (!(damage > 0)) return
+  const base = { at: state.now + hero.delay, seq: state.seq++, hero: hero.index, fromKind: target.kind }
+  queue(state, hero.skill.mode === 'area' ? { type: 'area', ...base } : { type: 'strike', ...base, targets: null, left: hero.skill.value })
+}
+
+// cl::bmo: one attack on the target, with the cast when the skill is ready.
+function attack(state: SimState, hero: SimHero, timers: HeroTimers, target: Enemy): void {
+  const { skill } = hero
+  const damage = state.damage[hero.index][target.kind]
+  const before = { futureHp: target.futureHp, marked: marked(hero, target), ready: timers.cooldown <= 0 }
+  const cast = before.ready && !before.marked
+  const record = state.trace ? { index: hero.index, enemy: target.id, firedAt: state.now, landsAt: null as number | null, damage, cast, ...before } : null
+  if (record) state.trace?.shots.push(record)
+  if (cast) {
+    timers.active = skill.activeTime
+    timers.cooldown = skill.cooldown
+    castBuffs(state, hero)
+    state.trace?.casts.push({ index: hero.index, at: state.now, enemy: target.id })
+    if (skill.mode === 'mark') mark(state, hero, target)
+    if (skill.mode === 'area' || skill.mode === 'strikes') return castInstead(state, hero, target, damage)
+  }
+  target.futureHp -= damage
+  if (!(damage > 0)) return
+  const distance = Math.hypot(target.position.x - hero.position.x, target.position.z - hero.position.z)
+  const at = state.now + hero.delay + (distance / state.world.rules.projectileSpeed) * state.world.rules.speedEffect
+  const castShot = cast && skill.mode === 'castShot'
+  queue(state, { type: 'shot', at, seq: state.seq++, hero: hero.index, target, damage, multiplier: castShot ? skill.value : 1, radius: castShot ? skill.radius : 0 })
+  if (record) record.landsAt = at
+}
+
+/** One frame of one hero. */
+export function stepHero(state: SimState, hero: SimHero): void {
+  const timers = state.heroes[hero.index]
+  const { step, rules } = state.world
+  runSkillTimers(state, hero, timers)
+  timers.retarget += step
+  let target = timers.target
+  if (timers.retarget >= rules.speedEffect || target === null || target.state !== ALIVE) {
+    timers.retarget = 0
+    target = pickTarget(state, hero, timers)
+    timers.target = target
+    if (target === null) return
+  }
+  if (hero.support && timers.cooldown > 0) return
+  timers.attack += step
+  let fired = false
+  while (timers.attack >= hero.interval) {
+    fired = true
+    timers.attack -= hero.interval
+    if (!eligible(hero, timers, target)) {
+      target = pickTarget(state, hero, timers)
+      timers.target = target
+      if (target === null) break
+    }
+    attack(state, hero, timers, target)
+  }
+  if (fired) timers.attack = 0
+}

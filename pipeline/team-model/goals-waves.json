@@ -1,0 +1,222 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "The waves and enemies of a run: what spawns per wave, when and how fast it walks, how heroes pick targets, how many lives a leak costs. The wave simulation reads its constants from here; times are game seconds (cf.adjDeltaTime) unless a term says otherwise.",
+    "Terms follow goals.json (term, scope, op, value or formula, il with op and scope, says, evidence, status). perK is derived from the terms: counts × the HP factors."
+  ],
+  "waveComposition": {
+    "rule": "k = wave % 10 (0 is the boss wave): 10 tier-1 enemies; tier 2: one each from k = 2, 3, 4 and two from k = 5; tier 3: one each from k = 6, 7, 8, 9; on k = 0 every tier-2 and tier-3 spawn and the boss. Enemy HP = baseEnemyHp(w) × tier factor × ci::ber, × 1.1 when golden.",
+    "baseEnemyHp": {
+      "source": "upgrade-model.json formulas.enemyHp",
+      "rule": "baseEnemyHp(w) is bt.baseEnemyHp_big, the wave HP of upgrade-model.json formulas.enemyHp; by::zm starts every enemy from it",
+      "evidence": "by::zm IL_0164 (bt.baseEnemyHp_big)"
+    },
+    "perK": {
+      "0": {"tier1": 10, "tier2": 5, "tier3": 4, "boss": 1, "enemies": 20, "hpUnits": 33},
+      "1": {"tier1": 10, "tier2": 0, "tier3": 0, "boss": 0, "enemies": 10, "hpUnits": 10},
+      "2": {"tier1": 10, "tier2": 1, "tier3": 0, "boss": 0, "enemies": 11, "hpUnits": 11.5},
+      "3": {"tier1": 10, "tier2": 2, "tier3": 0, "boss": 0, "enemies": 12, "hpUnits": 13},
+      "4": {"tier1": 10, "tier2": 3, "tier3": 0, "boss": 0, "enemies": 13, "hpUnits": 14.5},
+      "5": {"tier1": 10, "tier2": 5, "tier3": 0, "boss": 0, "enemies": 15, "hpUnits": 17.5},
+      "6": {"tier1": 10, "tier2": 5, "tier3": 1, "boss": 0, "enemies": 16, "hpUnits": 19.5},
+      "7": {"tier1": 10, "tier2": 5, "tier3": 2, "boss": 0, "enemies": 17, "hpUnits": 21.5},
+      "8": {"tier1": 10, "tier2": 5, "tier3": 3, "boss": 0, "enemies": 18, "hpUnits": 23.5},
+      "9": {"tier1": 10, "tier2": 5, "tier3": 4, "boss": 0, "enemies": 19, "hpUnits": 25.5}
+    },
+    "perSet": {"enemies": 151, "hpUnits": 189.5},
+    "notInWaves": ["goldBoss", "energyBoss", "expBoss"],
+    "terms": [
+      {"term": "kOfWave", "scope": "enemy", "op": "base", "value": 10, "formula": "k = onWaveNum % 10", "il": {"k": "bz::baj IL_051B", "op": "bz::baj IL_051E", "scope": "bz::baj IL_0511"}, "says": [{"text": "onWaveNum % 10", "il": "bz::baj IL_051D", "op": "rem"}], "evidence": "bz::baj IL_050C-IL_051E", "status": "verified"},
+      {"term": "tier1Count", "scope": "enemy", "op": "count", "value": 10, "il": {"k": "bz::baj IL_053A", "op": "bz::baj IL_053C", "scope": "bz::baj IL_0511"}, "evidence": "bz::baj IL_051F-IL_053C", "status": "verified",
+       "formula": "a loop of 10 tier-1 (useList1) spawns on every wave"},
+      {"term": "tier2Guards", "scope": "enemy", "op": "threshold", "kAtLeast": [2, 3, 4, 5, 5], "il": {"k": "bz::baj IL_053F", "scope": "bz::baj IL_0511", "op": "bz::baj IL_0540"}, "says": [{"text": "k >= 2, 3, 4", "il": "bz::baj IL_0540", "op": "bge"}, {"text": "every one when k = 0", "il": "bz::baj IL_0543", "op": "brtrue"}], "evidence": "bz::baj IL_053E-IL_059B", "status": "verified",
+       "formula": "one useList2 spawn each when k >= 2, 3, 4, two when k >= 5; every one when k = 0"},
+      {"term": "tier3Guards", "scope": "enemy", "op": "threshold", "kAtLeast": [6, 7, 8, 9], "il": {"k": "bz::baj IL_05A1", "scope": "bz::baj IL_0511", "op": "bz::baj IL_05A2"}, "says": [{"text": "k >= 6, 7, 8, 9", "il": "bz::baj IL_05A2", "op": "bge"}], "evidence": "bz::baj IL_05A0-IL_05F0", "status": "verified",
+       "formula": "one useList3 spawn each when k >= 6, 7, 8, 9; every one when k = 0"},
+      {"term": "bossOnK0", "scope": "enemy", "op": "count", "il": {"branch": "bz::baj IL_05F6", "call": "bz::baj IL_061F", "op": "bz::baj IL_061F", "scope": "bz::baj IL_0609"}, "status": "verified",
+       "formula": "k = 0: one boss (bz::bak(useList3, boss: true))",
+       "evidence": "bz::baj IL_05F5 IL_05F6 IL_0616-IL_061F"},
+      {"term": "bossRush", "scope": "account", "op": "count", "il": {"read": "bz::baj IL_05FD", "op": "bz::baj IL_061F"}, "loads": "bt::isBossRushActive", "says": [{"text": "every wave after the first", "il": "bz::baj IL_0613", "value": 1}], "evidence": "bz::baj IL_05F8-IL_0614", "status": "verified",
+       "formula": "with boss rush active, every wave after the first also spawns a boss"},
+      {"term": "extraBoss", "scope": "account", "op": "chance", "il": {"read": "bz::baj IL_0638", "op": "bz::baj IL_069D", "scope": "bz::baj IL_0629"}, "calls": "ci::big", "says": [{"text": "Random.Range(0, 100) < ci::big()", "il": "bz::baj IL_063D", "op": "bge"}, {"text": "settingsExtraBossChance", "il": "bz::baj IL_0629", "loads": "bt::settingsExtraBossChance"}], "status": "verified",
+       "formula": "with settingsExtraBossChance: Random.Range(0, 100) < ci::big() spawns one more boss and multiplies the spawn spacing by 0.92; big = 2 × ultimusExtraBossChance + ticketExtraBossChance + 5 × masteryBossExtraChance + map3_extraBossChance (goals-account-other.json)",
+       "evidence": "bz::baj IL_0624-IL_065A ci::big IL_0000"},
+      {"term": "mimicChest", "scope": "account", "op": "chance", "il": {"read": "bz::bak IL_0023", "scope": "ci::bih IL_0008", "op": "bz::bak IL_003C"}, "calls": "ci::bih", "says": [{"text": "Random.Range(0f, 100f) < ci::bih(true)", "il": "bz::bak IL_0042", "op": "bge"}], "evidence": "bz::bak IL_0022-IL_0062", "status": "verified",
+       "formula": "each boss spawn (the extra one too) is the golden Mimic Chest when Random.Range(0f, 100f) < ci::bih(true)"},
+      {"term": "supremeShadow", "scope": "enemy", "op": "chance", "value": 10000, "il": {"k": "bz::baj IL_066E", "op": "bz::baj IL_069D", "scope": "bz::baj IL_0664"}, "says": [{"text": "on a wave new in the run", "il": "bz::baj IL_068C", "loads": "bt::statCurrRunHighestWave"}, {"text": "<= ci::bgr(true)", "il": "bz::baj IL_06A8", "op": "bgt"}], "evidence": "bz::baj IL_065F-IL_06C2", "status": "verified",
+       "formula": "from wave 10000, on a wave new in the run: Random.Range(0f, 100f) <= ci::bgr(true) adds a supreme shadow"},
+      {"term": "familyRotation", "scope": "enemy", "op": "rule", "value": 25, "il": {"k": "bz::baj IL_0079", "scope": "bz::baj IL_006A"}, "says": [{"text": "% 25", "il": "bz::baj IL_007B", "op": "rem"}, {"text": "(wave − 1)", "il": "bz::baj IL_0075", "op": "sub"}], "evidence": "bz::baj IL_0065-IL_007C", "status": "verified",
+       "formula": "the enemy family is ((wave − 1) / 10) % 25: a new family every 10 waves, 25 in turn"}
+    ],
+    "hpMultipliers": [
+      {"term": "tier1", "scope": "enemy", "op": "rule", "factor": 1, "evolution": 1, "il": {"read": "by::zm IL_017A"}, "loads": "by::evolution", "says": [{"text": "evolution 2", "il": "by::zm IL_017F", "value": 2}, {"text": "evolution 3", "il": "by::zm IL_01A5", "value": 3}], "status": "verified",
+       "formula": "evolution 1: no factor (× 1); only evolution 2 and evolution 3 are multiplied",
+       "evidence": "by::zm IL_017A-IL_01C3 (no factor for evolution 1)"},
+      {"term": "tier2", "scope": "enemy", "op": "mul", "value": 1.5, "evolution": 2, "formula": "evolution 2: × 1.5", "il": {"k": "by::zm IL_0189", "op": "by::zm IL_0193", "scope": "by::zm IL_0184"}, "evidence": "by::zm IL_017A-IL_0193", "status": "verified"},
+      {"term": "tier3", "scope": "enemy", "op": "mul", "value": 2, "evolution": 3, "formula": "evolution 3: × 2", "il": {"k": "by::zm IL_01AF", "op": "by::zm IL_01B9", "scope": "by::zm IL_01AA"}, "evidence": "by::zm IL_01A0-IL_01B9", "status": "verified"},
+      {"term": "boss", "scope": "enemy", "op": "mul", "value": 7.5, "enemyClass": 1, "formula": "boss: × 7.5", "il": {"k": "by::zm IL_0209", "op": "by::zm IL_0213", "scope": "by::zm IL_0204"}, "evidence": "by::zm IL_01FA-IL_0213", "status": "verified"},
+      {"term": "golden", "scope": "enemy", "op": "mul", "value": 1.1, "formula": "golden variant: × 1.1", "il": {"k": "by::zm IL_0645", "op": "by::zm IL_064F", "scope": "by::zm IL_0640"}, "evidence": "by::zm IL_0637-IL_064F", "status": "verified"},
+      {"term": "flatHpReduction", "scope": "account", "op": "mul", "il": {"read": "by::zm IL_0622", "scope": "ci::ber IL_0011", "op": "by::zm IL_062C"}, "calls": "ci::ber", "source": "upgrade-model.json effects.flatHp", "ownIl": ["by::zm IL_0622", "by::zm IL_062C", "ci::ber IL_0011"], "evidence": "by::zm IL_061C-IL_0631 ci::ber IL_0011", "status": "verified",
+       "formula": "× ci::ber (upgrade-model.json effect flatHp)"}
+    ]
+  },
+  "enemy": {
+    "spawn": [
+      {"term": "firstThreshold", "scope": "enemy", "op": "threshold", "value": 10, "formula": "waves up to 10 use spacing 1", "il": {"k": "bz::baj IL_0029", "op": "bz::baj IL_002B", "scope": "bz::baj IL_001F"}, "evidence": "bz::baj IL_001A-IL_002B", "status": "verified"},
+      {"term": "intervalUpToWave10", "scope": "enemy", "op": "interval", "value": 1, "formula": "spawnSpeed 1 game second (wave <= 10)", "il": {"k": "bz::baj IL_002E", "op": "bz::baj IL_0033", "scope": "bz::baj IL_003F"}, "evidence": "bz::baj IL_002D-IL_0033", "status": "verified"},
+      {"term": "secondThreshold", "scope": "enemy", "op": "threshold", "value": 20, "formula": "waves 11 to 20 use spacing 0.9", "il": {"k": "bz::baj IL_0049", "op": "bz::baj IL_004B", "scope": "bz::baj IL_003F"}, "evidence": "bz::baj IL_003A-IL_004B", "status": "verified"},
+      {"term": "intervalUpToWave20", "scope": "enemy", "op": "interval", "value": 0.9, "formula": "spawnSpeed 0.9 (wave <= 20)", "il": {"k": "bz::baj IL_004E", "op": "bz::baj IL_0053", "scope": "bz::baj IL_003F"}, "evidence": "bz::baj IL_004D-IL_0053", "status": "verified"},
+      {"term": "intervalFromWave21", "scope": "enemy", "op": "interval", "value": 0.8, "formula": "spawnSpeed 0.8 from wave 21", "il": {"k": "bz::baj IL_005B", "op": "bz::baj IL_0060", "scope": "bz::baj IL_006A"}, "evidence": "bz::baj IL_005A-IL_0060", "status": "verified"},
+      {"term": "extraBossFactor", "scope": "enemy", "op": "mul", "value": 0.92, "il": {"k": "bz::baj IL_0654", "scope": "bz::baj IL_0664", "op": "bz::baj IL_0659"}, "evidence": "bz::baj IL_064D-IL_065A", "status": "verified",
+       "formula": "spawnSpeed × 0.92 when the extra boss spawns"},
+      {"term": "spawnSpeedReduction", "scope": "account", "op": "mul", "il": {"read": "bz::baj IL_0717", "scope": "ci::bet IL_0011", "op": "bz::baj IL_071C"}, "calls": "ci::bet", "status": "verified",
+       "formula": "spawnSpeed × ci::bet() = (1 − 0.05 × masteryEnemySpawnSpeed) × (1 − 0.01 × map4_enemySpawnSpeed)",
+       "evidence": "bz::baj IL_0710-IL_071D ci::bet IL_0011 IL_0048"},
+      {"term": "firstDelay", "scope": "enemy", "op": "base", "value": 0.1, "formula": "the first enemy waits 0.1 game seconds", "il": {"k": "bz::baj IL_0722", "scope": "bz::baj IL_0664", "op": "bz::baj IL_0727"}, "evidence": "bz::baj IL_0722-IL_0727", "status": "verified"},
+      {"term": "spacing", "scope": "enemy", "op": "interval", "il": {"read": "bz::baj IL_0787", "op": "bz::baj IL_0780", "scope": "bz::baj IL_0664"}, "calls": "by::zm", "says": [{"text": "0.1 + spawnSpeed × j", "il": "bz::baj IL_0722", "value": 0.1}, {"text": "counted down with adjDeltaTime", "il": "by::Update IL_0031", "loads": "cf::adjDeltaTime"}], "status": "verified",
+       "formula": "enemy j of N (j from 0) gets delaySpawnTimer = 0.1 + spawnSpeed × j game seconds, counted down with adjDeltaTime",
+       "evidence": "bz::baj IL_0775-IL_0787 (by::zm(delay)) by::zm IL_0110 (delaySpawnTimer) by::Update IL_0031-IL_0177 (counted down with adjDeltaTime)"},
+      {"term": "randomOrder", "scope": "enemy", "op": "rule", "il": {"read": "bz::baj IL_0751", "scope": "bz::baj IL_0664"}, "calls": "UnityEngine.Random::Range", "says": [{"text": "in random order", "il": "bz::baj IL_076F", "calls": "System.Collections.Generic.List`1<by>::Remove"}], "evidence": "bz::baj IL_0745-IL_0774", "status": "verified",
+       "formula": "the spawn list is drawn in random order (Random.Range over the remaining enemies)"}
+    ],
+    "walk": [
+      {"term": "normal", "scope": "enemy", "op": "speed", "value": 3, "enemyClasses": ["normal", "boss", "supremeShadow"], "il": {"k": "by::bai IL_0007", "scope": "by::bai IL_0032", "op": "by::bai IL_000C"}, "evidence": "by::bai IL_0007-IL_000C", "status": "verified",
+       "formula": "3 units per game second unless a class below sets another speed"},
+      {"term": "goldEnergyBoss", "scope": "enemy", "op": "speed", "value": 2.5, "enemyClasses": ["goldBoss", "energyBoss"], "formula": "gold boss and energy boss: 2.5", "il": {"k": "by::bai IL_0043", "op": "by::bai IL_0048", "scope": "by::bai IL_003B"}, "evidence": "by::bai IL_0031-IL_0048", "status": "verified"},
+      {"term": "trainer", "scope": "enemy", "op": "speed", "value": 2, "enemyClasses": ["expBoss", "runeBoss", "techBoss", "pvpBoss", "masterRuneBoss"], "il": {"k": "by::bai IL_007A", "op": "by::bai IL_007F", "scope": "by::bai IL_0071"}, "evidence": "by::bai IL_004B-IL_007F", "status": "verified",
+       "formula": "exp boss (trainer), shadow, alien and the other event bosses: 2"},
+      {"term": "ultimus", "scope": "enemy", "op": "speed", "value": 1.75, "enemyClasses": ["ultimusMelee", "ultimusMage", "ultimusRange", "ultimusSupreme"], "formula": "ultimus bosses: 1.75", "il": {"k": "by::bai IL_00A8", "op": "by::bai IL_00AD", "scope": "by::bai IL_009F"}, "evidence": "by::bai IL_0082-IL_00AD", "status": "verified"},
+      {"term": "reduceSpeedSetting", "scope": "account", "op": "mul", "il": {"read": "by::bai IL_00BA", "op": "by::bai IL_00CD"}, "loads": "bt::settingsReduceEnemySpeed", "evidence": "by::bai IL_00BA-IL_00CE", "status": "verified",
+       "formula": "with settingsReduceEnemySpeed: × ci::bes() (map2_enemyMoveSpeed and upgrades)"},
+      {"term": "minimumSpeed", "scope": "enemy", "op": "floor", "value": 0.1, "il": {"k": "by::bai IL_013D", "scope": "by::bai IL_0145", "op": "by::bai IL_014B"}, "status": "verified",
+       "formula": "slows never take the speed below 0.1 × the class speed (stuns and freezes set it to 0)",
+       "evidence": "by::bai IL_013C-IL_014F IL_0155-IL_0192"},
+      {"term": "gameSpeed15", "scope": "account", "op": "mul", "value": 0.7, "il": {"k": "by::Update IL_11B0", "op": "by::Update IL_11B5", "scope": "by::Update IL_11A3"}, "says": [{"text": ">= 15", "il": "by::Update IL_11A8", "value": 15}], "evidence": "by::Update IL_1196-IL_11B6", "status": "verified",
+       "formula": "at gameSpeedWithTempEffects >= 15 an enemy moves 0.7 of the game-time distance"},
+      {"term": "gameSpeed12", "scope": "account", "op": "mul", "value": 0.8, "formula": ">= 12: 0.8", "il": {"k": "by::Update IL_11CB", "op": "by::Update IL_11D0", "scope": "by::Update IL_11BE"}, "says": [{"text": ">= 12", "il": "by::Update IL_11C3", "value": 12}], "evidence": "by::Update IL_11BE-IL_11D1", "status": "verified"},
+      {"term": "gameSpeed9", "scope": "account", "op": "mul", "value": 0.9, "formula": ">= 9: 0.9", "il": {"k": "by::Update IL_11E6", "op": "by::Update IL_11EB", "scope": "by::Update IL_11D9"}, "says": [{"text": ">= 9", "il": "by::Update IL_11DE", "value": 9}], "evidence": "by::Update IL_11D9-IL_11EC", "status": "verified"}
+    ],
+    "gameSpeedEffect": {
+      "rule": "cf::bbc sets cf.gameSpeedEffect from gameSpeedWithTempEffects: 1 up to 5, 0.8 up to 7, 0.6 up to 10, 0.4 up to 15, then 0.25; the projectile delays (cl::bmp) and the retarget timer (cl::Update) use it",
+      "steps": [
+        {"term": "upTo5", "scope": "account", "op": "base", "value": 1, "atMost": 5, "formula": "gameSpeedWithTempEffects <= 5: 1", "il": {"k": "cf::bbc IL_016B", "limit": "cf::bbc IL_0163", "scope": "cf::bbc IL_015E", "op": "cf::bbc IL_0170"}, "evidence": "cf::bbc IL_0163 IL_016B", "status": "verified"},
+        {"term": "upTo7", "scope": "account", "op": "base", "value": 0.8, "atMost": 7, "formula": "gameSpeedWithTempEffects <= 7: 0.8", "il": {"k": "cf::bbc IL_0184", "limit": "cf::bbc IL_017C", "scope": "cf::bbc IL_015E", "op": "cf::bbc IL_0189"}, "evidence": "cf::bbc IL_017C IL_0184", "status": "verified"},
+        {"term": "upTo10", "scope": "account", "op": "base", "value": 0.6, "atMost": 10, "formula": "gameSpeedWithTempEffects <= 10: 0.6", "il": {"k": "cf::bbc IL_019D", "limit": "cf::bbc IL_0195", "scope": "cf::bbc IL_015E", "op": "cf::bbc IL_01A2"}, "evidence": "cf::bbc IL_0195 IL_019D", "status": "verified"},
+        {"term": "upTo15", "scope": "account", "op": "base", "value": 0.4, "atMost": 15, "formula": "gameSpeedWithTempEffects <= 15: 0.4", "il": {"k": "cf::bbc IL_01B6", "limit": "cf::bbc IL_01AE", "scope": "cf::bbc IL_015E", "op": "cf::bbc IL_01BB"}, "evidence": "cf::bbc IL_01AE IL_01B6", "status": "verified"},
+        {"term": "upToMore", "scope": "account", "op": "base", "value": 0.25, "atMost": null, "formula": "above 15: 0.25", "il": {"k": "cf::bbc IL_01C2", "scope": "cf::bbc IL_015E", "op": "cf::bbc IL_01C7"}, "evidence": "cf::bbc IL_01C2", "status": "verified"}
+      ],
+      "evidence": "cf::bbc IL_015E-IL_01C7"
+    },
+    "projectile": [
+      {"term": "speed", "scope": "personal", "op": "speed", "value": 15, "il": {"k": "cl::bmp IL_0007", "op": "cl::bmp IL_000C", "scope": "cl::bmp IL_0001"}, "says": [{"text": "e = gameSpeedEffect when it is below 1", "il": "cl::bmp IL_0026", "loads": "cf::gameSpeedEffect"}, {"text": "when it is below 1", "il": "cl::bmp IL_0032", "op": "bge"}, {"text": "distance / 15", "il": "cl::bmp IL_001F", "op": "div"}, {"text": "within 0.025 (squared)", "il": "go::Update IL_0151", "value": 0.025}], "status": "verified",
+       "formula": "every class fires a pooled projectile: spawnDelayTime = (hhg + g) × e and timeToTarget = distance / 15 × e, with e = gameSpeedEffect when it is below 1 (else 1); it moves 15 units per game second toward the moving target and hits when timeToTarget runs out or it is within 0.025 (squared) of the target; the damage is fixed when it fires, crit is rolled on impact; a projectile whose target is gone does nothing",
+       "evidence": "cl::bmp IL_0007 (15) IL_0019-IL_0020 (distance / 15) IL_0026-IL_0041 (× gameSpeedEffect below 1) IL_0051-IL_0056 (delay, speed, time to target) go::bwh IL_0045-IL_0055 (stored on the pooled projectile) go::Update IL_0000-IL_003C (delay counted in adjDeltaTime) IL_007D-IL_00B9 (target gone: no hit) IL_00F5-IL_00FC (moveSpeed × adjDeltaTime) IL_0120-IL_012F IL_0151 IL_0187-IL_0195 (by::zt on impact)"},
+      {"term": "windUp", "scope": "personal", "op": "interval", "value": 0.4, "il": {"k": "cl::bkv IL_005C", "op": "cl::bkv IL_0067", "scope": "cl::bkv IL_0050"}, "says": [{"text": "max(1, attSpeed)", "il": "cl::bkv IL_001A", "op": "ble"}, {"text": "+ 0.25", "il": "cl::bkv IL_0033", "value": 0.25}], "floor": {"value": 1, "il": "cl::bkv IL_0015", "start": "cl::bkv IL_0009"}, "evidence": "cl::bkv IL_0009-IL_0069 (floor: the start value 1 at IL_0009, kept unless attSpeed > 1 at IL_0015)", "status": "verified",
+       "formula": "hhg = 0.4 / (max(1, attSpeed) × gameSpeedWithTempEffects + 0.25) before the projectile leaves"}
+    ],
+    "targeting": [
+      {"term": "priority", "scope": "personal", "op": "rule", "priorities": {"0": {"text": "smallest distanceToTower (the leading enemy on the path)", "il": "cl::bmg IL_00C9", "loads": "by::distanceToTower"}, "1": {"text": "nearest in XZ", "il": "cl::bmg IL_0127", "calls": "UnityEngine.Vector3::get_magnitude"}, "2": {"text": "highest HP", "il": "cl::bmg IL_0157", "calls": "BreakInfinity.BigDouble::cgd"}, "3": {"text": "lowest HP", "il": "cl::bmg IL_0178", "calls": "BreakInfinity.BigDouble::cgb"}}, "il": {"read": "cl::bmg IL_00C9", "scope": "cl::bmg IL_00C0"}, "loads": "by::distanceToTower", "status": "verified",
+       "formula": "among the enemies cl::bml accepts (in range, spawned, alive): targetPriority 0 (default) the smallest distanceToTower, 1 the nearest in XZ, 2 the highest HP, 3 the lowest HP",
+       "evidence": "cl::bmg IL_00BB-IL_00E4 (0) IL_00EA-IL_013F (1) IL_0142-IL_016E (2) IL_0170-IL_0192 (3)"},
+      {"term": "focusBosses", "scope": "personal", "op": "rule", "il": {"read": "cl::bmg IL_0092"}, "loads": "cp::targetFocusBosses", "evidence": "cl::bmg IL_008D-IL_00B5", "status": "verified",
+       "formula": "with targetFocusBosses the first accepted enemy that is not normal is taken at once"},
+      {"term": "tapTarget", "scope": "team", "op": "rule", "il": {"read": "cl::bmg IL_000C"}, "loads": "cq::targetEnemy", "evidence": "cl::bmg IL_000C-IL_0046", "status": "verified",
+       "formula": "an enemy the player tapped (cq.targetEnemy) comes first when the hero accepts it"},
+      {"term": "eligible", "scope": "enemy", "op": "gate", "il": {"read": "cl::bml IL_0041", "op": "cl::bml IL_004B", "skillReady": "cl::bml IL_0026", "markSkip": "cl::bml IL_0051", "guard": "cl::bml IL_006E", "supportMark": "cl::bml IL_0086"}, "loads": "by::delaySpawnTimer", "evidence": "cl::bml IL_0015-IL_00B4", "status": "verified",
+       "formula": "cl::bml: in range (cl::bmk); while cl::bmn holds (skillReady): alive (currHp > 0) and spawned (delaySpawnTimer <= 0), and an enemy carrying this hero type's mark (cl::bmm) is skipped once its futureHp is spent; otherwise by::zp (overkillGuard): alive, futureHp above 0 and spawned; a Skill Support hero also skips an enemy carrying its mark"},
+      {"term": "overkillGuard", "scope": "enemy", "op": "gate", "il": {"call": "cl::bml IL_006E", "read": "by::zp IL_0014", "op": "by::zp IL_0024", "branch": "cl::bml IL_0073"}, "loads": "by::futureHp", "says": [{"text": "currHp > 0", "il": "by::zp IL_0001", "loads": "by::currHp"}, {"text": "futureHp > 0", "il": "by::zp IL_001F", "calls": "BreakInfinity.BigDouble::cgd"}, {"text": "spawned", "il": "by::zp IL_0027", "loads": "by::delaySpawnTimer"}], "status": "verified",
+       "formula": "by::zp, the overkill guard: an enemy is a target only while currHp > 0, futureHp > 0 and it is spawned; cl::bml applies it to every hero for which cl::bmn does not hold, so a hero does not shoot an enemy whose futureHp the hits on their way have spent",
+       "evidence": "cl::bml IL_0026-IL_002B (cl::bmn false) IL_006D-IL_0076 (by::zp) by::zp IL_0000-IL_0036"},
+      {"term": "skillReady", "scope": "personal", "op": "gate", "il": {"read": "cl::bmn IL_0001", "op": "cl::bmn IL_000B", "skills": "cl::bmn IL_0013", "call": "cl::bml IL_0026"}, "loads": "cl::skillCooldownTime", "says": [{"text": "cooldown spent", "il": "cl::bmn IL_0006", "value": 0}, {"text": "skills on", "il": "cl::bmn IL_0013", "loads": "cp::targetNoSkills"}], "status": "verified",
+       "heroes": [
+         {"hero": "titan", "il": "cl::bmn IL_0050"}, {"hero": "hunter", "il": "cl::bmn IL_005D"}, {"hero": "archer", "il": "cl::bmn IL_006A"}, {"hero": "arbalest", "il": "cl::bmn IL_0077"},
+         {"hero": "rogue", "il": "cl::bmn IL_0084"}, {"hero": "ballista", "il": "cl::bmn IL_0091"}, {"hero": "captain", "il": "cl::bmn IL_009E"}, {"hero": "veteran", "il": "cl::bmn IL_00AB"},
+         {"hero": "apprentice", "il": "cl::bmn IL_00B8"}, {"hero": "druid", "il": "cl::bmn IL_00C2"}, {"hero": "sorcerer", "il": "cl::bmn IL_00CC"}, {"hero": "witch", "il": "cl::bmn IL_00D6"},
+         {"hero": "wizard", "il": "cl::bmn IL_00E0"}, {"hero": "elementalist", "il": "cl::bmn IL_00EA"}, {"hero": "battlemage", "il": "cl::bmn IL_00F4"}, {"hero": "spelldancer", "il": "cl::bmn IL_00FE"},
+         {"hero": "skymage", "il": "cl::bmn IL_0108"}, {"hero": "warlock", "il": "cl::bmn IL_0112"}, {"hero": "templar", "il": "cl::bmn IL_011C"}, {"hero": "necromancer", "il": "cl::bmn IL_0126"},
+         {"hero": "sovereign", "il": "cl::bmn IL_0130"}
+       ],
+       "formula": "cl::bmn: true while the hero's skill cooldown is spent (cooldown spent), skills on (skills on), the bosses-only setting met, and its type is one of heroes (HeroId constants of cl::bmn); cl::bml then skips the overkill guard for it",
+       "evidence": "cl::bmn IL_0000-IL_0049 (cooldown and settings) IL_004A-IL_0136 (hero types)"},
+      {"term": "inRange", "scope": "personal", "op": "gate", "il": {"read": "cl::bmk IL_0057", "op": "cl::bmk IL_0027"}, "loads": "cl::range", "says": [{"text": "<= range²", "il": "cl::bmk IL_0063", "op": "cgt.un"}], "status": "verified",
+       "formula": "squared XZ distance from the hero <= range² (cl::bkw × rangeSlider, styles.json rangeRule)",
+       "evidence": "cl::bmk IL_002B-IL_0066 (dx² + dz² > range² fails)"},
+      {"term": "distanceRefresh", "scope": "enemy", "op": "interval", "value": 1, "il": {"k": "by::Update IL_1099", "scope": "by::Update IL_1094", "op": "by::Update IL_10A9"}, "says": [{"text": "it starts at 999", "il": "by::zm IL_013E", "value": 999}], "status": "verified",
+       "formula": "distanceToTower (the path left to walk) is recomputed once per game second; it starts at 999 and is set on the first update",
+       "evidence": "by::Update IL_1087-IL_1144 by::zm IL_013E IL_0149"},
+      {"term": "attackTimer", "scope": "personal", "op": "rule", "il": {"read": "cl::Update IL_0DBA", "scope": "cl::Update IL_0DBA", "retarget": "cl::Update IL_0C5F", "pick": "cl::Update IL_0CAA", "noTarget": "cl::Update IL_0CBD", "fill": "cl::Update IL_0E3A", "recheck": "cl::Update IL_0DE6", "repick": "cl::Update IL_0DEE", "fire": "cl::Update IL_0E29", "reset": "cl::Update IL_0E45"}, "loads": "cl::hhe", "status": "verified",
+       "says": [{"text": "no target, return", "il": "cl::Update IL_0CBD", "op": "ret"}, {"text": "hhe = 0", "il": "cl::Update IL_0E45", "op": "stfld"}],
+       "formula": "every frame hhf += adjDeltaTime; when hhf >= gameSpeedEffect, or the target is gone, dead or not spawned, hhf = 0 and cl::bmg picks again (cl::bmg clears the target first and sets hhf = 0 when it finds one); with no target, return: the attack timer does not run; hhe += adjDeltaTime; while hhe >= hhd (1 / attSpeed): hhe -= hhd, the target is re-checked with cl::bml and when it fails cl::bmg picks again (none ends the loop), then cl::bmo attacks; after a loop that ran, hhe = 0, so a timer that fills on a spent target with no other eligible enemy starts again from 0",
+       "evidence": "cl::Update IL_0C46-IL_0CBD (retarget, no target returns) IL_0DB8-IL_0DC1 (hhe += adjDeltaTime) IL_0DCA-IL_0E3A (fill loop: bml, ble, bmo) IL_0E3C-IL_0E45 (hhe = 0) cl::bmg IL_0000-IL_0002 (target cleared) IL_01C7 (hhf = 0 when found)"}
+    ],
+    "futureHp": [
+      {"term": "futureHpSpawn", "scope": "enemy", "op": "base", "il": {"read": "by::zm IL_0697", "op": "by::zm IL_069C"}, "loads": "by::maxHp", "evidence": "by::zm IL_068A-IL_069C", "status": "verified",
+       "formula": "at the spawn futureHp = maxHp, as currHp"},
+      {"term": "futureHpFire", "scope": "enemy", "op": "rule", "il": {"read": "cl::bmo IL_19CE", "site": "cl::bmo IL_19D9"}, "loads": "by::futureHp", "says": [{"text": "not a pvp boss", "il": "cl::bmo IL_19C8", "value": 11}, {"text": "minus the damage", "il": "cl::bmo IL_19D4", "calls": "BreakInfinity.BigDouble::cfs"}], "evidence": "cl::bmo IL_19C2-IL_19D9", "status": "verified",
+       "formula": "at each attack (cl::bmo) the target's futureHp minus the damage of the attack before crit, on any enemy that is not a pvp boss; the hit itself lands later"},
+      {"term": "futureHpHit", "scope": "enemy", "op": "rule", "il": {"read": "by::zt IL_1714", "site": "by::zt IL_1727"}, "loads": "by::futureHp", "says": [{"text": "currHp < futureHp", "il": "by::zt IL_1719", "calls": "BreakInfinity.BigDouble::cgb"}], "evidence": "by::zt IL_16FC-IL_172C", "status": "verified",
+       "formula": "after a hit lowers currHp (by::zt), futureHp = currHp when currHp < futureHp"},
+      {"term": "futureHpFrame", "scope": "enemy", "op": "rule", "il": {"read": "by::Update IL_0428", "site": "by::Update IL_043B"}, "loads": "by::futureHp", "says": [{"text": "currHp < futureHp", "il": "by::Update IL_042D", "calls": "BreakInfinity.BigDouble::cgb"}], "evidence": "by::Update IL_0421-IL_043B", "status": "verified",
+       "formula": "every frame (by::Update) futureHp = currHp when currHp < futureHp"},
+      {"term": "futureHpReset", "scope": "enemy", "op": "interval", "value": 1, "il": {"k": "by::Update IL_03FE", "op": "by::Update IL_0403", "scope": "by::Update IL_03E4"}, "says": [{"text": "futureHp spent", "il": "by::Update IL_03C8", "calls": "BreakInfinity.BigDouble::cgc"}, {"text": "adjDeltaTime", "il": "by::Update IL_0031", "loads": "cf::adjDeltaTime"}, {"text": "futureHp = currHp", "il": "by::Update IL_040F", "op": "stfld"}, {"text": "back to 1", "il": "by::Update IL_0417", "value": 1}], "evidence": "by::Update IL_03BC-IL_0421", "status": "verified",
+       "formula": "while futureHp spent (at most 0) and currHp > 0, the timer by.hde counts adjDeltaTime down; when it reaches 0 it is set to 1 and futureHp = currHp, so an enemy that survives the hits on their way is a target again 1 game second later; any other frame sets the timer back to 1"}
+    ],
+    "auras": [
+      {"term": "auraRefresh", "scope": "enemy", "op": "interval", "value": 0.1, "il": {"k": "by::Update IL_0458", "op": "by::Update IL_0465", "scope": "by::Update IL_0453"}, "says": [{"text": "Time.deltaTime", "il": "by::Update IL_0447", "calls": "UnityEngine.Time::get_deltaTime"}, {"text": "by::bag", "il": "by::Update IL_046B", "calls": "by::bag"}], "evidence": "by::Update IL_0440-IL_0470 by::zt IL_1C7C", "status": "verified",
+       "formula": "each enemy evaluates its aura fields again (by::bag) when the timer by.hdf, counted in real seconds (Time.deltaTime), reaches 0.1, whatever the game speed, and the timer restarts at 0; a hit reads the damage-taken aura of the last evaluation; the kill payouts evaluate the auras once more at the death (by::zt IL_1C7C)"}
+    ],
+    "lanes": {
+      "rule": {"term": "randomPath", "scope": "enemy", "op": "rule", "il": {"read": "cf::bbg IL_003E", "scope": "by::zm IL_0127"}, "calls": "UnityEngine.Random::Range", "status": "verified",
+       "formula": "cf::bbg gives each spawned enemy its path; on maps with several paths it is one of them, uniformly at random",
+       "evidence": "cf::bbg IL_0000-IL_0111 by::zm IL_011B (usePath = cf::bbg())"},
+      "paths": [
+        {"onMapNum": 0, "key": "islandHideout", "paths": 1, "il": "cf::bbg IL_0011"},
+        {"onMapNum": 1, "key": "snowFort", "paths": 1, "il": "cf::bbg IL_0029"},
+        {"onMapNum": 2, "key": "barrenDesert", "paths": 3, "il": "cf::bbg IL_003E"},
+        {"onMapNum": 3, "key": "hauntedCemetery", "paths": 2, "il": "cf::bbg IL_0082"},
+        {"onMapNum": 4, "key": "lavaDungeon", "paths": 1, "il": "cf::bbg IL_00B7"},
+        {"onMapNum": 5, "key": "sunnyFarm", "paths": 2, "il": "cf::bbg IL_00CC"},
+        {"onMapNum": 6, "key": "astralBattleground", "paths": 1, "il": "cf::bbg IL_0101"}
+      ]
+    },
+    "leaks": {
+      "rule": "an enemy that reaches the end of its path is removed and costs tower lives; at 0 lives the run is defeated; the wave still advances when the board is empty",
+      "livesLost": [
+        {"term": "normal", "scope": "enemy", "op": "count", "value": 1, "enemyClass": "normal", "formula": "a normal enemy costs 1 life", "il": {"k": "by::Update IL_0E32", "op": "by::Update IL_0E33", "scope": "by::Update IL_0E2B"}, "evidence": "by::Update IL_0E2B-IL_0E33", "status": "verified"},
+        {"term": "boss", "scope": "enemy", "op": "count", "value": 5, "enemyClass": "boss", "formula": "a boss costs 5", "il": {"k": "by::Update IL_0E40", "op": "by::Update IL_0E41", "scope": "by::Update IL_0E38"}, "evidence": "by::Update IL_0E38-IL_0E41", "status": "verified"},
+        {"term": "goldBoss", "scope": "enemy", "op": "count", "value": 2, "enemyClass": "goldBoss", "formula": "a gold boss costs 2", "il": {"k": "by::Update IL_0E4E", "op": "by::Update IL_0E4F", "scope": "by::Update IL_0E46"}, "evidence": "by::Update IL_0E46-IL_0E4F", "status": "verified"},
+        {"term": "energyBoss", "scope": "enemy", "op": "count", "value": 3, "enemyClass": "energyBoss", "formula": "an energy boss costs 3", "il": {"k": "by::Update IL_0E5C", "op": "by::Update IL_0E5D", "scope": "by::Update IL_0E54"}, "evidence": "by::Update IL_0E54-IL_0E5D", "status": "verified"},
+        {"term": "supremeShadow", "scope": "enemy", "op": "count", "value": 2, "enemyClass": "supremeShadow", "formula": "a supreme shadow costs 2", "il": {"k": "by::Update IL_0E6B", "op": "by::Update IL_0E6C", "scope": "by::Update IL_0E62"}, "evidence": "by::Update IL_0E62-IL_0E6C", "status": "verified"},
+        {"term": "pvpBoss", "scope": "enemy", "op": "count", "value": 0, "enemyClass": "pvpBoss", "formula": "the pvp boss costs 0", "il": {"k": "by::Update IL_0E7A", "op": "by::Update IL_0E7B", "scope": "by::Update IL_0E71"}, "evidence": "by::Update IL_0E71-IL_0E7B", "status": "verified"},
+        {"term": "other", "scope": "enemy", "op": "count", "value": 25, "il": {"k": "by::Update IL_0E7F", "scope": "by::Update IL_0E71", "op": "by::Update IL_0E81"}, "evidence": "by::Update IL_0E7F-IL_0E81", "status": "verified",
+         "formula": "every other class, the trainer included, costs 25"}
+      ],
+      "terms": [
+        {"term": "towerLives", "scope": "account", "op": "base", "value": 1, "il": {"k": "ci::bif IL_0000", "op": "ci::bif IL_0017", "scope": "ci::bif IL_0006"}, "evidence": "ci::bif IL_0000-IL_000B", "status": "verified",
+         "formula": "lives = 1 + researchTowerLives + ticketTowerLives"},
+        {"term": "defeat", "scope": "enemy", "op": "rule", "value": 9, "il": {"k": "bv::zh IL_014D", "read": "bv::zh IL_0176"}, "loads": "bt::savedEnemyHpBeginningOfWave_big", "says": [{"text": "the run's highest wave stays", "method": "bv::zh", "neverStores": "bt::statCurrRunHighestWave"}, {"text": "(wave % 10 − 1)", "il": "bv::zh IL_0145", "op": "rem"}], "status": "verified",
+         "formula": "bv::zh restores the lives, moves the run back to the first wave of its 10-wave set (wave − (wave % 10 − 1), 9 when wave % 10 is 0) and restores that wave's saved HP; the run's highest wave stays",
+         "evidence": "bv::zh IL_001D-IL_0034 (lives) IL_0139-IL_0167 (wave) IL_0176-IL_017B (HP) IL_0185 (bz::baj)"},
+        {"term": "waveAdvance", "scope": "enemy", "op": "rule", "il": {"read": "by::zt IL_50E4", "scope": "by::Update IL_0E09"}, "calls": "cf::bbd", "evidence": "by::zt IL_50E4 by::Update IL_1051", "status": "verified",
+         "formula": "cf::bbd(false) runs the moment the board is empty, after the last kill or leak, and the next wave spawns at once"},
+        {"term": "gameClock", "scope": "account", "op": "rule", "il": {"read": "cf::Update IL_00B7"}, "loads": "cf::gameSpeedWithTempEffects", "status": "verified",
+         "formula": "adjDeltaTime = Time.deltaTime × gameSpeedWithTempEffects; spawn, walk, attack and skill timers use it; the timed boss cooldowns use Time.deltaTime",
+         "evidence": "cf::Update IL_00B1-IL_00B7 cf::Update IL_04C4-IL_04E8"}
+      ]
+    }
+  },
+  "notModelled": [
+    {
+      "id": "eventEnemies",
+      "reason": "Shadows, aliens, ultimus, rune and pvp bosses come from their own timers and events; only their walk speed and leak cost are listed."
+    },
+    {
+      "id": "supremeShadowYield",
+      "reason": "The supreme shadow (wave 10000 and up) pays runes and other currencies outside the four goals; its spawn rule is listed, its rewards are not."
+    },
+    {
+      "id": "skillSlows",
+      "reason": "Slows, stuns and freezes on the walk speed (by::bai) come from skills and spells; skills-support.json and skills-damage.json hold the skill ones."
+    }
+  ]
+}

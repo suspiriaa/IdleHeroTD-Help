@@ -165,3 +165,61 @@ export interface AccountProfile {
   useAccountModifiers: boolean
   modifiers: AccountEffectModifiers
 }
+
+export interface WorldPoint {
+  x: number
+  y: number
+  z: number
+}
+
+export interface PixelPoint {
+  x: number
+  y: number
+}
+
+export interface MapPlacement {
+  num: number
+  world: WorldPoint
+  px: PixelPoint
+}
+
+export interface MapPathPoint {
+  world: WorldPoint
+  px: PixelPoint
+}
+
+export interface MapCalibration {
+  meanError: number
+  maxError: number
+}
+
+export interface MapInfo {
+  index: number
+  key: string
+  nameEn: string
+  /** Image path under public/game-assets/. */
+  image: string
+  size: { w: number; h: number }
+  placements: MapPlacement[]
+  /** The first enemy lane (identical to `paths[0]`). */
+  path: MapPathPoint[]
+  /** Every enemy lane of the map. */
+  paths: MapPathPoint[][]
+  calibration: MapCalibration
+}
+
+export interface HeroArt {
+  /** Head icon path under public/game-assets/. */
+  head: string
+  /** Full-body image path under public/game-assets/. */
+  full: string
+  /** Attack range in world units. */
+  rangeWorld: number
+}
+
+export interface MapData {
+  source?: GameDataSource
+  maps: MapInfo[]
+  heroes: Record<string, HeroArt>
+  icons: Record<string, string>
+}

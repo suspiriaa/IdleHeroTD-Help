@@ -1,0 +1,419 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "Skill timing: duration points D, active time A, cooldown C, cooldown speed r and instant cooldown chance p, and the uptime forms built from them. Terms have the shape and forms of skill-power.json (forms); symbols are defined in skill-power.json symbols.",
+    "A cast sets the active time to A and the cooldown to C; the cooldown only runs once the active time is over (uptime.timerOrder)."
+  ],
+  "duration": {
+    "formula": "D = milestoneGlobal + research + tech + style + milestonePersonal + synergyPersonal (+ spell tier 2), integer points",
+    "terms": [
+      {
+        "id": "milestoneGlobal", "scope": "global", "op": "add", "form": "field",
+        "source": "aggregation.json skillDuration_global (cq.milestoneSkillDurationAll); no synergy writes a global duration",
+        "loads": "cq::milestoneSkillDurationAll", "perLevel": 1,
+        "il": {"read": "cl::blu IL_0006", "apply": "cl::blu IL_000B"},
+        "evidence": "cl::blu IL_0006 IL_000B; cl::blt IL_0004 (cl::blu)"
+      },
+      {
+        "id": "research", "scope": "global", "op": "add", "form": "field", "source": "account level bt.researchSkillDuration",
+        "loads": "bt::researchSkillDuration", "perLevel": 1,
+        "il": {"read": "cl::blu IL_0011", "apply": "cl::blu IL_0016"},
+        "evidence": "cl::blu IL_0011 IL_0016"
+      },
+      {
+        "id": "tech", "scope": "global", "op": "add", "form": "field", "source": "account level bt.techSkillDuration",
+        "loads": "bt::techSkillDuration", "perLevel": 1,
+        "il": {"read": "cl::blu IL_001C", "apply": "cl::blu IL_0021"},
+        "evidence": "cl::blu IL_001C IL_0021"
+      },
+      {
+        "id": "styleArchmage", "scope": "personal", "op": "add", "form": "value if style",
+        "source": "own combat style archmage (styles.json)",
+        "style": "archmage", "loads": "cp::combatStyle", "value": 3,
+        "il": {"read": "cl::blt IL_0011", "k": "cl::blt IL_001B", "apply": "cl::blt IL_001C"},
+        "evidence": "cl::blt IL_0011 IL_0016 (style 16) IL_001B (+3)"
+      },
+      {
+        "id": "styleGrandArcanist", "scope": "personal", "op": "add", "form": "value if style",
+        "source": "own combat style grandArcanist (styles.json)",
+        "style": "grandArcanist", "loads": "cp::combatStyle", "value": 10,
+        "il": {"read": "cl::blt IL_0026", "k": "cl::blt IL_0030", "apply": "cl::blt IL_0032"},
+        "evidence": "cl::blt IL_0026 IL_002B (style 23) IL_0030 (+10)"
+      },
+      {
+        "id": "milestonePersonal", "scope": "personal", "op": "add", "form": "field",
+        "source": "aggregation.json skillDuration_personal, own milestones",
+        "loads": "cl::milestoneSkillDurationSolo", "perLevel": 1,
+        "il": {"read": "cl::blt IL_0036", "apply": "cl::blt IL_003B"},
+        "evidence": "cl::blt IL_0036"
+      },
+      {
+        "id": "synergyPersonal", "scope": "personal", "op": "add", "form": "field",
+        "source": "aggregation.json skillDuration_personal, own synergies",
+        "loads": "cl::synergySkillDurationSolo", "perLevel": 1,
+        "il": {"read": "cl::blt IL_003F", "apply": "cl::blt IL_0044"},
+        "evidence": "cl::blt IL_003F"
+      },
+      {
+        "id": "spellTier2", "scope": "global", "op": "add", "form": "spell",
+        "source": "hero skill power spell, tier 2, while it is active (ci::bdg)",
+        "loads": "bt::spellHeroSkillPower", "perLevel": 1,
+        "il": {"read": "cl::blt IL_005F", "apply": "cl::blt IL_007B"},
+        "notModelled": "heroSpells",
+        "evidence": "cl::blt IL_005F IL_0064 (above 15) IL_0073 (ci::bdg tier 2)"
+      }
+    ],
+    "status": "verified",
+    "evidence": "cl::blt IL_0004-IL_007E, cl::blu IL_0000-IL_0022"
+  },
+  "activeTime": {
+    "formula": "A = activeBase + durationScale × D (+ 0.5·L for the sorcerer); expFactory style: max(A / 2, activeBase)",
+    "terms": [
+      {
+        "id": "base", "scope": "personal", "op": "base", "form": "field",
+        "source": "prefab baseSkillActiveTime (skills-*.json timing.activeBase)",
+        "loads": "cl::baseSkillActiveTime", "perLevel": 1,
+        "il": {"read": "cl::blv IL_0001", "apply": "cl::blv IL_000B"},
+        "evidence": "cl::blv IL_0001 IL_000B (the starting value)"
+      },
+      {
+        "id": "durationShare", "scope": "personal", "op": "add", "form": "durationScale*D",
+        "source": "skill duration points D times the durationScale of the hero (skills-*.json timing; the cl::blv branch of each hero)",
+        "loads": "cl::skillDuration", "perLevel": 1,
+        "il": {"read": "cl::blv IL_0022", "apply": "cl::blv IL_0028"},
+        "evidence": "cl::blv IL_0022 (viking: + D) IL_00E9 (chieftan: × 0.5) IL_0192 (sorcerer: × 0.3)"
+      },
+      {
+        "id": "sorcererMastery", "scope": "personal", "op": "add", "form": "perLevel*L",
+        "source": "sorcerer mastery level (skill-mastery.json sorcerer)",
+        "loads": "cp::skillMasteryLevel", "perLevel": 0.5,
+        "il": {"read": "cl::blv IL_01C6", "k": "cl::blv IL_01B6", "apply": "cl::blv IL_01D2"},
+        "evidence": "cl::blv IL_0186 (heroId 14) IL_01B6 (0.5) IL_01C6"
+      },
+      {
+        "id": "styleExpFactory", "scope": "multiplier", "op": "div",
+        "form": "divide by value if style, not below the base",
+        "source": "own combat style expFactory (styles.json)",
+        "style": "expFactory", "loads": "cp::combatStyle", "value": 2,
+        "il": {"read": "cl::blv IL_03FA", "k": "cl::blv IL_0404", "apply": "cl::blv IL_0409"},
+        "evidence": "cl::blv IL_03FA IL_03FF (style 22) IL_0404 (/ 2) IL_0417 (not below baseSkillActiveTime)"
+      }
+    ],
+    "status": "verified", "evidence": "cl::blv IL_0001-IL_0426"
+  },
+  "cooldown": {
+    "formula": "C = max(cooldownBase × global × (1 − (milestonePersonal − 1)) × (1 − 0.03 × rankSkillCooldown) × (1 − (synergyPersonal − 1)) × style × (1 − 0.01 × slot), 1 − 0.25 × ascSkillCdMax); global = cl::blx",
+    "terms": [
+      {
+        "id": "base", "scope": "personal", "op": "base", "form": "field",
+        "source": "prefab baseSkillCooldownTime (skills-*.json timing.cooldownBase)",
+        "loads": "cl::baseSkillCooldownTime", "perLevel": 1,
+        "il": {"read": "cl::blw IL_0001", "apply": "cl::blw IL_000B"},
+        "evidence": "cl::blw IL_0001 IL_000B (the starting value)"
+      },
+      {
+        "id": "global", "scope": "multiplier", "op": "mul", "form": "field",
+        "source": "the global factor cl::blx, the same for every hero",
+        "calls": "cl::blx", "perLevel": 1,
+        "il": {"read": "cl::blw IL_000E", "apply": "cl::blw IL_0013"},
+        "evidence": "cl::blw IL_000E IL_0013"
+      },
+      {
+        "id": "milestoneGlobal", "scope": "multiplier", "op": "mul", "form": "1 - (min(field, value) - 1)",
+        "source": "aggregation.json skillCd_global, milestones of the team; the product is capped at 1.9 first",
+        "loads": "cq::milestoneSkillCooldownAll", "value": 1.9,
+        "il": {"read": "cl::blx IL_004B", "k": "cl::blx IL_0006", "apply": "cl::blx IL_0057"},
+        "evidence": "cl::blx IL_0006 (1.9) IL_0016 IL_001C (Math.Min) IL_0021 IL_004B IL_0055 IL_0056"
+      },
+      {
+        "id": "synergyGlobal", "scope": "multiplier", "op": "mul", "form": "1 - (min(field, value) - 1)",
+        "source": "aggregation.json skillCd_global, active synergies; the product is capped at 1.9 first",
+        "loads": "cq::synergySkillCooldownAll", "value": 1.9,
+        "il": {"read": "cl::blx IL_0064", "k": "cl::blx IL_0006", "apply": "cl::blx IL_0070"},
+        "evidence": "cl::blx IL_0006 (1.9) IL_0030 IL_0036 (Math.Min) IL_003B IL_0064 IL_006E IL_006F"
+      },
+      {
+        "id": "combatStyleTeam", "scope": "multiplier", "op": "mul", "form": "field",
+        "source": "styles.json aggregate combatStyleSkillCooldownAll (× 0.9 per active grandArcanist)",
+        "styleField": "combatStyleSkillCooldownAll", "loads": "cq::combatStyleSkillCooldownAll", "perLevel": 1,
+        "il": {"read": "cl::blx IL_0078", "apply": "cl::blx IL_007D"},
+        "evidence": "cl::blx IL_0078"
+      },
+      {
+        "id": "prestigeSkillCd", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*level", "source": "account level bt.prestigeSkillCd",
+        "loads": "bt::prestigeSkillCd", "perLevel": 0.02,
+        "il": {"read": "cl::blx IL_008A", "k": "cl::blx IL_0090", "apply": "cl::blx IL_0097"},
+        "evidence": "cl::blx IL_008A IL_0090 (0.02)"
+      },
+      {
+        "id": "techSkillCd", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*level", "source": "account level bt.techSkillCd",
+        "loads": "bt::techSkillCd", "perLevel": 0.02,
+        "il": {"read": "cl::blx IL_00A4", "k": "cl::blx IL_00AA", "apply": "cl::blx IL_00B1"},
+        "evidence": "cl::blx IL_00A4 IL_00AA (0.02)"
+      },
+      {
+        "id": "runeSkillCd", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*level", "source": "account level bt.runeSkillCd",
+        "loads": "bt::runeSkillCd", "perLevel": 0.02,
+        "il": {"read": "cl::blx IL_00BE", "k": "cl::blx IL_00C4", "apply": "cl::blx IL_00CB"},
+        "evidence": "cl::blx IL_00BE IL_00C4 (0.02)"
+      },
+      {
+        "id": "map4Perk", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*perk",
+        "source": "map 4 with perk 24 equipped: ci.bis(24) percent",
+        "calls": "ci::bjn", "perLevel": 0.01,
+        "il": {"read": "cl::blx IL_00F5", "k": "cl::blx IL_00FB", "apply": "cl::blx IL_0102"},
+        "evidence": "cl::blx IL_00D2 (map 4) IL_00E4 (perk 24) IL_00F5 (ci::bjn) IL_00FB (0.01)"
+      },
+      {
+        "id": "astralSkills", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*astral",
+        "source": "Astral map with the skills perks: 1 − 0.25 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci.bfa(); cf.mapPerkBonus and ci.bfa as in aggregation.json astralScaling",
+        "loads": "cf::mapPerkBonus",
+        "scaling": ["aggregation.json astralScaling.mapPerkBonus", "aggregation.json astralScaling.bfa"],
+        "perLevel": 0.25,
+        "il": {"read": "cl::blx IL_0143", "k": "cl::blx IL_0150", "apply": "cl::blx IL_0157"},
+        "groupStep": {"value": 0.1, "il": "cl::blx IL_0130"},
+        "evidence": "cl::blx IL_0110 (map 6) IL_011D (perks 5) IL_0130 (0.1) IL_0143 IL_014A (ci::bfv) IL_0150 (0.25)"
+      },
+      {
+        "id": "wavePerkCard", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*effect*level",
+        "source": "wave perk card bt.wavePerkSkillCd × cf.wavePerkEffect",
+        "loads": "cf::wavePerkEffect", "perLevel": 0.05,
+        "il": {"read": "cl::blx IL_0176", "k": "cl::blx IL_016C", "apply": "cl::blx IL_0189"},
+        "notModelled": "wavePerkCard",
+        "evidence": "cl::blx IL_015E (level > 0) IL_016C (0.05) IL_0176 IL_0181"
+      },
+      {
+        "id": "milestonePersonal", "scope": "multiplier", "op": "mul", "form": "1 - (field - 1)",
+        "source": "aggregation.json skillCd_personal, own milestones (no cap)",
+        "loads": "cl::milestoneSkillCooldownSolo", "perLevel": 1,
+        "il": {"read": "cl::blw IL_001C", "apply": "cl::blw IL_0028"},
+        "evidence": "cl::blw IL_0016 (1) IL_001C IL_0021 (1) IL_0026 IL_0027"
+      },
+      {
+        "id": "rankSkillCooldown", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*level",
+        "source": "hero-attributes.json rankSkillCooldown", "loads": "cp::rankSkillCooldown", "perLevel": 0.03,
+        "il": {"read": "cl::blw IL_003B", "k": "cl::blw IL_0041", "apply": "cl::blw IL_0048"},
+        "evidence": "cl::blw IL_003B IL_0041 (0.03)"
+      },
+      {
+        "id": "synergyPersonal", "scope": "multiplier", "op": "mul", "form": "1 - (field - 1)",
+        "source": "aggregation.json skillCd_personal, own synergies (no cap)",
+        "loads": "cl::synergySkillCooldownSolo", "perLevel": 1,
+        "il": {"read": "cl::blw IL_0051", "apply": "cl::blw IL_005D"},
+        "evidence": "cl::blw IL_0051 IL_0056 (1) IL_005B IL_005C"
+      },
+      {
+        "id": "styleSkiller", "scope": "multiplier", "op": "mul", "form": "value if style", "source": "own combat style skiller (styles.json)",
+        "style": "skiller", "loads": "cp::combatStyle", "value": 0.75,
+        "il": {"read": "cl::blw IL_0065", "k": "cl::blw IL_006E", "apply": "cl::blw IL_0073"},
+        "evidence": "cl::blw IL_0065 IL_006A (style 3) IL_006E (0.75)"
+      },
+      {
+        "id": "styleExpFarmer", "scope": "multiplier", "op": "mul", "form": "value if style",
+        "source": "own combat style expFarmer (styles.json)",
+        "style": "expFarmer", "loads": "cp::combatStyle", "value": 0.9,
+        "il": {"read": "cl::blw IL_007D", "k": "cl::blw IL_0086", "apply": "cl::blw IL_008B"},
+        "evidence": "cl::blw IL_007D IL_0082 (style 6) IL_0086 (0.9)"
+      },
+      {
+        "id": "styleMagus", "scope": "multiplier", "op": "mul", "form": "value if style", "source": "own combat style magus (styles.json)",
+        "style": "magus", "loads": "cp::combatStyle", "value": 0.75,
+        "il": {"read": "cl::blw IL_0095", "k": "cl::blw IL_009F", "apply": "cl::blw IL_00A4"},
+        "evidence": "cl::blw IL_0095 IL_009A (style 10) IL_009F (0.75)"
+      },
+      {
+        "id": "styleSynergizer", "scope": "multiplier", "op": "mul", "form": "value if style",
+        "source": "own combat style synergizer (styles.json)",
+        "style": "synergizer", "loads": "cp::combatStyle", "value": 1.4,
+        "il": {"read": "cl::blw IL_00AE", "k": "cl::blw IL_00B8", "apply": "cl::blw IL_00BD"},
+        "evidence": "cl::blw IL_00AE IL_00B3 (style 11) IL_00B8 (1.4)"
+      },
+      {
+        "id": "styleArchmage", "scope": "multiplier", "op": "mul", "form": "value if style",
+        "source": "own combat style archmage (styles.json)",
+        "style": "archmage", "loads": "cp::combatStyle", "value": 0.65,
+        "il": {"read": "cl::blw IL_00C7", "k": "cl::blw IL_00D1", "apply": "cl::blw IL_00D6"},
+        "evidence": "cl::blw IL_00C7 IL_00CC (style 16) IL_00D1 (0.65)"
+      },
+      {
+        "id": "styleGoldFactory", "scope": "multiplier", "op": "mul", "form": "value if style",
+        "source": "own combat style goldFactory (styles.json)",
+        "style": "goldFactory", "loads": "cp::combatStyle", "value": 1.5,
+        "il": {"read": "cl::blw IL_00E0", "k": "cl::blw IL_00EA", "apply": "cl::blw IL_00EF"},
+        "evidence": "cl::blw IL_00E0 IL_00E5 (style 17) IL_00EA (1.5)"
+      },
+      {
+        "id": "placementSlot", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*slotLevel",
+        "source": "placement slot bonus 7 (skill cooldown %) of the hero slot, ci.bit(7, placementNum)",
+        "calls": "ci::bjo", "perLevel": 0.01,
+        "il": {"read": "cl::blw IL_0103", "k": "cl::blw IL_0109", "apply": "cl::blw IL_0110"},
+        "evidence": "cl::blw IL_00F7 (bonus 7) IL_00FE (cp.placementNum) IL_0103 (ci::bjo) IL_0109 (0.01)"
+      },
+      {
+        "id": "floor", "scope": "personal", "op": "floor", "form": "max(C, base - perLevel*level)",
+        "source": "hero-attributes.json ascSkillCdMax: the cooldown is at least 1 − 0.25 × level seconds",
+        "loads": "cp::ascSkillCdMax", "perLevel": 0.25,
+        "il": {"read": "cl::blw IL_0122", "k": "cl::blw IL_0128", "apply": "cl::blw IL_012E"},
+        "base": {"value": 1, "il": "cl::blw IL_0112"},
+        "evidence": "cl::blw IL_0112 (1) IL_0122 IL_0128 (0.25) IL_012E IL_0132 (the larger of the two)"
+      }
+    ],
+    "status": "verified",
+    "evidence": "cl::blw IL_0001-IL_0137, cl::blx IL_0000-IL_018C"
+  },
+  "cooldownSpeed": {
+    "formula": "r = warlock buff × necromancer buff × (1 + 0.2 × spell tier 1 level); each factor only while it is active; the cooldown runs dt × r per frame",
+    "terms": [
+      {
+        "id": "warlockBuff", "scope": "multiplier", "op": "mul", "form": "field",
+        "source": "skills-support.json warlock effect, written on the buffed hero",
+        "loads": "cl::warlockSkillCooldown", "perLevel": 1,
+        "il": {"read": "cl::Update IL_082F", "apply": "cl::Update IL_0834"},
+        "evidence": "cl::Update IL_0820 (> 0) IL_082F IL_0834",
+        "buff": {
+          "caster": "warlock", "casterIl": "cl::bmo IL_0ABD",
+          "effect": {"hero": "warlock", "applies": "cooldownSpeed", "note": "skills-support.json warlock effect: one value a + b*sp, the same for every target"},
+          "write": {"targets": "cl::bmo IL_0AC8", "value": "cl::bmo IL_0AF7", "window": "cl::bmo IL_0B04"},
+          "instant": {
+            "rule": "with the caster's mastery level above 0 the cast also writes round(3 · mp · L) percent of instant cooldown chance (skill-mastery.json warlock) on each target; at level 0 it writes nothing and a chance written before stays; the instant roll at the end of the target's active time adds it",
+            "loads": "cl::warlockMasteryInstantCdChance", "gate": "cl::bmo IL_0B24", "write": "cl::bmo IL_0B55", "read": "cl::Update IL_03F9"
+          },
+          "reset": {"countdown": "cl::Update IL_0A47", "value": "cl::Update IL_0A60", "instant": "cl::Update IL_0A67"},
+          "status": "verified",
+          "evidence": "cl::bmo IL_0AB8 IL_0ABD (heroId 21) IL_0AC8 (cl.heroesInRange) IL_0AF7 (value) IL_0AFF IL_0B04 (cl.skillActiveTime as the window) IL_0B1A IL_0B24 (mastery above 0) IL_0B55; cl::Update IL_0A32-IL_0A67 (the window counts down by dt, at 0 the value and the chance are 0)"
+        }
+      },
+      {
+        "id": "necromancerBuff", "scope": "multiplier", "op": "mul", "form": "field",
+        "source": "skills-damage.json necromancer cooldownSpeed, written on the buffed hero",
+        "loads": "cl::necromancerSkillCooldown", "perLevel": 1,
+        "il": {"read": "cl::Update IL_0847", "apply": "cl::Update IL_084C"},
+        "evidence": "cl::Update IL_0838 (> 0) IL_0847 IL_084C",
+        "buff": {
+          "caster": "necromancer", "casterIl": "cl::bmo IL_0C90",
+          "effect": {"hero": "necromancer", "applies": "cooldownSpeed", "note": "skills-damage.json necromancer effect.also: uniform(lo, a + b*sp), rolled for each target on its own (after its damage and attack speed rolls)"},
+          "write": {"targets": "cl::bmo IL_0CAD", "value": "cl::bmo IL_0D08", "window": "cl::bmo IL_0CCF", "roll": "cl::bmo IL_0D03"},
+          "reset": {"countdown": "cl::Update IL_0ABF", "value": "cl::Update IL_0AEE"},
+          "status": "verified",
+          "evidence": "cl::bmo IL_0C8B IL_0C90 (heroId 23) IL_0C97-IL_0CAA (hi once a cast) IL_0CAD (cl.heroesInRange) IL_0CCA IL_0CCF (cl.skillActiveTime as the window) IL_0CDD IL_0CF0 IL_0D03 (three rolls a target: damage, attack speed, cooldown) IL_0D08; cl::Update IL_0AAA-IL_0AEE (the window counts down by dt, at 0 the values are 0)"
+        }
+      },
+      {
+        "id": "spellTier1", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*level",
+        "source": "hero skill cooldown spell, tier 1, while it is active (ci::bdg)",
+        "loads": "bt::spellHeroSkillCd", "perLevel": 0.2,
+        "il": {"read": "cl::Update IL_0865", "k": "cl::Update IL_087C", "apply": "cl::Update IL_0883"},
+        "notModelled": "heroSpells",
+        "evidence": "cl::Update IL_0854 (spell active) IL_0865 IL_086B (ci::bdg) IL_087C (0.2)"
+      }
+    ],
+    "buffRule": {
+      "rule": "at its cast a buff caster writes its value and its active time A (the window) on every hero of its cl.heroesInRange, itself included; the latest writer of a buff overwrites the value and the window, two different buffs multiply; a hero's cooldown runs dt × the buffs it holds (each only while above 0) once its own active time is over; after the tick each window counts down by dt and clears its value at 0",
+      "targets": {
+        "rule": "cl.heroesInRange: the members of cq.listActiveHeroes the caster's range reaches (dx² + dz² ≤ range², placed and active, the caster included), in list order, rebuilt with the range",
+        "range": "cl::bkk IL_046D", "reach": "cl::bkk IL_063E", "build": "cl::bkk IL_0649", "test": "cl::bmk IL_0057"
+      },
+      "window": {"rule": "the caster's active time, set to A at the cast before the hero effects", "il": "cl::bmo IL_0270"},
+      "tick": {"rule": "the cooldown branch runs only once the active time is over", "il": "cl::Update IL_06CF"},
+      "self": {"rule": "the caster's own window and active time start together at A and run down by the same dt, so its own value reaches its own cooldown for one frame at most; but the write still overwrites what another caster of the same buff wrote on it, and a warlock's own mastery chance is held at its own instant roll (the roll comes before the window counts down): the closed form and the simulation both play the write on the caster", "il": "cl::Update IL_0E29"},
+      "status": "verified",
+      "evidence": "cl::bmo IL_0269-IL_0270 (A at the cast) IL_0AC8 IL_0CAD (the targets); cl::bkk IL_0459-IL_046D (range) IL_0472 (cleared) IL_061A-IL_064F (built); cl::bmk IL_0000-IL_002A (placed and active) IL_002B-IL_0068 (the squared distance); cl::Update IL_06CA-IL_06D4 IL_080C-IL_0890 (tick) IL_0A32-IL_0AEE (windows) IL_0E29 (the cast after both)"
+    },
+    "modelChoice": {
+      "id": "buffTiming", "seed": 20261224, "cycles": 160, "burnIn": 10,
+      "rule": "the closed form plays the skill timers of the buff casters and of the heroes they reach as events: each member starts at a uniform point of its unbuffed cycle; it casts after a wait drawn U(0, 2W) once its cooldown is over, W measured on the waves as for the aura and mark tags (skill-power.json symbols.W.modelChoice) on the kills of the team without the buffs, so a hero no live enemy comes near never casts; its active time A runs, the instant roll is made once when it ends (its own chance plus a warlock mastery chance it holds then), then its cooldown C runs at the product of the buffs it holds; a caster's cast writes its value (a uniform form drawn for each target) and its A on the heroes of its reach and on itself, the latest writer overwriting. The casters are played together and their casts recorded, then each other target alone against the casts that reach it (it acts on nobody). It plays `burnIn` and then `cycles` times the longest caster cycle (unbuffed A + C + W) from the seeded mulberry32 at `seed` (each target alone at its own offset of it); a hero's speed is C over the mean of its cooldowns played to the end after the burn-in, and for a hero a warlock mastery chance reaches its instant chance is the share of its rolls won; the uptime forms and the one-shot race take them, and the kills are raced again with them",
+      "reason": "the casts are periodic, so a buffed hero's cycle locks to its caster's and the window drifts into the target's active time, where it does nothing: against frame replays of the rule a closed form in E[r] or E[1/r] misses the mean cooldown by 5 % to 56 %, while the replay keeps the lock: over ten seeds it stays within 1.36 % of those frame replays at 160 cycles (1.03 % at 240 cycles, measured 2026-12-24; 160 for a third less replay time in the team search, small beside the model's remaining gaps). A caster casts only on a live enemy in its range: on the reference Barren Desert team at wave 5000 the ballista kills every enemy before it reaches the necromancer, which then never casts in the wave simulation, so the wait is the wave-measured one. The seed is fixed so the same team gives the same timing; wave gaps, target gaps and stuns are not played beyond that wait (notModelled buffLockInGame)"
+    },
+    "status": "verified", "evidence": "cl::Update IL_080C-IL_0890"
+  },
+  "instantChance": {
+    "formula": "p% = account (ci::bib) + milestonePersonal + 10 × [own style grandArcanist] + warlock mastery buff + sniper mastery + spell tier 2; rolled once when the active time ends",
+    "terms": [
+      {
+        "id": "ticket", "scope": "global", "op": "add", "form": "field",
+        "source": "weekly ticket level bt.ticketInstantSkillCdChance",
+        "loads": "bt::ticketInstantSkillCdChance", "perLevel": 1,
+        "il": {"read": "ci::bib IL_0008", "apply": "ci::bib IL_000D"},
+        "evidence": "cl::Update IL_03D4 (ci::bib); ci::bib IL_0008"
+      },
+      {
+        "id": "map1Perk", "scope": "global", "op": "add", "form": "field",
+        "source": "map 1 with perk 3 equipped: ci.bis(3) percent",
+        "calls": "ci::bjn", "perLevel": 1,
+        "il": {"read": "ci::bib IL_002F", "apply": "ci::bib IL_0034"},
+        "evidence": "ci::bib IL_0014 (map 1) IL_0020 (perk 3) IL_002F (ci::bjn)"
+      },
+      {
+        "id": "astralSkills", "scope": "global", "op": "add", "form": "round(perLevel*astral)",
+        "source": "Astral map with the skills perks: round(5 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci.bfa()); cf.mapPerkBonus and ci.bfa as in aggregation.json astralScaling",
+        "loads": "cf::mapPerkBonus",
+        "scaling": ["aggregation.json astralScaling.mapPerkBonus", "aggregation.json astralScaling.bfa"],
+        "perLevel": 5,
+        "il": {"read": "ci::bib IL_0070", "k": "ci::bib IL_007D", "apply": "ci::bib IL_0088"},
+        "groupStep": {"value": 0.1, "il": "ci::bib IL_0062"},
+        "evidence": "ci::bib IL_003D (map 6) IL_004A (perks 5) IL_0062 (0.1) IL_0070 IL_0077 (ci::bfv) IL_007D (5) IL_0083 (ci::bby)"
+      },
+      {
+        "id": "milestonePersonal", "scope": "personal", "op": "add", "form": "field",
+        "source": "aggregation.json instantSkillChance_personal, own milestones",
+        "loads": "cl::milestoneInstantSkillChanceSolo", "perLevel": 1,
+        "il": {"read": "cl::Update IL_03DC", "apply": "cl::Update IL_03E1"},
+        "evidence": "cl::Update IL_03DC"
+      },
+      {
+        "id": "styleGrandArcanist", "scope": "personal", "op": "add", "form": "value if style",
+        "source": "own combat style grandArcanist (styles.json)",
+        "style": "grandArcanist", "loads": "cp::combatStyle", "value": 10,
+        "il": {"read": "cl::Update IL_03E9", "k": "cl::Update IL_03F3", "apply": "cl::Update IL_03F5"},
+        "evidence": "cl::Update IL_03E9 IL_03EE (style 23) IL_03F3 (+10)"
+      },
+      {
+        "id": "warlockMastery", "scope": "personal", "op": "add", "form": "field",
+        "source": "skill-mastery.json warlock, written on the buffed hero",
+        "loads": "cl::warlockMasteryInstantCdChance", "perLevel": 1,
+        "il": {"read": "cl::Update IL_03F9", "apply": "cl::Update IL_03FE"},
+        "evidence": "cl::Update IL_03F9"
+      },
+      {
+        "id": "sniperMastery", "scope": "personal", "op": "add", "form": "round(perLevel*mp*L)",
+        "source": "skill-mastery.json sniper (sniper only)",
+        "loads": "cp::skillMasteryLevel", "perLevel": 5,
+        "il": {"read": "cl::Update IL_043E", "k": "cl::Update IL_0423", "apply": "cl::Update IL_044F"},
+        "evidence": "cl::Update IL_0401 (heroId 30) IL_0423 (5) IL_043E IL_044A (ci::bby)"
+      },
+      {
+        "id": "spellTier2", "scope": "global", "op": "add", "form": "perLevel*level",
+        "source": "hero skill cooldown spell, tier 2, while it is active (ci::bdg)",
+        "loads": "bt::spellHeroSkillCd", "perLevel": 2,
+        "il": {"read": "cl::Update IL_0482", "k": "cl::Update IL_0490", "apply": "cl::Update IL_0492"},
+        "notModelled": "heroSpells",
+        "evidence": "cl::Update IL_0451 (spell active) IL_0467 (above 15) IL_0482 IL_0488 (ci::bdg) IL_0490 (2)"
+      }
+    ],
+    "effect": "on success the cooldown becomes 0.01 s (cl::Update IL_04AA), so the next cast follows on the next attack",
+    "status": "verified",
+    "evidence": "cl::Update IL_03C3 (placed) IL_03D4-IL_0494 (p) IL_049E (Random.Range(0, 100)) IL_04A4 (< p) IL_04AA (0.01)"
+  },
+  "uptime": {
+    "forms": {
+      "window": {"formula": "A / (A + (1 - p)*C/r + W)", "meaning": "share of time a window skill (self, team, aura, pulse, dot) is active"},
+      "castRate": {"formula": "1 / (A + (1 - p)*C/r + W)", "meaning": "casts per second of a one-shot skill (burst, mark, control); A still counts because the cooldown does not run during it"}
+    },
+    "castRule": {
+      "rule": "the cast is automatic: on the next attack once the cooldown is at most 0, unless the player set no skills, or bosses only and the target is a normal enemy, or the hero marks and the target already carries its mark; the cast sets the active time to A and the cooldown to C",
+      "evidence": "cl::bmo IL_0212 (cooldown > 0 skips) IL_0222 (targetNoSkills) IL_0232 IL_024A (targetSkillBossesOnly) IL_0256 (cl::bmm) IL_0270 (A) IL_027C (C)"
+    },
+    "timerOrder": {
+      "rule": "the active time counts down first; the cooldown only counts down once the active time is over, while the hero is placed and not stunned; when the active time ends the instant cooldown roll is made once",
+      "il": "cl::Update IL_06CF",
+      "evidence": "cl::Update IL_014D-IL_0180 (active time) IL_03C3-IL_04AA (roll at the end) IL_05A2-IL_05F0 (a stunned hero skips the frame) IL_06CF IL_06D4 (cooldown branch only when the active time is 0) IL_080C-IL_0890"
+    },
+    "status": "inferred",
+    "reason": "the closed forms follow from the verified cast rule and timer order in a steady state with a constant r; the first cooldown after placement and target gaps are left out (notModelled)."
+  },
+  "notModelled": [
+    {"id": "firstCooldownAfterPlacement", "reason": "a newly placed hero starts with a full cooldown (cl::Start); the uptime forms describe the steady state."},
+    {"id": "stunnedHeroes", "reason": "enemies that stun heroes pause the hero cooldown and attacks (cl::Update IL_05A2); hero stuns are not modelled."},
+    {"id": "buffLockInGame", "reason": "how far wave gaps, target gaps and stuns loosen the lock of a buffed hero's cycle to its caster's is not known offline; the closed form's replay (cooldownSpeed.modelChoice) plays the model's wait and instant chance only, the simulation its own waves."}
+  ]
+}

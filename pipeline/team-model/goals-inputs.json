@@ -1,0 +1,709 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "Every field each goal method loads (ldfld / ldsfld in its IL), by the class that declares it: save (bt, the save and account levels), team (cq aggregates, filled from styles.json, aggregation.json and hero-attributes.json), hero (cl / cp fields of the hero passed in or of a hero type), enemy (by), runtime (cf, run state such as timers and cached values), event (hr). This is the list a save reader needs to fill an account.",
+    "The lists are complete for the cited method only; helpers it calls have their own entry when they are goal methods."
+  ],
+  "buckets": {"save": "bt::", "team": "cq::", "hero": "cl:: and cp::", "enemy": "by::", "runtime": "cf::", "event": "hu::", "other": "any other class"},
+  "methods": {
+    "cl::bkq": {
+      "goal": "damage", "role": "expected DPS of a hero", "returns": "BreakInfinity.BigDouble",
+      "reads": {"hero": ["cl::heroData", "cp::levelDps_big"]}
+    },
+    "cl::bkr": {
+      "goal": "damage", "role": "damage per hit", "returns": "BreakInfinity.BigDouble",
+      "reads": {
+        "hero": [
+          "cl::assassinMasteryNumExecutes", "cl::baseAttSpeed", "cl::baseDpsRatio", "cl::druidMasteryDmgBonus", "cl::druidSkillDamage",
+          "cl::gladiatorSkillKills", "cl::heroData", "cl::heroId", "cl::heroRarity", "cl::milestoneDamageSolo", "cl::necromancerSkillDamage",
+          "cl::peacekeeperMasteryNumKills", "cl::prefabHero", "cl::skillActiveTime", "cl::skillPower", "cl::synergyDamageSolo", "cp::ascAttSpeedMax",
+          "cp::ascDamageMult", "cp::combatStyle", "cp::placementNum", "cp::rankDamage", "cp::skillMasteryLevel"
+        ],
+        "runtime": ["cf::adBonusAmt", "cf::adDamageTimer", "cf::masteryPower", "cf::spellHeroDmgActiveTime"],
+        "save": ["bt::spellHeroDmg"]
+      }
+    },
+    "cl::bks": {
+      "goal": "damage", "role": "global damage multiplier", "returns": "BreakInfinity.BigDouble",
+      "reads": {
+        "team": ["cq::ascDamageProgressiveAll", "cq::combatStyleDamageAll", "cq::milestoneDamageAll", "cq::rankDamageAll", "cq::synergyDamageAll"],
+        "save": [
+          "bt::adsWatched", "bt::bgChalAchievementStars4", "bt::bgChalAllHeroRanks1", "bt::bgChalAllHeroRanks3", "bt::bgChalHighestHeroRank3",
+          "bt::bgChalHighestHeroRank6", "bt::bgChalHighestWaveMap2b", "bt::bgChalHighestWaveMap5a", "bt::bgChalKillBosses", "bt::bgChalPrestige2",
+          "bt::bgChalTimePlayed", "bt::bgChal_allMeleeHeroes_10mKills", "bt::bpDamage", "bt::chalBattlepassLevel2", "bt::chalBattlepassLevel75",
+          "bt::chalDailyTasksCompleted", "bt::chalHeroLevel1", "bt::chalHeroLevel2", "bt::chalHeroLevel3", "bt::chalHighestKillcount",
+          "bt::chalMeleeKills", "bt::chalWaveOnlyCommonHeroes", "bt::chalWavePerksDamage15", "bt::chal_kills_100m_singleHero",
+          "bt::chal_kills_allMaps_10m", "bt::communityEventDamageBonus", "bt::fontColorChallengeCompleted", "bt::fontStyleChallengeCompleted",
+          "bt::gemsDmg", "bt::gemsDmgProgressive", "bt::giftcodeDamage", "bt::iapDamage", "bt::isAutomationActive", "bt::lbIconEnergy1",
+          "bt::lbIconEnergy11", "bt::lbIconEnergy13", "bt::lbIconEnergy15", "bt::lbIconEnergy3", "bt::lbIconEnergy5", "bt::lbIconEnergy7",
+          "bt::lbIconEnergy9", "bt::lbIconGems1", "bt::lbIconGold10", "bt::lbIconGold12", "bt::lbIconGold14", "bt::lbIconGold16", "bt::lbIconGold2",
+          "bt::lbIconGold4", "bt::lbIconGold6", "bt::lbIconGold8", "bt::lbIconMastery1", "bt::lbIconTokensSupreme1", "bt::lbIconTokensSupreme5",
+          "bt::lbIconTourney1", "bt::lbIconTourney3", "bt::lbIconTourney5", "bt::lbIconTourney7", "bt::lbIconTourney8", "bt::map5Perks_equipped",
+          "bt::map7Perks_dmgGroup1", "bt::masteryDamage", "bt::onMapNum", "bt::prestigeDmg1", "bt::prestigeDmg2", "bt::prestigeDmg3",
+          "bt::prestigeDmg4", "bt::prestigeDmg5", "bt::prestigeDmg6", "bt::prestigeDmg7", "bt::researchDmg1", "bt::researchDmg2", "bt::researchDmg3",
+          "bt::researchDmg4", "bt::researchDmg5", "bt::researchDmg6", "bt::researchDmg7", "bt::runeDmg1", "bt::runeDmg2", "bt::runeDmg3",
+          "bt::runeDmg4", "bt::runeDmg5", "bt::runeDmg6", "bt::runeMasterDmg7", "bt::runeMasterDmg8", "bt::supTechDamage3", "bt::supTechDmg1Bonus",
+          "bt::supTechDmg2Bonus", "bt::taskMasterPermDmg", "bt::techDmg1", "bt::techDmg2", "bt::ticketDamage1", "bt::ticketDamage2",
+          "bt::ticketDamage3", "bt::tournDmg1", "bt::tournDmg2", "bt::ultimusDmg", "bt::ultimusDmg2", "bt::wavePerkDamage"
+        ],
+        "runtime": ["cf::autoIdleDamageAmount", "cf::mapPerkBonus", "cf::wavePerkEffect"],
+        "event": ["hu::astralMapPerks", "hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "cl::bkt": {
+      "goal": "damage", "role": "attack speed of a hero", "returns": "System.Single",
+      "reads": {
+        "hero": [
+          "cl::assassinMasteryNumExecutes", "cl::baseAttSpeed", "cl::heroData", "cl::heroId", "cl::milestoneAttSpeedSolo",
+          "cl::necromancerSkillAttSpeed", "cl::prefabHero", "cl::skillActiveTime", "cl::skillPower", "cl::synergyAttSpeedSolo",
+          "cl::wizardSkillAttSpeed", "cp::ascAttSpeedMax", "cp::combatStyle", "cp::placementNum", "cp::rankAttSpeed", "cp::skillMasteryLevel"
+        ],
+        "runtime": ["cf::spellHeroAttSpeedActiveTime"],
+        "save": ["bt::spellHeroAttSpeed"]
+      }
+    },
+    "cl::bku": {
+      "goal": "damage", "role": "global attack speed multiplier", "returns": "System.Single",
+      "reads": {
+        "team": ["cq::combatStyleAttSpeedAll", "cq::milestoneAttSpeedAll", "cq::synergyAttSpeedAll"],
+        "save": [
+          "bt::map5Perks_equipped", "bt::map7Perks_synergyGroup7", "bt::onMapNum", "bt::researchAttSpeed", "bt::researchAttSpeed2",
+          "bt::runeAttSpeed", "bt::techAttSpeed", "bt::wavePerkAttSpeed"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::mapPerkBonus", "cf::wavePerkEffect"]
+      }
+    },
+    "cl::bkw": {
+      "goal": "damage", "role": "range of a hero", "returns": "System.Single",
+      "reads": {
+        "hero": [
+          "cl::baseRangeRatio", "cl::heroData", "cl::heroId", "cl::heroRarity", "cl::milestoneRangeSolo", "cl::prefabHero", "cl::skillActiveTime",
+          "cl::skillPower", "cp::combatStyle", "cp::placementNum", "cp::rankRange"
+        ],
+        "runtime": ["cf::spellHeroRangeActiveTime"],
+        "save": ["bt::spellHeroRange"]
+      }
+    },
+    "cl::bkx": {
+      "goal": "damage", "role": "global range sum", "returns": "System.Single",
+      "reads": {
+        "team": ["cq::combatStyleRangeAll", "cq::milestoneRangeAll"],
+        "save": [
+          "bt::bgChalHighestWaveMap3b", "bt::bgChal_noPerksSpellsSkills_wave50k", "bt::map1Perks_equipped", "bt::map3Perks_equipped",
+          "bt::map4Perks_equipped", "bt::map7Perks_synergyGroup7", "bt::onMapNum", "bt::prestigeRange", "bt::runeRange", "bt::techRange",
+          "bt::wavePerkRange"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::mapPerkBonus", "cf::wavePerkEffect"]
+      }
+    },
+    "cl::bld": {
+      "goal": "damage", "role": "global super crit chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneSuperCritChanceAll", "cq::synergySuperCritChanceAll"],
+        "save": [
+          "bt::gemsSuperCritChance", "bt::isAutomationActive", "bt::map5Perks_equipped", "bt::map7Perks_dmgGroup1", "bt::onMapNum",
+          "bt::prestigeSuperCritChance", "bt::runeSuperCritChance", "bt::ticketSuperCritChance", "bt::tournSuperCritChance"
+        ],
+        "runtime": ["cf::autoIdleDamageSuperChance", "cf::mapPerkBonus"],
+        "event": ["hu::astralMapPerks"]
+      }
+    },
+    "cl::blf": {
+      "goal": "damage", "role": "global super crit damage", "returns": "System.Double",
+      "reads": {
+        "team": ["cq::milestoneSuperCritDamageAll", "cq::synergySuperCritDamageAll"],
+        "save": [
+          "bt::gemsSuperCritDmg", "bt::isAutomationActive", "bt::map5Perks_equipped", "bt::map7Perks_dmgGroup1", "bt::onMapNum",
+          "bt::researchSuperCritDmg", "bt::runeSuperCritDmg", "bt::ticketSuperCritDamage", "bt::tournSuperCritDmg"
+        ],
+        "runtime": ["cf::autoIdleDamageSuperAmount", "cf::mapPerkBonus"],
+        "event": ["hu::astralMapPerks"]
+      }
+    },
+    "cl::blo": {"goal": "damage", "role": "boss damage of a hero", "returns": "System.Single", "reads": {"hero": ["cl::heroData", "cp::combatStyle"]}},
+    "cl::blq": {
+      "goal": "damage", "role": "special boss damage of a hero", "returns": "System.Single",
+      "reads": {
+        "other": ["hv::ultraBossDmg"],
+        "hero": ["cl::heroData", "cl::prefabHero", "cl::synergyUltraBossDmgSolo", "cp::rankUltraBossDmg"],
+        "team": ["cq::synergyUltraBossDmgAll"],
+        "save": ["bt::ticketUltraBossDmg"]
+      }
+    },
+    "cl::bmo": {
+      "goal": "damage", "role": "one attack", "returns": "System.Void",
+      "reads": {
+        "hero": [
+          "cl::animator", "cl::cachedPosition", "cl::cachedTransform", "cl::charHeight", "cl::charScale", "cl::crusaderMasteryConsecHits",
+          "cl::damage", "cl::heroClass", "cl::heroData", "cl::heroId", "cl::heroObjTracker", "cl::heroesInRange", "cl::hgu", "cl::hgv", "cl::hgw",
+          "cl::hhk", "cl::hhl", "cl::listEnemiesNearTarget", "cl::ninjaMasteryNumBonusHits", "cl::paladinMasteryConsecHits", "cl::prefabHero",
+          "cl::skillActiveMaxTime", "cl::skillActiveTime", "cl::skillCooldownMaxTime", "cl::skillCooldownTime", "cl::skillPower", "cl::targetEnemy",
+          "cl::vikingMasteryConsecHits", "cl::wizardMasteryTripleShotChance", "cp::rank", "cp::skillMasteryLevel", "cp::skillsUsed",
+          "cp::targetNoSkills", "cp::targetSkillBossesOnly", "cp::targetSkillSupport"
+        ],
+        "save": [
+          "bt::achSkillsUsed", "bt::map1Perks_equipped", "bt::onMapNum", "bt::onWaveNum", "bt::settingsTextOtherRes", "bt::settingsUltraLowQuality",
+          "bt::spellHeroAttSpeed", "bt::spellHeroDmg", "bt::spellHeroRange", "bt::statCurrRunSkillsUsed", "bt::statSkillsUsed", "bt::strongDmgType",
+          "bt::weakDmgType"
+        ],
+        "runtime": [
+          "cf::arbalestMasteryEnergy", "cf::enemyShieldAmount", "cf::enemyWeaknessAmount", "cf::gameSpeedWithTempEffects", "cf::masteryPower",
+          "cf::spellHeroAttSpeedActiveTime", "cf::spellHeroDmgActiveTime", "cf::spellHeroRangeActiveTime"
+        ],
+        "enemy": ["by::archerSkillExpAmt", "by::cachedPosition", "by::currHp", "by::enemyClass", "by::futureHp", "by::maxHp"],
+        "other": [
+          "UnityEngine.Vector3::x", "UnityEngine.Vector3::z", "bz::activeEnemies", "dd::listExpTexts", "ft::prefabAvatar", "ft::prefabBerserk",
+          "ft::prefabChaos", "ft::prefabCritChanceBoost", "ft::prefabCritDmgBoost", "ft::prefabCurse", "ft::prefabDamageBoost",
+          "ft::prefabEnergyAura", "ft::prefabEnergySource", "ft::prefabExpAura", "ft::prefabExpBonus", "ft::prefabGambleShot", "ft::prefabGatlingGun",
+          "ft::prefabGoldAura", "ft::prefabGoldLust", "ft::prefabGoldenArrows", "ft::prefabIncarcerate", "ft::prefabKillJoy", "ft::prefabMultiShot",
+          "ft::prefabRangeBoost", "ft::prefabSkillCdBoost", "ft::prefabSlow", "ft::prefabSpeedBoost", "ft::prefabSplash", "ft::skillAvatar",
+          "ft::skillBerserk", "ft::skillChaos", "ft::skillCritChanceBoost", "ft::skillCritDmgBoost", "ft::skillCurse", "ft::skillDamageBoost",
+          "ft::skillEnergyAura", "ft::skillEnergySource", "ft::skillExpAura", "ft::skillExpBonus", "ft::skillGambleShot", "ft::skillGatlingGun",
+          "ft::skillGoldAura", "ft::skillGoldLust", "ft::skillGoldenArrows", "ft::skillIncarcerate", "ft::skillKillJoy", "ft::skillMultiShot",
+          "ft::skillRangeBoost", "ft::skillSkillCdBoost", "ft::skillSlow", "ft::skillSpeedBoost", "ft::skillSplash", "hf::hero_skill",
+          "hk::rectTransform", "hk::textComponent", "hs::mainCam"
+        ],
+        "team": ["cq::prefabBattlemage"]
+      }
+    },
+    "cf::bbh": {
+      "goal": "gold", "role": "gold base of the wave", "returns": "BreakInfinity.BigDouble",
+      "reads": {
+        "team": ["cq::ascGoldProgressiveAll", "cq::combatStyleKillGoldAll", "cq::milestoneKillGoldAll", "cq::rankKillGoldAll", "cq::synergyKillGoldAll"],
+        "save": [
+          "bt::bgChalAchievementStars3", "bt::bgChalAllHeroRanks2", "bt::bgChalAllHeroRanks4", "bt::bgChalHighestHeroRank2",
+          "bt::bgChalHighestHeroRank5", "bt::bgChalHighestWaveMap1a", "bt::bgChalHighestWaveMap1b", "bt::bgChalHighestWaveMap5b",
+          "bt::bgChalKillEnemies", "bt::bgChalPrestige3", "bt::bgChal_allGoldBosses_singleWave", "bt::bgChal_noGold_wave25k",
+          "bt::bgChal_prestiges_over40k", "bt::bpKillGold", "bt::chalGoblinKills", "bt::chalRangeKills", "bt::chalSpendGems1", "bt::chalSpendGems2",
+          "bt::chalSpendGems3", "bt::chalSynergiesActive50", "bt::chalTotalHeroLevelsSingleRun", "bt::chalheroLevel2750",
+          "bt::communityEventGoldBonus", "bt::fontColorChallengeCompleted", "bt::fontStyleChallengeCompleted", "bt::gemsGoldProgressive",
+          "bt::gemsKillGold", "bt::giftcodeKillGold", "bt::iapKillGold", "bt::isAutomationActive", "bt::lbIconEnergy10", "bt::lbIconEnergy12",
+          "bt::lbIconEnergy14", "bt::lbIconEnergy16", "bt::lbIconEnergy2", "bt::lbIconEnergy4", "bt::lbIconEnergy6", "bt::lbIconEnergy8",
+          "bt::lbIconMastery3", "bt::lbIconPrestige1", "bt::lbIconPrestige11", "bt::lbIconPrestige13", "bt::lbIconPrestige15", "bt::lbIconPrestige3",
+          "bt::lbIconPrestige5", "bt::lbIconPrestige7", "bt::lbIconPrestige9", "bt::lbIconTech1", "bt::lbIconTech11", "bt::lbIconTech13",
+          "bt::lbIconTech15", "bt::lbIconTech3", "bt::lbIconTech5", "bt::lbIconTech7", "bt::lbIconTech9", "bt::lbIconTickets1", "bt::lbIconTickets3",
+          "bt::lbIconTickets5", "bt::lbIconTickets7", "bt::lbIconTickets8", "bt::lbIconTokensSupreme2", "bt::lbIconTokensSupreme6",
+          "bt::map5Perks_equipped", "bt::map7Perks_goldGroup2", "bt::masteryKillGold", "bt::onMapNum", "bt::prestigeKillGold1",
+          "bt::prestigeKillGold2", "bt::prestigeKillGold3", "bt::prestigeKillGold4", "bt::prestigeKillGold5", "bt::prestigeKillGold6",
+          "bt::prestigeKillGold7", "bt::prestigeKillGold8", "bt::researchKillGold1", "bt::researchKillGold2", "bt::researchKillGold3",
+          "bt::researchKillGold4", "bt::researchKillGold5", "bt::researchKillGold6", "bt::runeKillGold1", "bt::runeKillGold2", "bt::runeKillGold3",
+          "bt::runeKillGold4", "bt::runeKillGold5", "bt::runeKillGold6", "bt::runeMasterGold7", "bt::runeMasterGold8", "bt::supTechGold1Bonus",
+          "bt::supTechGold2Bonus", "bt::supTechGold3", "bt::taskMasterPermGold", "bt::techKillGold1", "bt::techKillGold2", "bt::ticketGold1",
+          "bt::ticketGold2", "bt::ticketGold3", "bt::tournKillGold1", "bt::tournKillGold2", "bt::ultimusKillGold", "bt::ultimusKillGold2",
+          "bt::wavePerkKillGold"
+        ],
+        "runtime": ["cf::autoIdleGoldAmount", "cf::mapPerkBonus", "cf::wavePerkEffect"],
+        "event": ["hu::astralMapPerks", "hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "by::baa": {
+      "goal": "gold", "role": "gold of a kill before procs", "returns": "BreakInfinity.BigDouble",
+      "reads": {
+        "runtime": ["cf::baseGoldDrop"],
+        "hero": ["cl::killGold"],
+        "enemy": ["by::enemyClass", "by::fromAutomation", "by::hee", "by::hunterSkillGoldAmt", "by::isGoldenVariant", "by::rogueSkillGoldAmt"]
+      }
+    },
+    "cl::bly": {
+      "goal": "gold", "role": "killGold of a hero", "returns": "System.Double",
+      "reads": {
+        "hero": [
+          "cl::heroData", "cl::milestoneKillGoldSolo", "cl::prefabHero", "cl::synergyKillGoldSolo", "cp::ascGoldMult", "cp::combatStyle",
+          "cp::placementNum", "cp::rankKillGold"
+        ]
+      }
+    },
+    "cl::blz": {
+      "goal": "gold", "role": "super gold chance of a hero", "returns": "System.Int32",
+      "reads": {
+        "hero": [
+          "cl::heroData", "cl::milestoneGoldSuperChanceSolo", "cl::prefabHero", "cl::synergyGoldSuperChanceSolo", "cp::combatStyle",
+          "cp::rankSuperGoldChance"
+        ],
+        "other": ["hv::bonusKillGoldChance"]
+      }
+    },
+    "cl::bma": {
+      "goal": "gold", "role": "super gold amount of a hero", "returns": "System.Single",
+      "reads": {
+        "hero": [
+          "cl::heroData", "cl::milestoneGoldSuperAmountSolo", "cl::prefabHero", "cl::synergyGoldSuperAmountSolo", "cp::combatStyle",
+          "cp::rankSuperGoldAmount"
+        ],
+        "other": ["hv::bonusKillGoldAmount"]
+      }
+    },
+    "cl::bmb": {
+      "goal": "gold", "role": "ultra gold chance of a hero", "returns": "System.Int32",
+      "reads": {
+        "hero": [
+          "cl::heroData", "cl::milestoneGoldUltraChanceSolo", "cl::prefabHero", "cl::synergyGoldUltraChanceSolo", "cp::combatStyle",
+          "cp::rankUltraGoldChance"
+        ],
+        "other": ["hv::ultraGoldChance"]
+      }
+    },
+    "cl::bmc": {
+      "goal": "gold", "role": "ultra gold amount of a hero", "returns": "System.Single",
+      "reads": {
+        "hero": ["cl::heroData", "cl::milestoneGoldUltraAmountSolo", "cl::prefabHero", "cl::synergyGoldUltraAmountSolo", "cp::rankUltraGoldAmount"],
+        "other": ["hv::ultraGoldAmount"]
+      }
+    },
+    "ci::bew": {
+      "goal": "gold", "role": "super gold chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneSuperGoldChanceAll", "cq::synergySuperGoldChanceAll"],
+        "save": [
+          "bt::chalGoldSkillKills", "bt::isAutomationActive", "bt::map5Perks_equipped", "bt::map7Perks_goldGroup2", "bt::onMapNum",
+          "bt::prestigeBonusGoldChance", "bt::spellKillGold", "bt::ticketSuperGoldChance", "bt::tournBonusGoldChance"
+        ],
+        "runtime": ["cf::autoIdleGoldSuperChance", "cf::mapPerkBonus", "cf::spellKillGoldActiveTime"],
+        "event": ["hu::astralMapPerks"],
+        "hero": ["cl::goldSuperChance"],
+        "enemy": ["by::sovereignSkillSuperGoldChance"]
+      }
+    },
+    "ci::bex": {
+      "goal": "gold", "role": "super gold amount", "returns": "System.Double",
+      "reads": {
+        "team": ["cq::milestoneSuperGoldAmountAll", "cq::synergySuperGoldAmountAll"],
+        "save": [
+          "bt::bgChalSuperGoldProcs", "bt::chalBattlepassLevel3", "bt::chalDebuffedKills", "bt::isAutomationActive", "bt::map5Perks_equipped",
+          "bt::map7Perks_goldGroup2", "bt::onMapNum", "bt::researchBonusGoldAmt", "bt::runeBonusGoldAmt", "bt::ticketSuperGoldAmount",
+          "bt::tournBonusGoldAmt"
+        ],
+        "runtime": ["cf::autoIdleGoldSuperAmount", "cf::mapPerkBonus"],
+        "event": ["hu::astralMapPerks"],
+        "hero": ["cl::goldSuperAmount"],
+        "enemy": ["by::sovereignSkillSuperGoldAmt"]
+      }
+    },
+    "ci::bey": {
+      "goal": "gold", "role": "ultra gold chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneUltraGoldChanceAll", "cq::synergyUltraGoldChanceAll"],
+        "save": [
+          "bt::lbIconMastery4", "bt::map7Perks_goldGroup2", "bt::onMapNum", "bt::prestigeUltraGoldChance", "bt::runeUltraGoldChance",
+          "bt::spellKillGold", "bt::ticketUltraGoldChance", "bt::ultimusUltraGoldChance"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::adGoldTimer", "cf::mapPerkBonus", "cf::spellKillGoldActiveTime"],
+        "hero": ["cl::goldUltraChance"]
+      }
+    },
+    "ci::bez": {
+      "goal": "gold", "role": "ultra gold amount", "returns": "System.Double",
+      "reads": {
+        "team": ["cq::milestoneUltraGoldAmountAll", "cq::synergyUltraGoldAmountAll"],
+        "save": [
+          "bt::bgChalUltraGoldProcs", "bt::chalUltraGoldHoarders", "bt::fontColorChallengeCompleted", "bt::map7Perks_goldGroup2",
+          "bt::masteryUltraGoldAmount", "bt::onMapNum", "bt::runeUltraGoldAmt", "bt::ultimusUltraGoldAmount"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::adGoldTimer", "cf::mapPerkBonus"],
+        "hero": ["cl::goldUltraAmount"]
+      }
+    },
+    "ci::bga": {
+      "goal": "gold", "role": "boss gold factor", "returns": "System.Single",
+      "reads": {
+        "other": ["hv::bossGold"],
+        "hero": ["cl::heroData", "cl::prefabHero", "cl::synergyBossGoldSolo", "cp::combatStyle", "cp::rankBossGold"],
+        "team": ["cq::synergyBossGoldAll"],
+        "save": ["bt::masteryBossGold", "bt::prestigeBossGold", "bt::techBossGold", "bt::ultimusBossGold"]
+      }
+    },
+    "ci::bgd": {
+      "goal": "gold", "role": "gold boss factor", "returns": "System.Single",
+      "reads": {
+        "other": ["hv::hoarderGold"],
+        "hero": ["cl::heroData", "cl::prefabHero", "cp::rankHoarderGold"],
+        "team": ["cq::milestoneGoblinHoarderGoldAll"],
+        "save": [
+          "bt::bgChalKillGoblins", "bt::lbIconTech2", "bt::lbIconTickets2", "bt::prestigeHoarderGold", "bt::techHoarderGold",
+          "bt::ultimusHoarderGold", "bt::wavePerkHoarderGold"
+        ],
+        "runtime": ["cf::wavePerkEffect"],
+        "event": ["hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "ci::bii": {
+      "goal": "gold", "role": "mimic gold factor", "returns": "System.Single",
+      "reads": {"save": ["bt::lbIconTechSupreme1", "bt::prestigeMimicGold", "bt::researchMimicGold"]}
+    },
+    "ci::bfa": {
+      "goal": "gold", "role": "divine gold chance", "returns": "System.Int32",
+      "reads": {"team": ["cq::milestoneDivineGoldChanceAll"], "save": ["bt::techDivineGoldChance"]}
+    },
+    "ci::bfb": {
+      "goal": "gold", "role": "divine gold amount", "returns": "System.Double",
+      "reads": {"team": ["cq::milestoneDivineGoldAmountAll"], "save": ["bt::ticketDivineGoldAmount", "bt::ultimusDivineGoldAmt"]}
+    },
+    "ci::bfw": {
+      "goal": "energy", "role": "energy income per wave", "returns": "System.Int32",
+      "reads": {
+        "team": [
+          "cq::ascEnergyIncomePctAll", "cq::combatStyleEnergyIncomeAll", "cq::combatStyleEnergyIncomePctAll", "cq::milestoneEnergyIncomeAll",
+          "cq::rankEnergyIncomeAll", "cq::synergyEnergyIncomeAll"
+        ],
+        "save": [
+          "bt::bgChalAchievementStars2", "bt::bgChalHighestWaveMap6a", "bt::bgChalHighestWaveMap6b", "bt::bgChalPrestige4",
+          "bt::bgChal_totalRanks_200k", "bt::bpEnergyIncome", "bt::chalEnergySingleRun", "bt::chalHoldEnergy1", "bt::chalHoldEnergy2",
+          "bt::chalHoldEnergy3", "bt::chalProducerKills", "bt::chalWaveIn20Min", "bt::chal_highestWave_allMaps_50k", "bt::communityEventEnergyBonus",
+          "bt::fontColorChallengeCompleted", "bt::fontStyleChallengeCompleted", "bt::gemsEnergyIncome", "bt::giftcodeEnergy",
+          "bt::isAutomationActive", "bt::lbIconGems10", "bt::lbIconGems12", "bt::lbIconGems13", "bt::lbIconGems14", "bt::lbIconGems2",
+          "bt::lbIconGems4", "bt::lbIconGems6", "bt::lbIconGems8", "bt::lbIconMastery7", "bt::lbIconTokensSupreme3", "bt::lbIconTokensSupreme7",
+          "bt::map6Perks_equipped", "bt::map7Perks_energyGroup4", "bt::masteryEnergyIncome", "bt::onMapNum", "bt::prestigeEnergyIncome",
+          "bt::prestigeEnergyIncome2", "bt::runeEnergyIncome", "bt::runeEnergyIncome2", "bt::runeEnergyIncome3", "bt::runeMasterEnergyIncome4",
+          "bt::runeMasterEnergyIncome5", "bt::supTechEnergyIncome2", "bt::taskMasterPermEnergy", "bt::techEnergyIncome", "bt::ticketEnergyIncome",
+          "bt::tournEnergyIncome", "bt::ultimusEnergyIncome", "bt::ultimusEnergyIncome2", "bt::wavePerkEnergyIncome"
+        ],
+        "event": ["hu::astralMapPerks", "hu::eventType", "hu::isEventActive"],
+        "runtime": ["cf::autoIdleEnergyAmount", "cf::mapPerkBonus", "cf::wavePerkEffect"]
+      }
+    },
+    "ci::bfl": {
+      "goal": "energy", "role": "super energy chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneSuperEnergyChanceAll", "cq::rankSuperEnergyChanceAll", "cq::synergySuperEnergyChanceAll"],
+        "save": [
+          "bt::isAutomationActive", "bt::map6Perks_equipped", "bt::map7Perks_energyGroup4", "bt::onMapNum", "bt::prestigeBonusEnergyChance",
+          "bt::spellKillEnergy", "bt::tournBonusEnergyChance"
+        ],
+        "runtime": ["cf::autoIdleEnergySuperChance", "cf::mapPerkBonus", "cf::spellKillEnergyActiveTime"],
+        "event": ["hu::astralMapPerks"]
+      }
+    },
+    "ci::bfm": {
+      "goal": "energy", "role": "super energy amount", "returns": "System.Single",
+      "reads": {
+        "team": ["cq::milestoneSuperEnergyAmountAll", "cq::rankSuperEnergyAmountAll", "cq::synergySuperEnergyAmountAll"],
+        "save": [
+          "bt::bgChalSuperEnergyProcs", "bt::chalEnergyFromSkills", "bt::isAutomationActive", "bt::map6Perks_equipped", "bt::map7Perks_energyGroup4",
+          "bt::onMapNum", "bt::runeBonusEnergyAmt", "bt::tournBonusEnergyAmt"
+        ],
+        "runtime": ["cf::autoIdleEnergySuperAmount", "cf::mapPerkBonus"],
+        "event": ["hu::astralMapPerks"]
+      }
+    },
+    "ci::bfn": {
+      "goal": "energy", "role": "ultra energy chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneUltraEnergyChanceAll", "cq::synergyUltraEnergyChanceAll"],
+        "save": [
+          "bt::lbIconMastery8", "bt::map7Perks_energyGroup4", "bt::onMapNum", "bt::prestigeUltraEnergyChance", "bt::runeUltraEnergyChance",
+          "bt::spellKillEnergy", "bt::tournUltraEnergyChance", "bt::ultimusUltraEnergyChance"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::adEnergyTimer", "cf::mapPerkBonus", "cf::spellKillEnergyActiveTime"]
+      }
+    },
+    "ci::bfo": {
+      "goal": "energy", "role": "ultra energy amount", "returns": "System.Single",
+      "reads": {
+        "team": ["cq::milestoneUltraEnergyAmountAll", "cq::synergyUltraEnergyAmountAll"],
+        "save": [
+          "bt::bgChalUltraEnergyProcs", "bt::fontColorChallengeCompleted", "bt::map7Perks_energyGroup4", "bt::masteryUltraEnergyAmount",
+          "bt::onMapNum", "bt::ultimusUltraEnergyAmount"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::adEnergyTimer", "cf::mapPerkBonus"]
+      }
+    },
+    "ci::bfx": {"goal": "energy", "role": "average super/ultra energy bonus", "returns": "System.Single", "reads": {}},
+    "ci::bik": {
+      "goal": "energy", "role": "mimic energy factor", "returns": "System.Single",
+      "reads": {
+        "save": ["bt::lbIconTechSupreme2", "bt::masteryMimicEnergy", "bt::ticketMimicEnergy", "bt::tournMimicEnergy", "bt::ultimusMimicEnergy"],
+        "runtime": ["cf::avgEnergySuperUltraBonus"]
+      }
+    },
+    "ci::bgh": {
+      "goal": "energy", "role": "power mage energy factor", "returns": "System.Single",
+      "reads": {
+        "other": ["hv::producerEnergy"],
+        "hero": ["cl::heroData", "cl::prefabHero", "cp::rankProducerEnergy"],
+        "team": ["cq::milestonePowerMageEnergyAll", "cq::synergyProducerEnergyAll"],
+        "save": [
+          "bt::bgChalKillProducers", "bt::lbIconTech6", "bt::lbIconTickets4", "bt::prestigeProducerEnergy", "bt::tournProducerEnergy",
+          "bt::ultimusProducerEnergy", "bt::wavePerkProducerEnergy"
+        ],
+        "runtime": ["cf::avgEnergySuperUltraBonus", "cf::wavePerkEffect"],
+        "event": ["hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "ci::bfp": {
+      "goal": "energy", "role": "divine energy chance", "returns": "System.Int32",
+      "reads": {"team": ["cq::milestoneDivineEnergyChanceAll"], "save": ["bt::masteryDivineEnergyChance", "bt::ultimusDivineEnergyChance"]}
+    },
+    "ci::bfq": {
+      "goal": "energy", "role": "divine energy amount", "returns": "System.Single",
+      "reads": {"team": ["cq::milestoneDivineEnergyAmountAll"], "save": ["bt::ultimusDivineEnergyAmt"]}
+    },
+    "by::bac": {
+      "goal": "exp", "role": "exp of a kill before procs", "returns": "System.Double",
+      "reads": {
+        "enemy": ["by::archerSkillExpAmt", "by::ballistaMasteryExp", "by::ballistaSkillExpAmt", "by::enemyClass", "by::fromAutomation", "by::isGoldenVariant"]
+      }
+    },
+    "ci::bfc": {"goal": "exp", "role": "kill exp base of a hero", "returns": "System.Double", "reads": {}},
+    "ci::bfd": {
+      "goal": "exp", "role": "flat kill exp", "returns": "System.Double",
+      "reads": {
+        "hero": ["cl::heroData", "cl::prefabHero", "cp::rankKillExp"],
+        "team": ["cq::milestoneKillExpAll", "cq::rankKillExpAll", "cq::synergyKillExpAll"],
+        "save": [
+          "bt::bgChalAchievementStars1", "bt::bgChalHighestWaveMap3a", "bt::bpKillExp", "bt::bpKillExp_double", "bt::chalAllHeroRank250",
+          "bt::chalHighestRank", "bt::chalRank20Plus", "bt::chalRank500Hero", "bt::chalTotalRanks", "bt::chalTrainerKills", "bt::gemsKillExp",
+          "bt::lbIconPrestige10", "bt::lbIconPrestige2", "bt::lbIconPrestige4", "bt::lbIconPrestige6", "bt::lbIconPrestige8", "bt::prestigeKillExp",
+          "bt::researchKillExp", "bt::runeKillExp1", "bt::runeKillExp2", "bt::runeKillExp3", "bt::runeKillExp4", "bt::runeMasterProgExp3",
+          "bt::supTechExp1Bonus", "bt::supTechProgressiveExp", "bt::techKillExp", "bt::ticketRankExp1", "bt::tournKillExp",
+          "bt::tournKillExpProgressive", "bt::ultimusRankExp"
+        ]
+      }
+    },
+    "ci::bfe": {
+      "goal": "exp", "role": "kill exp multiplier", "returns": "System.Single",
+      "reads": {
+        "hero": ["cl::heroData", "cp::combatStyle", "cp::placementNum"],
+        "team": ["cq::ascRankExpPctAll", "cq::combatStyleRankExpAll"],
+        "save": [
+          "bt::bgChal_allMastery_1", "bt::bgChal_allMastery_5", "bt::chalRank2kAllHeroes", "bt::fontColorChallengeCompleted", "bt::giftcodeKillExp",
+          "bt::iapKillExp", "bt::isAutomationActive", "bt::lbIconMastery5", "bt::lbIconPrestige12", "bt::lbIconPrestige14", "bt::lbIconPrestige16",
+          "bt::lbIconTokensSupreme4", "bt::lbIconTokensSupreme8", "bt::map3Perks_equipped", "bt::map7Perks_expGroup3", "bt::masteryRankExpPct",
+          "bt::onMapNum", "bt::prestigeKillExpPct", "bt::researchKillExpPct", "bt::runeMasterRankExpPct", "bt::taskMasterPermExp",
+          "bt::ticketRankExp2", "bt::ultimusRankExpPct", "bt::wavePerkKillExp"
+        ],
+        "runtime": ["cf::autoIdleExpAmount", "cf::mapPerkBonus", "cf::wavePerkEffect"],
+        "event": ["hu::astralMapPerks", "hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "ci::bff": {
+      "goal": "exp", "role": "super exp chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneSuperExpChanceAll", "cq::rankSuperExpChanceAll", "cq::synergySuperExpChanceAll"],
+        "save": [
+          "bt::isAutomationActive", "bt::map3Perks_equipped", "bt::map7Perks_expGroup3", "bt::onMapNum", "bt::prestigeBonusExpChance",
+          "bt::spellKillExp", "bt::tournBonusExpChance"
+        ],
+        "runtime": ["cf::autoIdleExpSuperChance", "cf::mapPerkBonus", "cf::spellKillExpActiveTime"],
+        "event": ["hu::astralMapPerks"],
+        "hero": ["cl::heroData", "cp::combatStyle"],
+        "enemy": ["by::veteranSkillSuperExpChance"]
+      }
+    },
+    "ci::bfg": {
+      "goal": "exp", "role": "super exp amount", "returns": "System.Single",
+      "reads": {
+        "team": ["cq::milestoneSuperExpAmountAll", "cq::rankSuperExpAmountAll", "cq::synergySuperExpAmountAll"],
+        "hero": ["cl::heroData", "cp::combatStyle"],
+        "save": [
+          "bt::bgChalSuperExpProcs", "bt::isAutomationActive", "bt::map3Perks_equipped", "bt::map7Perks_expGroup3", "bt::onMapNum",
+          "bt::researchBonusExpAmt", "bt::runeBonusExpAmt", "bt::tournBonusExpAmt"
+        ],
+        "runtime": ["cf::autoIdleExpSuperAmount", "cf::mapPerkBonus"],
+        "event": ["hu::astralMapPerks"]
+      }
+    },
+    "ci::bfh": {
+      "goal": "exp", "role": "ultra exp chance", "returns": "System.Int32",
+      "reads": {
+        "team": ["cq::milestoneUltraExpChanceAll", "cq::synergyUltraExpChanceAll"],
+        "hero": ["cl::heroData", "cp::combatStyle"],
+        "save": [
+          "bt::lbIconMastery6", "bt::map7Perks_expGroup3", "bt::onMapNum", "bt::runeUltraExpChance", "bt::spellKillExp", "bt::ticketUltraExpChance",
+          "bt::ultimusUltraExpChance"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::adExpTimer", "cf::mapPerkBonus", "cf::spellKillExpActiveTime"]
+      }
+    },
+    "ci::bfi": {
+      "goal": "exp", "role": "ultra exp amount", "returns": "System.Single",
+      "reads": {
+        "team": ["cq::milestoneUltraExpAmountAll", "cq::synergyUltraExpAmountAll"],
+        "save": [
+          "bt::bgChalUltraExpProcs", "bt::chalUltraExpTrainers", "bt::fontColorChallengeCompleted", "bt::map7Perks_expGroup3", "bt::onMapNum",
+          "bt::ultimusUltraExpAmount"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::adExpTimer", "cf::mapPerkBonus"]
+      }
+    },
+    "ci::bgb": {
+      "goal": "exp", "role": "boss exp factor", "returns": "System.Single",
+      "reads": {
+        "other": ["hv::bossExp"],
+        "hero": ["cl::heroData", "cl::prefabHero", "cp::combatStyle", "cp::rankBossExp"],
+        "team": ["cq::milestoneBossExpAll", "cq::synergyBossExpAll"],
+        "save": ["bt::masteryBossExp", "bt::researchBossExp", "bt::techBossExp"]
+      }
+    },
+    "ci::bij": {
+      "goal": "exp", "role": "mimic exp factor", "returns": "System.Single",
+      "reads": {"save": ["bt::lbIconTechSupreme3", "bt::map3Perks_equipped", "bt::onMapNum", "bt::ultimusMimicExp"]}
+    },
+    "ci::bgl": {
+      "goal": "exp", "role": "trainer exp factor", "returns": "System.Single",
+      "reads": {
+        "other": ["hv::trainerExp"],
+        "hero": ["cl::heroData", "cl::prefabHero", "cp::rankTrainerExp"],
+        "save": [
+          "bt::bgChalKillTrainers", "bt::fontStyleChallengeCompleted", "bt::lbIconTech10", "bt::lbIconTickets6", "bt::masteryTrainerExp",
+          "bt::prestigeTrainerExp", "bt::techTrainerExp", "bt::ultimusTrainerExp", "bt::wavePerkTrainerExp"
+        ],
+        "runtime": ["cf::wavePerkEffect"],
+        "event": ["hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "ci::bfj": {
+      "goal": "exp", "role": "divine exp chance", "returns": "System.Int32",
+      "reads": {"team": ["cq::milestoneDivineExpChanceAll"], "save": ["bt::gemsDivineExpChance", "bt::tournDivineExpChance"]}
+    },
+    "ci::bfk": {
+      "goal": "exp", "role": "divine exp amount", "returns": "System.Single",
+      "reads": {"team": ["cq::milestoneDivineExpAmountAll"], "save": ["bt::supTechDivineExpAmount"]}
+    },
+    "bz::baj": {
+      "goal": "waves", "role": "wave spawn", "returns": "System.Void",
+      "reads": {
+        "other": [
+          "bz::activeEnemies", "bz::angelMage1", "bz::angelMage2", "bz::angelMage3", "bz::bat1", "bz::bat2", "bz::bat3", "bz::batMage1",
+          "bz::batMage2", "bz::batMage3", "bz::bee1", "bz::bee2", "bz::bee3", "bz::bird1", "bz::bird2", "bz::bird3", "bz::cactus1", "bz::cactus2",
+          "bz::cactus3", "bz::crab1", "bz::crab2", "bz::crab3", "bz::creeper1", "bz::creeper2", "bz::creeper3", "bz::cyclops1", "bz::cyclops2",
+          "bz::cyclops3", "bz::deathMage1", "bz::deathMage2", "bz::deathMage3", "bz::dog1", "bz::dog2", "bz::dog3", "bz::dragonDark1",
+          "bz::dragonDark2", "bz::dragonDark3", "bz::dragonFire1", "bz::dragonFire2", "bz::dragonFire3", "bz::dragonIce1", "bz::dragonIce2",
+          "bz::dragonIce3", "bz::fireMage1", "bz::fireMage2", "bz::fireMage3", "bz::ghost1", "bz::ghost2", "bz::ghost3", "bz::golem1", "bz::golem2",
+          "bz::golem3", "bz::hes", "bz::iceMage1", "bz::iceMage2", "bz::iceMage3", "bz::impDemon1", "bz::impDemon2", "bz::impDemon3",
+          "bz::runeShadow_supVar", "bz::snake1", "bz::snake2", "bz::snake3", "bz::soulMage1", "bz::soulMage2", "bz::soulMage3", "bz::spawnSpeed",
+          "bz::spider1", "bz::spider2", "bz::spider3", "bz::totalMaxHp", "bz::treant1", "bz::treant2", "bz::treant3", "bz::useList1", "bz::useList2",
+          "bz::useList3", "bz::wolf1", "bz::wolf2", "bz::wolf3", "bz::wraith1", "bz::wraith2", "bz::wraith3", "ea::runeSupreme"
+        ],
+        "save": ["bt::isBossRushActive", "bt::onWaveNum", "bt::settingsExtraBossChance", "bt::statCurrRunHighestWave"],
+        "enemy": ["by::maxHp", "by::prefabObject"]
+      }
+    },
+    "bz::bak": {
+      "goal": "waves", "role": "one spawn", "returns": "System.Void",
+      "reads": {"enemy": ["by::prefabObject"], "other": ["bz::chestBossMimic", "bz::hes"]}
+    },
+    "by::zm": {
+      "goal": "waves", "role": "enemy set-up at spawn", "returns": "System.Void",
+      "reads": {
+        "enemy": [
+          "by::cachedTransform", "by::enemyClass", "by::enemyHeight", "by::enemyObjTracker", "by::evolution", "by::fromAutomation", "by::initScale",
+          "by::isGoldenVariant", "by::isSupremeVariant", "by::maxHp", "by::outline", "by::ultimusSupremeMaterial", "by::usePath"
+        ],
+        "other": [
+          "UnityEngine.Vector3::x", "UnityEngine.Vector3::y", "UnityEngine.Vector3::z", "ca::hpBarFillRect", "ca::hpSliderBg", "ea::ultimusMage",
+          "ea::ultimusMelee", "ea::ultimusRange", "ft::enemyUiFollowers", "ft::enemyUiFollowersBoss", "ft::enemyUiFollowersGlobal",
+          "ft::parentEnemyUiFollower", "ft::parentEnemyUiFollowerBoss", "ft::parentEnemyUiFollowerGlobal", "ft::prefabEnemyObjTracker",
+          "ft::prefabEnemyObjTrackerBoss", "ft::prefabEnemyObjTrackerGlobal", "hs::bossSidePanel"
+        ],
+        "save": ["bt::baseEnemyHp_big", "bt::pvpBossLeague", "bt::runeBossHp_big", "bt::techBossHp_big"],
+        "team": ["cq::listActiveHeroes"]
+      }
+    },
+    "by::bai": {
+      "goal": "waves", "role": "walk speed", "returns": "System.Void",
+      "reads": {
+        "enemy": [
+          "by::animator", "by::apprenticeSkillSlowAmt", "by::championSkillStunTime", "by::elementalistSkillConfuseTime", "by::enemyClass", "by::hcv",
+          "by::hcw", "by::hcx", "by::hdc", "by::hdg", "by::hdw", "by::sorcererSkillStunTime", "by::spellFreezeChillTime",
+          "by::ultimusSupremeChangeAnimationTimer"
+        ],
+        "save": ["bt::settingsReduceEnemySpeed"],
+        "runtime": ["cf::isGamePaused", "cf::spellFreezeActiveTime"],
+        "team": ["cq::prefabElementalist"],
+        "hero": ["cl::heroData", "cp::skillMasteryLevel"],
+        "other": ["hs::defeatPanel"]
+      }
+    },
+    "ci::bes": {
+      "goal": "waves", "role": "enemy speed reduction", "returns": "System.Single",
+      "reads": {"save": ["bt::bgChalHighestWaveMap2a", "bt::map2Perks_equipped", "bt::onMapNum"]}
+    },
+    "ci::bet": {
+      "goal": "waves", "role": "spawn spacing reduction", "returns": "System.Single",
+      "reads": {"save": ["bt::map4Perks_equipped", "bt::masteryEnemySpawnSpeed", "bt::onMapNum"]}
+    },
+    "ci::bif": {"goal": "waves", "role": "tower lives", "returns": "System.Int32", "reads": {"save": ["bt::researchTowerLives", "bt::ticketTowerLives"]}},
+    "ci::big": {
+      "goal": "waves", "role": "extra boss chance", "returns": "System.Int32",
+      "reads": {"save": ["bt::map3Perks_equipped", "bt::masteryBossExtraChance", "bt::onMapNum", "bt::ticketExtraBossChance", "bt::ultimusExtraBossChance"]}
+    },
+    "ci::bih": {
+      "goal": "waves", "role": "mimic chance", "returns": "System.Int32",
+      "reads": {
+        "save": [
+          "bt::lbIconTech16", "bt::map3Perks_equipped", "bt::map7Perks_bossGroup5", "bt::masteryBossChestSpawnChance", "bt::onMapNum",
+          "bt::runeMasterMimicChance", "bt::ultimusBossChestSpawnChance"
+        ],
+        "event": ["hu::astralMapPerks"],
+        "runtime": ["cf::mapPerkBonus"]
+      }
+    },
+    "ci::bgc": {
+      "goal": "bosses", "role": "gold bosses per spawn", "returns": "System.Int32",
+      "reads": {
+        "save": ["bt::lbIconTourney2", "bt::runeHoarderSpawns", "bt::tournHoarderSpawns", "bt::ultimusHoarderSpawns", "bt::wavePerkHoarderSpawns"],
+        "runtime": ["cf::wavePerkEffect"]
+      }
+    },
+    "ci::bge": {
+      "goal": "bosses", "role": "gold boss cooldown", "returns": "System.Int32",
+      "reads": {"save": ["bt::lbIconTech4", "bt::researchHoarderCd", "bt::ultimusHoarderCd"], "event": ["hu::eventType", "hu::isEventActive"]}
+    },
+    "ci::bgf": {
+      "goal": "bosses", "role": "golden gold boss chance", "returns": "System.Int32",
+      "reads": {"save": ["bt::prestigeGoldenGoblinChance", "bt::supTechGoldenGoblinChance", "bt::ticketGoldenGoblin", "bt::ultimusGoblinGoldenChance"]}
+    },
+    "ci::bgg": {
+      "goal": "bosses", "role": "power mages per spawn", "returns": "System.Int32",
+      "reads": {
+        "save": [
+          "bt::lbIconTourney4", "bt::map6Perks_equipped", "bt::onMapNum", "bt::runeProducerSpawns", "bt::tournProducerSpawns",
+          "bt::ultimusProducerSpawns", "bt::wavePerkProducerSpawns"
+        ],
+        "runtime": ["cf::wavePerkEffect"]
+      }
+    },
+    "ci::bgi": {
+      "goal": "bosses", "role": "power mage cooldown", "returns": "System.Int32",
+      "reads": {
+        "save": ["bt::lbIconTech8", "bt::map6Perks_equipped", "bt::onMapNum", "bt::researchProducerCd", "bt::ultimusProducerCd"],
+        "event": ["hu::eventType", "hu::isEventActive"]
+      }
+    },
+    "ci::bgj": {
+      "goal": "bosses", "role": "golden power mage chance", "returns": "System.Int32",
+      "reads": {
+        "save": [
+          "bt::map6Perks_equipped", "bt::onMapNum", "bt::prestigeGoldenProducerChance", "bt::supTechGoldenProducerChance", "bt::ticketGoldenProducer",
+          "bt::ultimusProducerGoldenChance"
+        ]
+      }
+    },
+    "ci::bgk": {
+      "goal": "bosses", "role": "trainers per spawn", "returns": "System.Int32",
+      "reads": {"save": ["bt::map3Perks_equipped", "bt::onMapNum", "bt::wavePerkTrainerSpawns"], "runtime": ["cf::wavePerkEffect"]}
+    },
+    "ci::bgm": {
+      "goal": "bosses", "role": "trainer cooldown", "returns": "System.Int32",
+      "reads": {"save": ["bt::researchTrainerCd", "bt::runeTrainerCd", "bt::ultimusTrainerCd"], "event": ["hu::eventType", "hu::isEventActive"]}
+    },
+    "ci::bgn": {
+      "goal": "bosses", "role": "golden trainer chance", "returns": "System.Int32",
+      "reads": {"save": ["bt::prestigeGoldenTrainerChance", "bt::supTechGoldenTrainerChance", "bt::ticketGoldenTrainer", "bt::ultimusTrainerGoldenChance"]}
+    }
+  },
+  "notModelled": [
+    {
+      "id": "helperFields",
+      "reason": "Fields read by helpers outside this list (ci::bjn, ci::bjo, ci::bfv, ci::bfu and the spell and ad helpers) are listed in goals-maps.json and aggregation.json or are out of scope."
+    }
+  ]
+}

@@ -1,0 +1,676 @@
+{
+  "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+  "notes": [
+    "What a team produces per goal, with the game's own formulas: damage (the per-hero expected DPS and the offline clear test), gold per kill, energy per new wave, exp per kill on a new wave. goals-waves.json holds the waves and enemies, goals-maps.json the map perks and placement-slot bonuses, goals-inputs.json the fields each goal method reads, goals-account-*.json every account term.",
+    "Each term has term, scope, op, value or formula, il, evidence and status. il.op is the instruction that applies the op; the scope follows the field the term loads (loads) or il.scope (scopeRule). says ties parts of a formula to the IL: the text is in the formula, the instruction at its il holds what it says.",
+    "status verified: read from the IL of a live clone. modelChoice: a choice made on top of verified parts, with the reason. inferred: reasoning, with the reason.",
+    "source names the entry of another table the term takes its values from (styles.json, aggregation.json, hero-attributes.json, upgrade-model.json, skills-economy.json, skill-mastery.json); ownIl lists the instructions this table adds to it."
+  ],
+  "scopes": {
+    "account": "save-wide levels, challenges, icons, automation, map terms",
+    "team": "aggregates over the active heroes (cq.*All)",
+    "personal": "one hero instance: the killer, the attacker or the hero on a slot",
+    "enemy": "the enemy (class, golden variant, tags) and the wave it belongs to"
+  },
+  "scopeRule": "the scope of a term is the scope of the field it loads (loads) or of il.scope: bt account, cq team, cl and cp personal, by enemy; the wave state (onWaveNum, baseEnemyHp_big, statCurrRunHighestWave, strongDmgType, weakDmgType, cf.enemyShieldAmount, cf.enemyWeaknessAmount, cf.baseGoldDrop) enemy; the cached account and automation values of cf account; cf.avgEnergySuperUltraBonus team; cf.arbalestMasteryEnergy personal",
+  "ops": {
+    "base": "the starting value of a formula",
+    "mul": "multiplies the running value",
+    "div": "divides the running value",
+    "add": "adds to the running value",
+    "pow": "raises a base to a level",
+    "chance": "a roll against a percent",
+    "expect": "an expected value over rolls or positions",
+    "round": "a rounding step",
+    "gate": "pays or skips",
+    "cap": "an upper limit",
+    "floor": "a lower limit",
+    "sum": "summed over heroes or enemies",
+    "count": "a number of enemies or spawns",
+    "interval": "seconds between events",
+    "speed": "units per second",
+    "rule": "a behaviour of the code",
+    "threshold": "a branch on a level"
+  },
+  "statuses": {"verified": "read from the IL of a live clone", "inferred": "reasoning on verified parts", "modelChoice": "a modelling choice on verified parts"},
+  "arithmetic": {
+    "damage": {
+      "rule": "BigDouble (double mantissa, long exponent) products; float32 factors enter through BigDouble::cfp(Single), double ones through cfm; cl::bkt and cl::bku compute in float32 (aggregation.json amount.arithmetic: Math.fround after each step); cl::bkr is rounded by BigDouble::cfc (Math.Round half to even below 1e17).",
+      "il": "cl::bkr IL_0580",
+      "says": [
+        {"text": "BigDouble::cfc", "il": "cl::bkr IL_0580", "calls": "BreakInfinity.BigDouble::cfc"},
+        {"text": "BigDouble::cfp(Single)", "il": "cl::bkr IL_000D", "calls": "BreakInfinity.BigDouble::cfp"},
+        {"text": "cl::bkt and cl::bku compute in float32", "method": "cl::bkt", "returns": "System.Single"}
+      ],
+      "evidence": "cl::bkr IL_000D (cfp) IL_00A5 (cfm) IL_0580 (cfc)"
+    },
+    "gold": {
+      "rule": "BigDouble: bbh, the enemy factors and the tags as float32 factors (cfp), killGold (cl::bly) and the super and ultra amounts (ci::bex, ci::bez) as doubles (cfm); by::baa, bbh and the paid gold are rounded by BigDouble::cfc (half to even below 1e17, no rounding above).",
+      "il": "by::baa IL_014A",
+      "says": [
+        {"text": "rounded by BigDouble::cfc", "il": "by::baa IL_014A", "calls": "BreakInfinity.BigDouble::cfc"},
+        {"text": "killGold (cl::bly)", "method": "cl::bly", "returns": "System.Double"},
+        {"text": "(ci::bex, ci::bez) as doubles", "method": "ci::bex", "returns": "System.Double"}
+      ],
+      "evidence": "by::baa IL_001B (cfm killGold) IL_014A (cfc) cf::bbh IL_0E53 by::zt IL_346A IL_3664"
+    },
+    "exp": {
+      "rule": "double: bfc, bfd and the paid exp are doubles rounded by System.Math.Round (half to even); bfe, bgb, bgl, bij, bfg and bfi are float32 helpers (Math.fround inside them) converted to double where they are used.",
+      "il": "ci::bfc IL_0035",
+      "says": [
+        {"text": "double: bfc", "method": "ci::bfc", "returns": "System.Double"},
+        {"text": "System.Math.Round", "il": "ci::bfc IL_0035", "calls": "System.Math::Round"},
+        {"text": "bfe, bgb, bgl, bij, bfg and bfi are float32", "method": "ci::bfe", "returns": "System.Single"}
+      ],
+      "evidence": "ci::bfc IL_0035 by::bac IL_00F4 by::zt IL_3D82 (conv.r8 of bfg) IL_3EEF"
+    },
+    "energy": {
+      "rule": "ci::bfw sums ints, multiplies in float32 and rounds half up (ci::bby, as aggregation.json); the wave payout and the kill energy are doubles rounded by System.Math.Round (half to even); mimic and power mage energy are float32 products ((float)bfw × bik or bgh); bgh ends with Mathf.Round.",
+      "il": "ci::bfw IL_0436",
+      "says": [
+        {"text": "rounds half up (ci::bby", "il": "ci::bfw IL_0436", "calls": "ci::bby"},
+        {"text": "rounded by System.Math.Round (half to even)", "il": "cf::bbd IL_1B9C", "calls": "System.Math::Round"},
+        {"text": "bgh ends with Mathf.Round", "il": "ci::bgh IL_014A", "calls": "UnityEngine.Mathf::Round"}
+      ],
+      "evidence": "ci::bfw IL_0436 cf::bbd IL_1B9C by::zt IL_3802-IL_380A IL_3909 ci::bgh IL_014A"
+    }
+  },
+  "procRoll": {
+    "rule": "every gold, exp and energy proc: Random.Range(0, 100) < chance (an int), p = clamp(chance, 0, 100) / 100; E[×] = (1 − s) + s(1 − u)·S + s·u(1 − d)·S·U + s·u·d·S·U·D; d, D the divine roll after an ultra proc (gold ci::bfa and ci::bfb, exp ci::bfj and ci::bfk, energy ci::bfp and ci::bfq)",
+    "il": "by::zt IL_344E",
+    "says": [
+      {"text": "Random.Range(0, 100) < chance", "il": "by::zt IL_345B", "op": "bge"},
+      {"text": "Random.Range(0, 100) < chance", "il": "cf::bbd IL_1A84", "op": "bge"},
+      {"text": "Random.Range(0, 100) < chance", "il": "by::zt IL_3D72", "op": "bge"}
+    ],
+    "evidence": "by::zt IL_344B-IL_345B (super gold) IL_3D62-IL_3D72 (super exp) cf::bbd IL_1A76-IL_1A84 (super energy)"
+  },
+  "damage": {
+    "formula": "per hero: bkq = bkr(levelDps) × critExpectation × bkt(capped); team: teamDps = Σ bkq over the active heroes; the wave is cleared when baseEnemyHp is not above 0.1 × teamDps (clearTest: no boss-wave factor in v17.1)",
+    "perHero": [
+      {"term": "levelDps", "scope": "personal", "op": "base", "il": {"read": "cl::bkq IL_007B", "op": "cl::bkq IL_0081"}, "loads": "cp::levelDps_big", "status": "verified",
+       "formula": "heroData.levelDps_big of the instance (save, per run)",
+       "evidence": "cl::bkq IL_007B (levelDps_big into cl::bkr)"},
+      {"term": "baseDpsRatio", "scope": "personal", "op": "div", "il": {"read": "cl::bkr IL_0002", "op": "cl::bkr IL_0028"}, "loads": "cl::baseDpsRatio", "status": "verified",
+       "formula": "× baseDpsRatio / baseAttSpeed; the division cancels against baseAttSpeed in cl::bkt, so base DPS does not depend on it",
+       "evidence": "cl::bkr IL_0002 IL_0018 IL_0028 (BigDouble::cfu: divide by baseAttSpeed)"},
+      {"term": "globalDamage", "scope": "account", "op": "mul", "il": {"read": "cl::bkr IL_0030", "scope": "cl::bks IL_007F", "op": "cl::bkr IL_0035"}, "calls": "cl::bks", "source": "upgrade-model.json effects.damage", "ownIl": ["cl::bkr IL_0030", "cl::bks IL_007F", "cl::bkr IL_0035"], "status": "verified",
+       "formula": "× cl::bks(): the account damage terms (goals-account-damage.json, cl::bks entries; the research, prestige, tech and other cells come from upgrade-model.json), challenges, icons, automation and map terms",
+       "evidence": "cl::bkr IL_0030 (cl::bks) cl::bks IL_007F (bt.bpDamage, the first account term)"},
+      {"term": "teamDamage", "scope": "team", "op": "mul", "il": {"read": "cl::bks IL_0011", "op": "cl::bks IL_001B"}, "loads": "cq::milestoneDamageAll", "source": "aggregation.json effects.damage_global", "ownIl": ["cl::bks IL_001B"], "status": "verified",
+       "formula": "× milestoneDamageAll × rankDamageAll × ascDamageProgressiveAll × synergyDamageAll × combatStyleDamageAll (inside cl::bks)",
+       "evidence": "cl::bks IL_0011 IL_0027 IL_003D IL_0053 IL_0069"},
+      {"term": "rarity", "scope": "personal", "op": "mul", "value": 0.2, "formula": "× (1 + 0.2 × (heroRarity − 1))", "il": {"k": "cl::bkr IL_004A", "scope": "cl::bkr IL_0042", "op": "cl::bkr IL_0056"}, "says": [{"text": "(heroRarity − 1)", "il": "cl::bkr IL_0048", "op": "sub"}], "status": "verified",
+       "evidence": "cl::bkr IL_003C-IL_0056 (1 + 0.2 × (heroRarity − 1))"},
+      {"term": "rankDamage", "scope": "personal", "op": "mul", "value": 0.25, "formula": "× (1 + 0.25 × rankDamage)", "il": {"read": "cl::bkr IL_006D", "k": "cl::bkr IL_0073", "op": "cl::bkr IL_007F"}, "loads": "cp::rankDamage", "source": "hero-attributes.json rankAttributes.rankDamage", "ownIl": ["cl::bkr IL_007F"], "evidence": "cl::bkr IL_006D IL_0073", "status": "verified"},
+      {"term": "ascDamageMult", "scope": "personal", "op": "pow", "value": 5, "formula": "× 5^ascDamageMult", "il": {"read": "cl::bkr IL_009A", "k": "cl::bkr IL_0086", "op": "cl::bkr IL_00A0"}, "loads": "cp::ascDamageMult", "source": "hero-attributes.json ascension.ascDamageMult", "ownIl": ["cl::bkr IL_00A0"], "status": "verified",
+       "evidence": "cl::bkr IL_0086 IL_009A IL_00A0 (Math.Pow)"},
+      {"term": "ownDamage", "scope": "personal", "op": "mul", "il": {"read": "cl::bkr IL_00B2", "op": "cl::bkr IL_00BC"}, "loads": "cl::milestoneDamageSolo", "source": "aggregation.json effects.damage_personal", "ownIl": ["cl::bkr IL_00BC"], "evidence": "cl::bkr IL_00B2 IL_00C4", "status": "verified",
+       "formula": "× milestoneDamageSolo × synergyDamageSolo of the instance"},
+      {"term": "styleDamage", "scope": "personal", "op": "mul", "il": {"read": "cl::bkr IL_00DA", "op": "cl::bkr IL_00ED"}, "loads": "cp::combatStyle", "source": "styles.json personalEffects.damage", "ownIl": ["cl::bkr IL_00DA"], "status": "verified",
+       "formula": "× the damage factor of the instance style (styles.json personal effect damage)",
+       "evidence": "cl::bkr IL_00D5-IL_029D (one branch per style)"},
+      {"term": "placementDamage", "scope": "personal", "op": "mul", "value": 0.01, "il": {"k": "cl::bkr IL_02BB", "read": "cl::bkr IL_02B5", "scope": "cl::bkr IL_02B0", "op": "cl::bkr IL_02C7"}, "calls": "ci::bjo", "evidence": "cl::bkr IL_02A4-IL_02C7", "status": "verified",
+       "formula": "× (1 + 0.01 × ci::bjo(damage, slot)) (goals-maps.json placementBonuses damage)"},
+      {"term": "attackSpeedOverflow", "scope": "personal", "op": "mul", "value": 0.1, "il": {"k": "cl::bkr IL_02FD", "read": "cl::bkr IL_02D0", "scope": "cl::bkr IL_02E6", "op": "cl::bkr IL_0309"}, "calls": "cl::bkt", "says": [{"text": "when the speed is above the cap", "il": "cl::bkr IL_02F0", "op": "ble"}], "status": "verified",
+       "formula": "× (1 + 0.1 × (bkt(uncapped) − (10 + ascAttSpeedMax))) when the speed is above the cap",
+       "evidence": "cl::bkr IL_02CE-IL_02D0 (bkt(buffs, no cap)) IL_02D6-IL_02ED (10 + ascAttSpeedMax) IL_02EE-IL_0309"},
+      {"term": "perHitRounding", "scope": "personal", "op": "round", "il": {"read": "cl::bkr IL_0580", "scope": "cl::bkr IL_0002", "op": "cl::bkr IL_0580"}, "calls": "BreakInfinity.BigDouble::cfc", "status": "verified",
+       "formula": "BigDouble::cfc: System.Math.Round (half to even) while the value is below 1e17, unchanged above",
+       "evidence": "cl::bkr IL_0580; BigDouble::cfc rounds only when the exponent is below 17"},
+      {"term": "attackSpeed", "scope": "personal", "op": "mul", "il": {"read": "cl::bkt IL_000E", "scope": "cl::bkt IL_0001", "op": "cl::bkt IL_0013"}, "calls": "cl::bku", "evidence": "cl::bkt IL_0001-IL_00F8", "status": "verified",
+       "formula": "bkt = baseAttSpeed × cl::bku × milestoneAttSpeedSolo × (1 + 0.03 × rankAttSpeed) × synergyAttSpeedSolo × style × (1 + 0.01 × ci::bjo(attSpeed)), float32"},
+      {"term": "rankAttackSpeed", "scope": "personal", "op": "mul", "value": 0.03, "formula": "× (1 + 0.03 × rankAttSpeed)", "il": {"read": "cl::bkt IL_002F", "k": "cl::bkt IL_0035", "op": "cl::bkt IL_003C"}, "loads": "cp::rankAttSpeed", "source": "hero-attributes.json rankAttributes.rankAttSpeed", "ownIl": ["cl::bkt IL_003C"], "evidence": "cl::bkt IL_002F IL_0035", "status": "verified"},
+      {"term": "styleAttackSpeed", "scope": "personal", "op": "mul", "il": {"read": "cl::bkt IL_004D", "op": "cl::bkt IL_005B"}, "loads": "cp::combatStyle", "source": "styles.json personalEffects.attackSpeed", "ownIl": ["cl::bkt IL_004D"], "evidence": "cl::bkt IL_0048-IL_00D7", "status": "verified",
+       "formula": "× the attack speed factor of the instance style (styles.json personal effect attackSpeed)"},
+      {"term": "placementAttackSpeed", "scope": "personal", "op": "mul", "value": 0.01, "formula": "× (1 + 0.01 × ci::bjo(attSpeed, slot))", "il": {"k": "cl::bkt IL_00F0", "read": "cl::bkt IL_00EA", "scope": "cl::bkt IL_00E5", "op": "cl::bkt IL_00F7"}, "calls": "ci::bjo", "evidence": "cl::bkt IL_00D9-IL_00F8", "status": "verified"},
+      {"term": "teamAttackSpeed", "scope": "team", "op": "mul", "il": {"read": "cl::bku IL_000C", "op": "cl::bku IL_0011"}, "loads": "cq::milestoneAttSpeedAll", "source": "aggregation.json effects.attSpeed_global", "ownIl": ["cl::bku IL_0011"], "evidence": "cl::bku IL_000C IL_0019 IL_0026", "status": "verified",
+       "formula": "cl::bku = milestoneAttSpeedAll × synergyAttSpeedAll × combatStyleAttSpeedAll × account levels × map terms (Snow Fort × 0.8, Lava Dungeon perk)"},
+      {"term": "accountAttackSpeed", "scope": "account", "op": "mul", "value": 0.03, "il": {"k": "cl::bku IL_003E", "scope": "cl::bku IL_0038", "op": "cl::bku IL_0045"}, "status": "verified",
+       "formula": "× (1 + 0.03 × L) for researchAttSpeed, researchAttSpeed2, techAttSpeed and runeAttSpeed (goals-account-damage.json, cl::bku entries)",
+       "evidence": "cl::bku IL_002E-IL_0094 (four levels, 0.03 each)"},
+      {"term": "attackSpeedCap", "scope": "personal", "op": "cap", "value": 10, "il": {"k": "cl::bkt IL_0249", "scope": "cl::bkt IL_0259", "op": "cl::bkt IL_0263"}, "source": "hero-attributes.json ascension.ascAttSpeedMax", "ownIl": ["cl::bkt IL_0263"], "says": [{"text": "when the cap flag is set", "il": "cl::bkt IL_0265", "op": "ldarg.2"}], "status": "verified",
+       "formula": "cap 10 + ascAttSpeedMax, applied when the cap flag is set (cl::bkq sets it, cl::bkr reads the uncapped speed)",
+       "evidence": "cl::bkt IL_0249 IL_0259 IL_0263 (cgt) IL_0265 (the cap flag); cl::bkq IL_017B-IL_017D (bkt(false, true))"},
+      {"term": "critExpectation", "scope": "personal", "op": "expect", "value": 0.01, "il": {"k": "cl::bkq IL_0008", "read": "cl::bkq IL_0002", "op": "cl::bkq IL_00F5", "scope": "cl::bkq IL_007B"}, "calls": "cl::bky", "says": [{"text": "min(1, 0.01 × bky, blc, blg, blk)", "il": "cl::bkq IL_0015", "op": "ble"}], "status": "verified",
+       "formula": "(1 − c) + c(1 − s)·C + c·s(1 − u)·C·S + c·s·u(1 − d)·C·S·U + c·s·u·d·C·S·U·D; c, s, u, d = min(1, 0.01 × bky, blc, blg, blk); C, S, U, D = bla, ble, bli, blm",
+       "weights": {"precision": "float32", "rule": "c, s, u, d are Single ((float)chance × 0.01f, at most 1) and the five weights 1 − c, c(1 − s), cs(1 − u), csu(1 − d), csud are Single products in that order; each enters through BigDouble::cfp(Single) and multiplies the hit times C, CS, CSU and CSUD (double)", "il": {"w1": "cl::bkq IL_00E4", "w2": "cl::bkq IL_00FD", "w3": "cl::bkq IL_011A", "w4": "cl::bkq IL_0139", "w5": "cl::bkq IL_0152"}, "note": "v17.1 added the divine tier: d = min(1, 0.01 × cl::blk) (cl::bkq IL_0057-IL_0073), D = cl::blm (cl::bkq IL_00C8); w4 became c·s·u·(1 − d) (IL_0126-IL_0133) and w5 = c·s·u·d (IL_0145-IL_014C). At d = 0 the weights and the sum are those of v17.02."},
+       "evidence": "cl::bkq IL_0002-IL_0073 (chances × 0.01, at most 1) IL_0089 IL_009E IL_00B3 IL_00C8 (bla, ble, bli, blm) IL_00D9-IL_018C"},
+      {"term": "critDamage", "scope": "personal", "op": "mul", "il": {"read": "cl::bkq IL_0089", "scope": "cl::bla IL_0015", "op": "cl::bkq IL_0093"}, "calls": "cl::bla", "source": "aggregation.json effects.critDmg_personal", "ownIl": ["cl::bkq IL_0089", "cl::bkq IL_0093"], "status": "verified",
+       "formula": "C = cl::bla (double): 2 × global crit damage (cl::blb) × milestone and synergy CritDamageSolo × (1 + 0.05 × rankCritDmg) × style; S = cl::ble, U = cl::bli and D = cl::blm likewise for super, ultra and divine crit, from 3",
+       "evidence": "cl::bkq IL_0088-IL_0093 (bla) IL_009D-IL_00A8 (ble) IL_00B2-IL_00BD (bli)"},
+      {"term": "critDamageBase", "scope": "personal", "op": "base", "value": 2, "formula": "crit damage starts at 2 (double)", "il": {"k": "cl::bla IL_0000", "scope": "cl::bla IL_0015", "op": "cl::bla IL_0009"}, "evidence": "cl::bla IL_0000-IL_0009", "status": "verified"},
+      {"term": "superCritDamageBase", "scope": "personal", "op": "base", "value": 3, "formula": "super crit damage starts at 3 (double)", "il": {"k": "cl::ble IL_0000", "scope": "cl::ble IL_0015", "op": "cl::ble IL_0009"}, "evidence": "cl::ble IL_0000-IL_0009", "status": "verified"},
+      {"term": "ultraCritDamageBase", "scope": "personal", "op": "base", "value": 3, "formula": "ultra crit damage starts at 3 (double)", "il": {"k": "cl::bli IL_0000", "scope": "cl::bli IL_0015", "op": "cl::bli IL_0009"}, "evidence": "cl::bli IL_0000-IL_0009", "status": "verified"},
+      {"term": "critOverflow", "scope": "personal", "op": "mul", "value": 0.05, "il": {"k": "cl::bla IL_00FE", "scope": "cl::bla IL_0015", "op": "cl::bla IL_0106"}, "says": [{"text": "above 100", "il": "cl::bla IL_00ED", "value": 100}, {"text": "(chance − 100)", "il": "cl::bla IL_00F4", "op": "sub"}], "evidence": "cl::bla IL_00E6-IL_0107", "status": "verified",
+       "formula": "a crit chance above 100: crit damage × (1 + 0.05 × (chance − 100))"},
+      {"term": "superCritOverflow", "scope": "personal", "op": "mul", "value": 0.05, "il": {"k": "cl::ble IL_0263", "scope": "cl::ble IL_0015", "op": "cl::ble IL_026B"}, "says": [{"text": "above 100", "il": "cl::ble IL_0252", "value": 100}, {"text": "(chance − 100)", "il": "cl::ble IL_0259", "op": "sub"}], "evidence": "cl::ble IL_0250-IL_026C", "status": "verified",
+       "formula": "a super crit chance above 100: super crit damage × (1 + 0.05 × (chance − 100))"},
+      {"term": "ultraCritOverflow", "scope": "personal", "op": "mul", "value": 0.05, "il": {"k": "cl::bli IL_0173", "scope": "cl::bli IL_0015", "op": "cl::bli IL_017B"}, "says": [{"text": "above 100", "il": "cl::bli IL_0162", "value": 100}, {"text": "(chance − 100)", "il": "cl::bli IL_0169", "op": "sub"}], "evidence": "cl::bli IL_0160-IL_017C", "status": "verified",
+       "formula": "an ultra crit chance above 100: ultra crit damage × (1 + 0.05 × (chance − 100))"},
+      {"term": "divineCritDamageBase", "scope": "personal", "op": "base", "value": 3, "formula": "divine crit damage starts at 3 (double)", "il": {"k": "cl::blm IL_0000", "scope": "cl::blm IL_0015", "op": "cl::blm IL_0009"}, "evidence": "cl::blm IL_0000-IL_0009", "status": "verified"},
+      {"term": "divineCritOverflow", "scope": "personal", "op": "mul", "value": 0.05, "il": {"k": "cl::blm IL_0037", "scope": "cl::blm IL_0015", "op": "cl::blm IL_003F"}, "says": [{"text": "above 100", "il": "cl::blm IL_0026", "value": 100}, {"text": "(chance − 100)", "il": "cl::blm IL_002D", "op": "sub"}], "evidence": "cl::blm IL_001D-IL_0040", "status": "verified",
+       "formula": "a divine crit chance above 100: divine crit damage × (1 + 0.05 × (chance − 100))"},
+      {"term": "critRoll", "scope": "personal", "op": "chance", "il": {"read": "by::zt IL_0107", "op": "by::zt IL_0101"}, "loads": "cl::critChance", "says": [{"text": "Random.Range(0, 100) < critChance", "il": "by::zt IL_010C", "op": "bge"}], "status": "verified",
+       "formula": "the live crit roll is Random.Range(0, 100) < critChance, so p = min(1, critChance / 100), as the super, ultra and divine rolls (v17.1; v17.02 rolled the plain crit with <=, p = (critChance + 1) / 100); cl::bkq uses chance / 100 for all four",
+       "evidence": "by::zt IL_00FF-IL_010C (bge: crit when roll < chance) IL_014D-IL_015B (super) IL_01A6-IL_01B4 (ultra) IL_01E1-IL_01EF (divine: cl.divineCritChance, then × cl.divineCritDmg IL_01F6)"},
+      {"term": "expectedDps", "scope": "personal", "op": "base", "il": {"read": "cl::bkq IL_0081", "scope": "cl::bkq IL_007B", "op": "cl::bkq IL_0081"}, "calls": "cl::bkr", "says": [{"text": "capped", "il": "cl::bkq IL_017C", "op": "ldc.i4.1"}], "status": "verified",
+       "formula": "bkq = bkr(levelDps, no buffs) × critExpectation × bkt(no buffs, capped); temporary buffs are left out (cl::bkp is the buffed twin)",
+       "evidence": "cl::bkq IL_0076-IL_0081 IL_017B-IL_0187"}
+    ],
+    "perTarget": [
+      {"term": "enemyShield", "scope": "enemy", "op": "mul", "value": 500, "il": {"k": "cl::bmo IL_0038", "scope": "cl::bmo IL_005C", "op": "cl::bmo IL_006E"}, "source": "upgrade-model.json formulas.shield", "ownIl": ["cl::bmo IL_0038", "cl::bmo IL_005C", "cl::bmo IL_006E"], "says": [{"text": "the strong class → × (1 + 0.01 × enemyWeaknessAmount)", "il": "cl::bmo IL_005C", "loads": "cf::enemyWeaknessAmount", "guard": "bt::strongDmgType"}, {"text": "the weak class → × (1 − 0.01 × enemyShieldAmount)", "il": "cl::bmo IL_0093", "loads": "cf::enemyShieldAmount", "guard": "bt::weakDmgType"}], "status": "verified",
+       "formula": "when wave > 500: hero class = the strong class → × (1 + 0.01 × enemyWeaknessAmount); = the weak class → × (1 − 0.01 × enemyShieldAmount); the third class × 1",
+       "evidence": "cl::bmo IL_0038 (500) IL_0040-IL_0073 (strong) IL_0077-IL_00AA (weak)"},
+      {"term": "shieldRotation", "scope": "enemy", "op": "chance", "value": 50, "il": {"k": "cf::bbd IL_052E", "read": "cf::bbd IL_1557", "op": "cf::bbd IL_1577"}, "loads": "bt::strongDmgType", "says": [{"text": "not strong", "il": "cf::bbd IL_1562", "calls": "System.Collections.Generic.List`1<HeroClass>::Remove"}, {"text": "not the new strong one", "il": "cf::bbd IL_1592", "calls": "System.Collections.Generic.List`1<HeroClass>::Remove"}, {"text": "from wave 500", "il": "cf::bbd IL_0525", "value": 500}], "status": "verified",
+       "formula": "every 50 waves from wave 500 the strong class is drawn from the two classes that were not strong, then the weak class from the two that are not the new strong one; the save keeps the pair (strongDmgType, weakDmgType); in the long run each of the 6 ordered (strong, weak) pairs has probability 1/6",
+       "evidence": "cf::bbd IL_0525-IL_0531 (wave >= 500, wave % 50 == 0) IL_1536-IL_1581 (strong) IL_1586-IL_15BA (weak) IL_15C0 (cf::bbb)"},
+      {"term": "bossDamage", "scope": "personal", "op": "mul", "il": {"read": "cl::bmo IL_00B6", "scope": "cl::blo IL_0015", "op": "cl::bmo IL_00C0"}, "calls": "cl::blo", "says": [{"text": "enemyClass boss", "il": "cl::bmo IL_00B1", "value": 1}], "evidence": "cl::bmo IL_00AB-IL_00C5", "status": "verified",
+       "formula": "enemyClass boss: × cl::blo = synergyBossDmgAll × (1 + 0.02 prestigeBossDmg) × (1 + 0.02 techBossDmg) × the style factor (styles.json bossDamage)"},
+      {"term": "specialBossDamage", "scope": "personal", "op": "mul", "il": {"read": "cl::bmo IL_00DB", "scope": "cl::blq IL_003B", "op": "cl::bmo IL_00E5"}, "calls": "cl::blq", "says": [{"text": "any other class but normal", "il": "cl::bmo IL_00CE", "op": "brfalse"}], "evidence": "cl::bmo IL_00C8-IL_00EA", "status": "verified",
+       "formula": "any other class but normal: × cl::blq = (1 + 0.25 × rankUltraBossDmg) × synergyUltraBossDmgSolo × synergyUltraBossDmgAll × (1 + 0.5 × ticketUltraBossDmg)"},
+      {"term": "splash", "scope": "personal", "op": "rule", "value": 3, "il": {"k": "by::zt IL_11D8", "read": "by::zt IL_11DD", "scope": "by::zt IL_1120"}, "calls": "cl::bms", "says": [{"text": "settingsSplashDmg", "il": "by::zt IL_11BE", "loads": "bt::settingsSplashDmg"}, {"text": "num × the hit", "il": "by::zt IL_11D0", "calls": "BreakInfinity.BigDouble::cft"}], "status": "verified",
+       "formula": "with settingsSplashDmg on and the splash share num > 0: every other living enemy with squared distance <= 3² from the target takes num × the hit (crit included, no new roll, no chain); num = templar skill and mastery + style (styles.json splashDamage) + 0.01 × map5_splashDmg + hero-damage spell tier 2; when num > 1 the target itself takes num × the hit",
+       "evidence": "by::zt IL_111D-IL_11AF (num) IL_11B1-IL_11C3 (num > 0, main hit, setting) IL_11D8 IL_11DD (radius 3, squared) IL_1216-IL_1222 (the target) IL_1259-IL_126C (zn on the others)"}
+    ],
+    "delivery": [
+      {"term": "singleTarget", "scope": "personal", "op": "rule", "il": {"read": "cl::bmo IL_0001"}, "loads": "cl::targetEnemy", "evidence": "cl::bmo IL_0001-IL_001D (targetEnemy)", "status": "verified",
+       "formula": "every attack hits targetEnemy only; area damage comes from splash and skills"},
+      {"term": "attackTimer", "scope": "personal", "op": "interval", "il": {"read": "cl::Update IL_0DBA", "op": "cl::Update IL_0DC0"}, "loads": "cl::hhe", "says": [{"text": "hhe = 0 after a frame that fired", "il": "cl::Update IL_0E40", "value": 0}], "status": "verified",
+       "formula": "hhe += adjDeltaTime; while hhe >= 1 / attSpeed: fire; hhe = 0 after a frame that fired (left-over time is dropped)",
+       "evidence": "cl::Update IL_0DBA-IL_0DC1 (hhe += adjDeltaTime) IL_0DCA-IL_0DDA (hhe -= hhd, hhd = 1 / attSpeed) IL_0E29 (cl::bmo: one shot) IL_0E2F-IL_0E3A (while hhe >= hhd) IL_0E3C-IL_0E45 (hhe = 0 after a frame that fired)"},
+      {"term": "retarget", "scope": "personal", "op": "rule", "il": {"read": "cl::Update IL_0C48"}, "loads": "cl::hhf", "says": [{"text": "every gameSpeedEffect game seconds", "il": "cl::Update IL_0C5F", "loads": "cf::gameSpeedEffect"}], "status": "verified",
+       "formula": "a hero picks a target (cl::bmg) when it has none, when the target is dead or not spawned yet, when it leaves range, or every gameSpeedEffect game seconds (goals-waves.json enemy.gameSpeedEffect)",
+       "evidence": "cl::Update IL_0C48-IL_0CAA (hhf += adjDeltaTime; hhf >= gameSpeedEffect, no target, a dead or unspawned target: cl::bmg) IL_0DE6-IL_0DEE (cl::bml before each shot, else cl::bmg)"},
+      {"term": "overkill", "scope": "enemy", "op": "rule", "il": {"read": "by::zt IL_12F1"}, "loads": "by::currHp", "status": "verified",
+       "formula": "a hit on an enemy at 0 HP, or not spawned yet, does nothing: damage past the kill is lost",
+       "evidence": "by::zt IL_12E2-IL_1310 (hit <= 0, currHp <= 0 or delaySpawnTimer > 0: return)"}
+    ],
+    "team": [
+      {"term": "range", "scope": "personal", "op": "rule", "il": {"read": "cl::bmk IL_0057"}, "loads": "cl::range", "source": "styles.json rangeRule.inRange", "evidence": "cl::bmk IL_002B-IL_0066", "status": "verified",
+       "formula": "cl::bkw, styles.json rangeRule; an enemy is in range when its XZ distance to the hero is <= range (cl::bmk)"}
+    ],
+    "clearTest": {
+      "formula": "0.1 × teamDps ≥ baseEnemyHp of the wave: the offline waves stop when the wave HP is above 0.1 × teamDps (strictly); the game uses it for offline progress, and it has no boss-wave factor",
+      "bossWaveDpsPerHp": 10,
+      "baseEnemyHp": {
+        "source": "upgrade-model.json formulas.enemyHp",
+        "rule": "baseEnemyHp(w) is bt.baseEnemyHp_big, the wave HP of upgrade-model.json formulas.enemyHp: cf::bbd carries the HP of the wave in a local (cf::bbd IL_0247 reads it once, cf::bbd IL_0F90-IL_0FAE advances it per wave) and compares it",
+        "evidence": "cf::bbd IL_0247 (bt.baseEnemyHp_big, read once before the wave loop)"
+      },
+      "terms": [
+        {"term": "teamDps", "scope": "team", "op": "sum", "il": {"read": "bt::yp IL_01F7", "scope": "bt::yp IL_01DC", "op": "bt::yp IL_01FC"}, "calls": "cl::bkq", "evidence": "bt::yp IL_01D7-IL_020A", "status": "verified",
+         "formula": "Σ cl::bkq over cq.listActiveHeroes (BigDouble)"},
+        {"term": "clearFactor", "scope": "team", "op": "mul", "value": 0.1, "il": {"k": "bt::yp IL_021E", "scope": "bt::yp IL_01DC", "op": "bt::yp IL_0228", "passes": "bt::yp IL_0272"}, "evidence": "bt::yp IL_021C-IL_022D IL_0272", "status": "verified",
+         "formula": "teamDps × 0.1 (float32 0.1 into BigDouble::cfp), handed to cf::bbd as its third argument (bt::yp IL_0272)"},
+        {"term": "firstWave", "scope": "enemy", "op": "rule", "status": "modelChoice", "formula": "the test is asked of the reference wave itself; the game's first offline wave is completed without it",
+         "reason": "cf::bbd completes the first offline wave without the test (the HP is compared after a wave is completed, at cf::bbd IL_0FFB-IL_1011, and the loop starts at cf::bbd IL_0256 before any comparison); the model asks the test of the wave the team has to farm, so it never counts that free wave",
+         "evidence": "cf::bbd IL_0251 (jump to the loop test) IL_0256 (the first wave) IL_0FFB-IL_1011 (the HP test after it)"},
+        {"term": "zeroDps", "scope": "team", "op": "rule", "status": "modelChoice", "formula": "a team with 0 DPS does not pass the test",
+         "reason": "cf::bbd stops the offline waves only when the wave HP is above 0.1 × teamDps and 0.1 × teamDps is above 0 (cf::bbd IL_1005-IL_1011): with 0 DPS the game goes on through the waves without killing anything. The model counts such a team as not passing, or teams that yield nothing would rank among the ones that pass",
+         "evidence": "cf::bbd IL_0FFB-IL_1003 (wave HP above 0.1 × teamDps) IL_1005-IL_1011 (and 0.1 × teamDps above 0, else go on)"},
+        {"term": "compare", "scope": "enemy", "op": "gate", "compare": ">", "il": {"read": "cf::bbd IL_0FFE", "op": "cf::bbd IL_1003", "scope": "cf::bbd IL_0247"}, "calls": "BreakInfinity.BigDouble::cgd", "status": "verified",
+         "formula": "BigDouble::cgd(waveHp, 0.1 × teamDps): strictly greater stops the offline waves; the wave clears when its HP is not above 0.1 × teamDps",
+         "evidence": "cf::bbd IL_0FFB-IL_1003; BigDouble::cgd compares mantissas with > when the exponents are equal"}
+      ]
+    },
+    "modelChoices": [
+      {"term": "laneCoverage", "scope": "personal", "op": "mul", "il": "by::bai IL_0007", "status": "modelChoice",
+       "formula": "κ_i = min(1, t_i / t_ref), t_i = seconds an enemy spends in hero i's range = covered path length / walk speed, from src/data/map-data.json and cl::bkw",
+       "reason": "The code has the range, the paths and the speeds, but no single team damage number; how time in range weights a hero's DPS is a modelling choice.",
+       "evidence": "by::bai IL_0007 (walk speed 3) cl::bmk IL_002B-IL_0066 (range test)"},
+      {"term": "shieldAtUnknownWave", "scope": "enemy", "op": "expect", "il": "cl::bmo IL_0038", "status": "modelChoice",
+       "formula": "with an account at its current 50-wave block: the save's pair (strongDmgType, weakDmgType); when the block of the reference wave is another one: the average of the shield factor over the 6 ordered (strong, weak) pairs, the long-run distribution of shieldRotation",
+       "reason": "The distribution of the pairs is verified (shieldRotation); for a block the save does not show, which pair comes is a random roll, and using its average is the choice made here.",
+       "evidence": "cl::bmo IL_0038-IL_00AA; cf::bbd IL_0525-IL_15BA (the roll)"},
+      {"term": "pushMetric", "scope": "team", "op": "sum", "il": "bt::yp IL_01F7", "status": "modelChoice",
+       "formula": "D_push = Σ_i bjs_i × shield_i × (bkm_i on boss waves) × κ_i; the clear test above stays the game's own baseline",
+       "reason": "The offline test ignores range, shields and boss multipliers; adding them into one push number is a modelling choice on top of the verified parts.",
+       "evidence": "bt::yp IL_01F7 (Σ bkq) cl::bmo IL_00B6 (blo)"}
+    ]
+  },
+  "gold": {
+    "formula": "G = cfc(cfc(bbh(w) × killGold × enemyFactor × tags) × superUltra × automation), paid on every kill",
+    "gate": {"term": "noWaveGate", "scope": "enemy", "op": "gate", "newWaveOnly": false, "il": {"killBranch": "by::zt IL_1C41", "goldCall": "by::zt IL_343B", "op": "by::zt IL_1C46", "scope": "by::zt IL_1C36"}, "status": "verified",
+     "formula": "every kill pays gold, also on waves replayed after a defeat",
+     "evidence": "by::zt IL_1C36-IL_1C46 (currHp <= 0: the kill branch) IL_343B (by::baa(killer, true)); nothing between them reads the run's highest wave"},
+    "perKill": [
+      {"term": "waveGold", "scope": "enemy", "op": "base", "il": {"read": "by::baa IL_0005", "set": "cf::bbd IL_23A8", "op": "by::baa IL_000A"}, "loads": "cf::baseGoldDrop", "says": [{"text": "at least 1", "il": "cf::bbh IL_0E60", "calls": "BreakInfinity.BigDouble::cgb"}, {"text": "w ×", "il": "cf::bbh IL_0001", "calls": "BreakInfinity.BigDouble::cfn"}], "status": "verified",
+       "formula": "cf::bbh(w) = w × team aggregates × account levels × map terms, rounded by BigDouble::cfc, at least 1; linear in the wave",
+       "evidence": "by::baa IL_0005 (cf.baseGoldDrop) cf::bbd IL_2399-IL_23A8 (baseGoldDrop = bbh(onWaveNum) at each wave advance) cf::bbh IL_0000 (w) IL_0E53 (cfc) IL_0E5A-IL_0E6D (at least 1)"},
+      {"term": "teamGold", "scope": "team", "op": "mul", "il": {"read": "cf::bbh IL_000D", "op": "cf::bbh IL_0017"}, "loads": "cq::milestoneKillGoldAll", "source": "aggregation.json effects.killGold_global", "ownIl": ["cf::bbh IL_0017"], "status": "verified",
+       "formula": "bbh × milestoneKillGoldAll × rankKillGoldAll × ascGoldProgressiveAll × synergyKillGoldAll × combatStyleKillGoldAll",
+       "evidence": "cf::bbh IL_000D IL_0023 IL_0039 IL_004F IL_0065"},
+      {"term": "accountGold", "scope": "account", "op": "mul", "il": {"read": "cf::bbh IL_00C2", "op": "cf::bbh IL_00D4"}, "loads": "bt::researchKillGold1", "source": "upgrade-model.json effects.gold", "ownIl": ["cf::bbh IL_00C2", "cf::bbh IL_00D4"], "evidence": "cf::bbh IL_0075-IL_0CE7", "status": "verified",
+       "formula": "bbh × the account gold terms: goals-account-gold.json (cf::bbh entries; research, prestige, tech and the other cells come from upgrade-model.json)"},
+      {"term": "automationGold", "scope": "account", "op": "mul", "il": {"read": "cf::bbh IL_0CF0", "op": "cf::bbh IL_0CFA"}, "loads": "cf::autoIdleGoldAmount", "says": [{"text": "in bbh", "il": "cf::bbh IL_0CF0", "loads": "cf::autoIdleGoldAmount"}, {"text": "again per kill", "il": "by::zt IL_35E3", "loads": "cf::autoIdleGoldAmount"}], "status": "verified",
+       "formula": "with automation on: × autoIdleGoldAmount in bbh and again per kill, so × autoIdleGoldAmount²",
+       "evidence": "cf::bbh IL_0CF0; by::zt IL_35D9-IL_35F2"},
+      {"term": "killGold", "scope": "personal", "op": "mul", "il": {"read": "by::baa IL_0016", "op": "by::baa IL_0020"}, "loads": "cl::killGold", "source": "aggregation.json effects.killGold_personal", "ownIl": ["by::baa IL_0016", "by::baa IL_0020"], "says": [{"text": "1 without a killer", "il": "by::baa IL_0012", "op": "brfalse"}], "status": "verified",
+       "formula": "× killGold of the killer = cl::bly (double) = milestoneKillGoldSolo × (1 + 0.1 × rankKillGold) × 5^ascGoldMult × synergyKillGoldSolo × style × (1 + 0.01 × ci::bjo(killGold)); 1 without a killer",
+       "evidence": "by::baa IL_000B-IL_0025 (only when a killer is set) cl::bly IL_0000-IL_01AF"},
+      {"term": "rankKillGold", "scope": "personal", "op": "mul", "value": 0.1, "formula": "× (1 + 0.1 × rankKillGold)", "il": {"read": "cl::bly IL_0025", "k": "cl::bly IL_002B", "op": "cl::bly IL_0033"}, "loads": "cp::rankKillGold", "source": "hero-attributes.json rankAttributes.rankKillGold", "ownIl": ["cl::bly IL_0033"], "evidence": "cl::bly IL_0025 IL_002B", "status": "verified"},
+      {"term": "ascGoldMult", "scope": "personal", "op": "pow", "value": 5, "formula": "× 5^ascGoldMult", "il": {"read": "cl::bly IL_004A", "k": "cl::bly IL_0036", "op": "cl::bly IL_0050"}, "loads": "cp::ascGoldMult", "source": "hero-attributes.json ascension.ascGoldMult", "ownIl": ["cl::bly IL_0050"], "evidence": "cl::bly IL_0036 IL_004A IL_0050", "status": "verified"},
+      {"term": "styleGold", "scope": "personal", "op": "mul", "il": {"read": "cl::bly IL_0067", "op": "cl::bly IL_0079"}, "loads": "cp::combatStyle", "source": "styles.json personalEffects.killGold", "ownIl": ["cl::bly IL_0067"], "evidence": "cl::bly IL_0062-IL_018C", "status": "verified",
+       "formula": "× the killGold factor of the killer style (styles.json personal effect killGold)"},
+      {"term": "placementGold", "scope": "personal", "op": "mul", "value": 0.01, "formula": "× (1 + 0.01 × ci::bjo(killGold, slot))", "il": {"k": "cl::bly IL_01A5", "read": "cl::bly IL_019F", "scope": "cl::bly IL_019A", "op": "cl::bly IL_01AD"}, "calls": "ci::bjo", "evidence": "cl::bly IL_018E-IL_01AD", "status": "verified"},
+      {"term": "bossGold", "scope": "personal", "op": "mul", "value": 10, "il": {"k": "ci::bga IL_0000", "op": "by::baa IL_0041", "scope": "ci::bga IL_0029"}, "says": [{"text": "enemyClass boss", "il": "by::baa IL_0032", "value": 1}], "status": "verified",
+       "formula": "enemyClass boss: × ci::bga(killer) = 10 × (1 + 0.1 × rankBossGold from rank 1000) × synergyBossGoldSolo × style × synergyBossGoldAll × account (goals-account-gold.json, ci::bga entries)",
+       "evidence": "by::baa IL_002D-IL_0046 ci::bga IL_0000 (10)"},
+      {"term": "mimicGold", "scope": "enemy", "op": "mul", "value": 3, "il": {"k": "ci::bii IL_0000", "scope": "by::baa IL_0070", "op": "by::baa IL_0082"}, "says": [{"text": "golden boss", "il": "by::baa IL_0070", "loads": "by::isGoldenVariant"}], "status": "verified",
+       "formula": "golden boss (Mimic Chest): × ci::bii = 3 × (1 + 0.1 researchMimicGold) × (1 + 0.1 prestigeMimicGold) × 1.1 with the icon",
+       "evidence": "by::baa IL_0070-IL_0087 ci::bii IL_0000 (3)"},
+      {"term": "hoarderGold", "scope": "personal", "op": "mul", "value": 50, "il": {"k": "ci::bgd IL_0000", "op": "by::baa IL_009F", "scope": "ci::bgd IL_0029"}, "says": [{"text": "gold boss", "il": "by::baa IL_0090", "value": 2}], "status": "verified",
+       "formula": "gold boss: × ci::bgd(killer) = 50 × (1 + 0.1 × rankHoarderGold) × milestoneGoblinHoarderGoldAll × account × 1.5 bgChalKillGoblins × wave perk",
+       "evidence": "by::baa IL_008B-IL_00A4 ci::bgd IL_0000 (50)"},
+      {"term": "goldenHoarder", "scope": "enemy", "op": "mul", "value": 100, "formula": "golden gold boss: × 100", "il": {"k": "by::baa IL_00D6", "op": "by::baa IL_00E0", "scope": "by::baa IL_00CE"}, "evidence": "by::baa IL_00CE-IL_00E5", "status": "verified"},
+      {"term": "automationBoss", "scope": "enemy", "op": "mul", "value": 0.01, "il": {"k": "by::baa IL_005D", "scope": "by::baa IL_0048", "op": "by::baa IL_0069"}, "evidence": "by::baa IL_0048-IL_006E IL_00A6-IL_00CC", "status": "verified",
+       "formula": "a boss spawned by automation (by.fromAutomation): × (1 + 0.01 × autoBossBonus); a gold boss: × (1 + 0.01 × autoGoblinBonus)"},
+      {"term": "hunterMark", "scope": "enemy", "op": "mul", "il": {"read": "by::baa IL_00E7", "op": "by::baa IL_00FF"}, "loads": "by::hunterSkillGoldAmt", "source": "skills-economy.json skills.hunter.effect", "ownIl": ["by::baa IL_00FF"], "evidence": "by::baa IL_00E7-IL_0104", "status": "verified",
+       "formula": "× hunterSkillGoldAmt on a marked enemy, whoever kills it"},
+      {"term": "rogueAura", "scope": "enemy", "op": "mul", "il": {"read": "by::baa IL_0106", "op": "by::baa IL_011E"}, "loads": "by::rogueSkillGoldAmt", "source": "skills-economy.json skills.rogue.effect", "ownIl": ["by::baa IL_011E"], "evidence": "by::baa IL_0106-IL_0123", "status": "verified",
+       "formula": "× rogueSkillGoldAmt (the aura, read at death), whoever kills"},
+      {"term": "rogueMastery", "scope": "enemy", "op": "mul", "il": {"read": "by::baa IL_0125", "op": "by::baa IL_0143"}, "loads": "by::hee", "source": "skill-mastery.json mastery.rogue", "ownIl": ["by::baa IL_0143"], "evidence": "by::baa IL_0125-IL_0148", "status": "verified",
+       "formula": "× (1 + hee): rogue mastery, whoever kills"},
+      {"term": "zuRounding", "scope": "enemy", "op": "round", "il": {"read": "by::baa IL_014A", "scope": "by::baa IL_0138", "op": "by::baa IL_014A"}, "calls": "BreakInfinity.BigDouble::cfc", "evidence": "by::baa IL_0149-IL_014F", "status": "verified",
+       "formula": "BigDouble::cfc: Math.Round half to even below 1e17"}
+    ],
+    "procs": [
+      {"term": "superGoldChance", "scope": "team", "op": "chance", "il": {"read": "by::zt IL_3456", "scope": "ci::bew IL_0008", "op": "by::zt IL_344E"}, "calls": "ci::bew", "source": "aggregation.json effects.goldSuperChance_global", "ownIl": ["by::zt IL_3456", "by::zt IL_344E"], "says": [{"text": "Random.Range(0, 100) < chance", "il": "by::zt IL_345B", "op": "bge"}], "status": "verified",
+       "formula": "p = ci::bew(killer, enemy)/100, roll Random.Range(0, 100) < chance: milestone and synergy SuperGoldChanceAll + account (goals-account-gold.json) + map + the killer goldSuperChance (cl::blz) + sovereign tag",
+       "evidence": "by::zt IL_344B-IL_345B ci::bew IL_0008 IL_0015"},
+      {"term": "killerSuperGoldChance", "scope": "personal", "op": "add", "il": {"read": "ci::bew IL_00F5", "op": "ci::bew IL_00FA"}, "loads": "cl::goldSuperChance", "source": "styles.json personalEffects.superGoldChance", "ownIl": ["ci::bew IL_00F5", "ci::bew IL_00FA"], "evidence": "ci::bew IL_00F5", "status": "verified",
+       "formula": "+ goldSuperChance of the killer instance (set from cl::blz)"},
+      {"term": "sovereignChance", "scope": "enemy", "op": "add", "il": {"read": "ci::bew IL_0114", "op": "ci::bew IL_011E"}, "loads": "by::sovereignSkillSuperGoldChance", "source": "skills-economy.json skills.sovereign.effect", "ownIl": ["ci::bew IL_011E"], "evidence": "ci::bew IL_0106-IL_011E", "status": "verified",
+       "formula": "+ round(sovereignSkillSuperGoldChance) of an enemy in a sovereign aura"},
+      {"term": "superGoldAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bex IL_0000", "op": "by::zt IL_346F", "scope": "ci::bex IL_0010"}, "status": "verified",
+       "formula": "× ci::bex = 3 × team × account × map × the killer goldSuperAmount × sovereign × overflow (double)",
+       "evidence": "by::zt IL_3460-IL_3474 ci::bex IL_0000 (3) IL_018D (killer goldSuperAmount)"},
+      {"term": "sovereignAmount", "scope": "enemy", "op": "mul", "il": {"read": "ci::bex IL_01AC", "op": "ci::bex IL_01B2"}, "loads": "by::sovereignSkillSuperGoldAmt", "source": "skills-economy.json skills.sovereign.effect", "ownIl": ["ci::bex IL_01B2"], "evidence": "ci::bex IL_019E-IL_01B1", "status": "verified",
+       "formula": "× sovereignSkillSuperGoldAmt of an enemy in a sovereign aura"},
+      {"term": "ultraGoldChance", "scope": "team", "op": "chance", "il": {"read": "by::zt IL_34A8", "scope": "ci::bey IL_0008", "op": "by::zt IL_34A1"}, "calls": "ci::bey", "evidence": "by::zt IL_349E-IL_34AD ci::bey IL_00C9", "status": "verified",
+       "formula": "after a super proc: p = ci::bey(killer)/100, the killer goldUltraChance included"},
+      {"term": "ultraGoldAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bez IL_0000", "op": "by::zt IL_34C0", "scope": "ci::bez IL_0010"}, "status": "verified",
+       "formula": "× ci::bez = 3 × team × account × the killer goldUltraAmount × overflow, then × (1 + hec) with sovereign mastery",
+       "evidence": "by::zt IL_34B2-IL_34EF ci::bez IL_0000 (3) IL_0125"},
+      {"term": "sovereignMastery", "scope": "enemy", "op": "mul", "il": {"read": "by::zt IL_34CB", "op": "by::zt IL_34EA"}, "loads": "by::hec", "source": "skill-mastery.json mastery.sovereign", "ownIl": ["by::zt IL_34CB", "by::zt IL_34EA"], "evidence": "by::zt IL_34CB-IL_34EF", "status": "verified",
+       "formula": "after an ultra proc: × (1 + hec), sovereign mastery"},
+      {"term": "divineGoldChance", "scope": "team", "op": "chance", "il": {"read": "by::zt IL_3573", "scope": "ci::bfa IL_0006", "op": "by::zt IL_356C"}, "calls": "ci::bfa", "says": [{"text": "Random.Range(0, 100) < chance", "il": "by::zt IL_3578", "op": "bge"}], "status": "verified",
+       "formula": "after an ultra proc: p = ci::bfa(killer)/100, roll Random.Range(0, 100) < chance: milestone DivineGoldChanceAll + techDivineGoldChance (goals-account-gold.json); the killer is not read",
+       "evidence": "by::zt IL_3569-IL_3578 ci::bfa IL_0000-IL_0017"},
+      {"term": "divineGoldAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfb IL_0000", "op": "by::zt IL_3588", "scope": "ci::bfb IL_0010"}, "status": "verified",
+       "formula": "× ci::bfb = 3 × milestone DivineGoldAmountAll × account (goals-account-gold.json) × overflow (double)",
+       "evidence": "by::zt IL_357A-IL_358D ci::bfb IL_0000 (3)"},
+      {"term": "chanceOverflow", "scope": "team", "op": "mul", "value": 0.05, "il": {"k": "ci::bex IL_01CF", "scope": "ci::bex IL_0010", "op": "ci::bex IL_01D7"}, "says": [{"text": "above 100", "il": "ci::bex IL_01BE", "value": 100}], "status": "verified",
+       "formula": "every proc amount × (1 + 0.05 × (chance − 100)) when its chance is above 100 (gold, exp, energy alike)",
+       "evidence": "ci::bex IL_01B7-IL_01D5 ci::bez IL_014B-IL_0169 ci::bfg IL_0157-IL_0175 ci::bfi IL_00EE-IL_010C ci::bfm IL_012F-IL_014D ci::bfo IL_00F3-IL_0111 ci::bfb IL_0056-IL_0071 ci::bfk IL_0034-IL_0051 ci::bfq IL_0033-IL_0050"},
+      {"term": "finalRounding", "scope": "enemy", "op": "round", "formula": "BigDouble::cfc of the paid gold", "il": {"read": "by::zt IL_3664", "scope": "by::zt IL_35F5", "op": "by::zt IL_3664"}, "calls": "BreakInfinity.BigDouble::cfc", "evidence": "by::zt IL_3662-IL_3669", "status": "verified"}
+    ]
+  },
+  "energy": {
+    "formula": "per new wave: E = round(Σ over the new waves of (bfw(true) + arbalest mastery energy) × superUltra); per kill: mimic and power mage energy, arbalest and captain tags",
+    "gate": {"term": "newWaveGate", "scope": "enemy", "op": "gate", "newWaveOnly": true, "il": {"read": "cf::bbd IL_0271", "sum": "cf::bbd IL_03A0", "op": "cf::bbd IL_0276"}, "loads": "bt::statCurrRunHighestWave", "status": "verified",
+     "formula": "cf::bbd adds bfw(true) to the wave payout only when onWaveNum > statCurrRunHighestWave; boss rush adds one per wave it passes; offline progress (cf::bbd(true)) pays none here",
+     "evidence": "cf::bbd IL_0271 IL_0276 (onWaveNum <= highest skips) IL_0396-IL_03A1 (sum += bfw unless offline) IL_1A38-IL_1A57 (payout)"},
+    "perWave": [
+      {"term": "flatIncome", "scope": "team", "op": "add", "value": 1, "il": {"k": "ci::bfw IL_0000", "op": "ci::bfw IL_000D", "scope": "ci::bfw IL_0008"}, "status": "verified",
+       "formula": "bfw = 1 + rankEnergyIncomeAll + milestoneEnergyIncomeAll + synergyEnergyIncomeAll + combatStyleEnergyIncomeAll + account flats (goals-account-energy.json) + map6_energyIncome + Astral energy group + wave perk (int)",
+       "evidence": "ci::bfw IL_0000 (1) IL_0008 IL_0015 IL_0022 IL_002F"},
+      {"term": "teamIncome", "scope": "team", "op": "add", "il": {"read": "ci::bfw IL_0015", "op": "ci::bfw IL_001A"}, "loads": "cq::milestoneEnergyIncomeAll", "source": "aggregation.json effects.energyIncome_global", "ownIl": ["ci::bfw IL_001A"], "status": "verified",
+       "formula": "+ rankEnergyIncomeAll + milestoneEnergyIncomeAll + synergyEnergyIncomeAll + combatStyleEnergyIncomeAll",
+       "evidence": "ci::bfw IL_0008 IL_0015 IL_0022 IL_002F"},
+      {"term": "incomePct", "scope": "team", "op": "mul", "il": {"read": "ci::bfw IL_0359", "op": "ci::bfw IL_035E"}, "loads": "cq::combatStyleEnergyIncomePctAll", "source": "styles.json aggregateFields.combatStyleEnergyIncomePctAll", "ownIl": ["ci::bfw IL_0359", "ci::bfw IL_035E"], "says": [{"text": "× 0.25 under the Astral damage group", "il": "ci::bfw IL_040A", "value": 0.25}], "status": "verified",
+       "formula": "× combatStyleEnergyIncomePctAll × ascEnergyIncomePctAll × icons and challenges × automation, × 0.25 under the Astral damage group; then ci::bby (half up)",
+       "evidence": "ci::bfw IL_0350-IL_036C IL_03E9 IL_040A IL_0436"},
+      {"term": "arbalestMastery", "scope": "personal", "op": "add", "il": {"read": "cf::bbd IL_007A", "op": "cf::bbd IL_0092"}, "loads": "cf::arbalestMasteryEnergy", "source": "skill-mastery.json mastery.arbalest", "ownIl": ["cf::bbd IL_007A", "cf::bbd IL_0092"], "evidence": "cf::bbd IL_007A-IL_00AA", "status": "verified",
+       "formula": "+ cf.arbalestMasteryEnergy (gathered by arbalest casts), added before the procs and reset"},
+      {"term": "superEnergy", "scope": "team", "op": "chance", "il": {"read": "cf::bbd IL_1A7F", "scope": "ci::bfl IL_0008", "op": "cf::bbd IL_1A79"}, "calls": "ci::bfl", "source": "aggregation.json effects.energySuperChance_global", "ownIl": ["cf::bbd IL_1A7F", "cf::bbd IL_1A79"], "status": "verified",
+       "formula": "p = ci::bfl(true)/100: rank, milestone and synergy SuperEnergyChanceAll + account (goals-account-energy.json) + Sunny Farm and Astral perks; no killer term",
+       "evidence": "cf::bbd IL_1A76-IL_1A84 ci::bfl IL_0008 IL_0015 IL_0022"},
+      {"term": "superEnergyAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfm IL_0000", "op": "cf::bbd IL_1A95", "scope": "ci::bfm IL_000C"}, "status": "verified",
+       "formula": "× ci::bfm = 3 × team × account × map × overflow",
+       "evidence": "cf::bbd IL_1A8C-IL_1A96 ci::bfm IL_0000 (3)"},
+      {"term": "ultraEnergy", "scope": "team", "op": "chance", "il": {"read": "cf::bbd IL_1ADA", "scope": "ci::bfn IL_0008", "op": "cf::bbd IL_1AD4"}, "calls": "ci::bfn", "evidence": "cf::bbd IL_1AD1-IL_1ADF", "status": "verified",
+       "formula": "after a super proc: p = ci::bfn(true)/100"},
+      {"term": "ultraEnergyAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfo IL_0000", "op": "cf::bbd IL_1AF0", "scope": "ci::bfo IL_000C"}, "status": "verified",
+       "formula": "× ci::bfo = 3 × team × account × Astral × overflow",
+       "evidence": "cf::bbd IL_1AE7-IL_1AF1 ci::bfo IL_0000 (3)"},
+      {"term": "divineEnergy", "scope": "team", "op": "chance", "il": {"read": "cf::bbd IL_1B35", "scope": "ci::bfp IL_0006", "op": "cf::bbd IL_1B2F"}, "calls": "ci::bfp", "says": [{"text": "Random.Range(0, 100) < chance", "il": "cf::bbd IL_1B3A", "op": "bge"}], "evidence": "cf::bbd IL_1B2C-IL_1B3A ci::bfp IL_0000-IL_0022", "status": "verified",
+       "formula": "after an ultra proc: p = ci::bfp(true)/100, roll Random.Range(0, 100) < chance: milestone DivineEnergyChanceAll + ultimusDivineEnergyChance + masteryDivineEnergyChance (goals-account-energy.json)"},
+      {"term": "divineEnergyAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfq IL_0000", "op": "cf::bbd IL_1B48", "scope": "ci::bfq IL_000C"}, "status": "verified",
+       "formula": "× ci::bfq = 3 × milestone DivineEnergyAmountAll × account (goals-account-energy.json) × overflow",
+       "evidence": "cf::bbd IL_1B3F-IL_1B49 ci::bfq IL_0000 (3)"},
+      {"term": "waveRounding", "scope": "team", "op": "round", "il": {"read": "cf::bbd IL_1B9C", "scope": "ci::bfw IL_0008", "op": "cf::bbd IL_1B9C"}, "calls": "System.Math::Round", "evidence": "cf::bbd IL_1B9A-IL_1BA1", "status": "verified",
+       "formula": "System.Math.Round (half to even) of the wave payout"}
+    ],
+    "perKill": [
+      {"term": "arbalestTag", "scope": "enemy", "op": "add", "newWaveOnly": false, "il": {"read": "by::zt IL_37C0", "site": "by::zt IL_37C0", "op": "by::zt IL_37C5"}, "loads": "by::arbalestSkillEnergyAmt", "source": "skills-economy.json skills.arbalest.effect", "ownIl": ["by::zt IL_37C5"], "evidence": "by::zt IL_37BD-IL_37D1", "status": "verified",
+       "formula": "+ arbalestSkillEnergyAmt on a kill of a tagged enemy, whoever kills"},
+      {"term": "captainAura", "scope": "enemy", "op": "add", "newWaveOnly": false, "il": {"read": "by::zt IL_37D6", "site": "by::zt IL_37D6", "op": "by::zt IL_37DB"}, "loads": "by::captainSkillEnergyAmt", "source": "skills-economy.json skills.captain.effect", "ownIl": ["by::zt IL_37DB"], "evidence": "by::zt IL_37D3-IL_37E7", "status": "verified",
+       "formula": "+ captainSkillEnergyAmt on a kill in a captain aura, whoever kills"},
+      {"term": "mimicEnergy", "scope": "enemy", "op": "add", "value": 15, "newWaveOnly": false, "il": {"k": "ci::bik IL_0000", "site": "by::zt IL_3804", "scope": "by::zt IL_37EA", "op": "by::zt IL_380B"}, "says": [{"text": "golden boss", "il": "by::zt IL_37EA", "loads": "by::isGoldenVariant"}], "status": "verified",
+       "formula": "golden boss: + (float)bfw(true) × ci::bik(false); bik = 15 × (1 + 0.1 tourn, ticket, ultimus, mastery MimicEnergy) × 1.1 icon × avgEnergySuperUltraBonus",
+       "evidence": "by::zt IL_37EA-IL_380C ci::bik IL_0000 (15) IL_0082-IL_008B (avgEnergySuperUltraBonus)"},
+      {"term": "powerMage", "scope": "personal", "op": "add", "value": 50, "newWaveOnly": false, "il": {"k": "ci::bgh IL_0000", "site": "by::zt IL_3887", "op": "by::zt IL_38EB", "scope": "ci::bgh IL_0029"}, "says": [{"text": "energy boss", "il": "by::zt IL_387B", "value": 3}], "status": "verified",
+       "formula": "energy boss: + (float)bfw(true) × ci::bgh(killer, false); bgh = Mathf.Round(50 × (1 + 0.1 × rankProducerEnergy from its rank gate) × milestonePowerMageEnergyAll × synergyProducerEnergyAll × account × 1.5 bgChal × wave perk × avgEnergySuperUltraBonus); no new-wave gate",
+       "evidence": "by::zt IL_3876-IL_388E ci::bgh IL_0000 (50) IL_0033 IL_0048 IL_0055 IL_0142 IL_014A"},
+      {"term": "rankProducerEnergy", "scope": "personal", "op": "mul", "value": 0.1, "il": {"read": "ci::bgh IL_0033", "k": "ci::bgh IL_0039", "op": "ci::bgh IL_0040"}, "loads": "cp::rankProducerEnergy", "source": "hero-attributes.json rankAttributes.rankProducerEnergy", "ownIl": ["ci::bgh IL_0040"], "evidence": "ci::bgh IL_001B IL_0033 IL_0039", "status": "verified",
+       "formula": "× (1 + 0.1 × rankProducerEnergy of the killer)"},
+      {"term": "teamPowerMage", "scope": "team", "op": "mul", "il": {"read": "ci::bgh IL_0048", "op": "ci::bgh IL_004D"}, "loads": "cq::milestonePowerMageEnergyAll", "source": "aggregation.json effects.powerMageEnergy_global", "ownIl": ["ci::bgh IL_004D"], "evidence": "ci::bgh IL_0048 IL_0055", "status": "verified",
+       "formula": "× milestonePowerMageEnergyAll × synergyProducerEnergyAll"},
+      {"term": "goldenPowerMage", "scope": "enemy", "op": "mul", "value": 10, "formula": "golden power mage: × 10", "il": {"k": "by::zt IL_38BC", "op": "by::zt IL_38C5", "scope": "by::zt IL_38B3"}, "evidence": "by::zt IL_38B3-IL_38C6", "status": "verified"},
+      {"term": "automationPowerMage", "scope": "enemy", "op": "mul", "value": 0.01, "il": {"k": "by::zt IL_38A7", "scope": "by::zt IL_3891", "op": "by::zt IL_38AF"}, "evidence": "by::zt IL_3891-IL_38B0", "status": "verified",
+       "formula": "a power mage spawned by automation (by.fromAutomation): × (1 + 0.01 × autoProducerBonus)"},
+      {"term": "captainMastery", "scope": "enemy", "op": "mul", "il": {"read": "by::zt IL_38C9", "op": "by::zt IL_38E4"}, "loads": "by::hef", "source": "skill-mastery.json mastery.captain", "ownIl": ["by::zt IL_38E4"], "evidence": "by::zt IL_38C9-IL_38E5", "status": "verified",
+       "formula": "× (1 + hef): captain mastery on power mage kills"},
+      {"term": "avgEnergySuperUltraBonus", "scope": "team", "op": "expect", "value": 0.01, "il": {"k": "ci::bfx IL_0007", "scope": "ci::bik IL_008B", "op": "ci::bfx IL_0088"}, "says": [{"text": "max(1, ", "il": "ci::bfx IL_00B0", "calls": "System.Math::Max"}, {"text": "cf.avgEnergySuperUltraBonus = ci::bfx", "il": "cf::bba IL_0283", "calls": "ci::bfx"}], "status": "verified",
+       "formula": "cf.avgEnergySuperUltraBonus = ci::bfx = max(1, s(1 − u)·S + s·u(1 − d)·S·U + s·u·d·S·U·D), S, U, D = ci::bfm, ci::bfo, ci::bfq; s, u, d = min(1, 0.01 × ci::bfl, ci::bfn, ci::bfp): it leaves out the no-proc term (1 − s), so it is not the expected multiplier; mimic and power mage energy get it instead of a roll",
+       "evidence": "ci::bfx IL_0001-IL_00B5 cf::bba IL_0283 IL_0288 (stored)"},
+      {"term": "killRounding", "scope": "enemy", "op": "round", "il": {"read": "by::zt IL_3909", "scope": "by::zt IL_3876", "op": "by::zt IL_3909"}, "calls": "System.Math::Round", "evidence": "by::zt IL_3907-IL_390E", "status": "verified",
+       "formula": "System.Math.Round (half to even) of the kill energy"}
+    ]
+  },
+  "exp": {
+    "formula": "per kill on a new wave: X = Math.Round(Math.Round(bfc(k) × enemyFactor × tags) × superUltra), credited to the killer's hero type; bfc(k) = Math.Round(max(1, (1 + bfd(k)) × bfe(k)))",
+    "gate": {"term": "newWaveGate", "scope": "enemy", "op": "gate", "newWaveOnly": true, "requiresKiller": true, "il": {"killer": "by::zt IL_3D24", "notTrainer": "by::zt IL_3D34", "read": "by::zt IL_3D46", "op": "by::zt IL_3D4B"}, "loads": "bt::statCurrRunHighestWave", "runHighestWave": {"resetAt": "prestige", "keptOnDefeat": true, "il": "cf::prestigeEnd IL_053A", "evidence": "cf::prestigeEnd IL_0539 IL_053A (statCurrRunHighestWave = 0); bv::zh (defeat) never stores it; cf::bbd IL_0271 IL_0282 (raised when a new wave is cleared)"}, "status": "verified",
+     "formula": "kill exp only when a hero is the killer, the enemy is not the trainer and onWaveNum > statCurrRunHighestWave",
+     "evidence": "by::zt IL_3D22-IL_3D29 (killer != null) IL_3D2F-IL_3D35 (enemyClass 4, expBoss, skips) IL_3D46 IL_3D4B (onWaveNum <= statCurrRunHighestWave skips to IL_3FAB)"},
+    "perKill": [
+      {"term": "bel", "scope": "personal", "op": "base", "value": 1, "il": {"k": "ci::bfc IL_0000", "read": "ci::bfc IL_000D", "scope": "ci::bfd IL_001F", "op": "ci::bfc IL_0009"}, "calls": "ci::bfd", "says": [{"text": "max(1, ", "il": "ci::bfc IL_0028", "op": "bge"}], "evidence": "ci::bfc IL_0000-IL_0035", "status": "verified",
+       "formula": "bfc(k) = Math.Round(max(1, (1 + bfd(k, false)) × bfe(k))) in double"},
+      {"term": "bem", "scope": "personal", "op": "base", "value": 0, "il": {"k": "ci::bfd IL_0000", "read": "ci::bfc IL_000D", "scope": "ci::bfd IL_001F", "op": "ci::bfd IL_0009"}, "calls": "ci::bfd", "status": "verified",
+       "formula": "bfd(k, false) starts at 0 (double) and adds the flat kill exp terms below",
+       "evidence": "ci::bfd IL_0000 ci::bfc IL_000A-IL_0013"},
+      {"term": "ben", "scope": "personal", "op": "base", "value": 1, "il": {"k": "ci::bfe IL_0000", "read": "ci::bfc IL_0016", "scope": "ci::bfe IL_0018", "op": "ci::bfe IL_0005"}, "calls": "ci::bfe", "status": "verified",
+       "formula": "bfe(k) starts at 1 (float32) and multiplies the terms below; no killer (k = null) keeps only the team, account and map factors",
+       "evidence": "ci::bfe IL_0000-IL_000D (killer null skips the style and slot terms) ci::bfc IL_0016-IL_001D"},
+      {"term": "rankKillExp", "scope": "personal", "op": "add", "value": 2, "formula": "bfd + 2 × rankKillExp of the killer", "il": {"read": "ci::bfd IL_001F", "k": "ci::bfd IL_0024", "op": "ci::bfd IL_0027"}, "loads": "cp::rankKillExp", "source": "hero-attributes.json rankAttributes.rankKillExp", "ownIl": ["ci::bfd IL_0027"], "evidence": "ci::bfd IL_000B-IL_0028", "status": "verified"},
+      {"term": "teamKillExp", "scope": "team", "op": "add", "il": {"read": "ci::bfd IL_0032", "op": "ci::bfd IL_0038"}, "loads": "cq::milestoneKillExpAll", "source": "aggregation.json effects.killExp_global", "ownIl": ["ci::bfd IL_0038"], "evidence": "ci::bfd IL_0032 IL_0040 IL_004E", "status": "verified",
+       "formula": "bfd + milestoneKillExpAll + rankKillExpAll + synergyKillExpAll"},
+      {"term": "accountKillExp", "scope": "account", "op": "add", "il": {"read": "ci::bfd IL_0077", "op": "ci::bfd IL_007D"}, "loads": "bt::researchKillExp", "evidence": "ci::bfd IL_0056-IL_0354", "status": "verified",
+       "formula": "bfd + the account terms of goals-account-exp.json (ci::bfd entries)"},
+      {"term": "styleExp", "scope": "personal", "op": "mul", "il": {"read": "ci::bfe IL_0018", "op": "ci::bfe IL_0026"}, "loads": "cp::combatStyle", "source": "styles.json personalEffects.killExp", "ownIl": ["ci::bfe IL_0018"], "evidence": "ci::bfe IL_0013-IL_00C0", "status": "verified",
+       "formula": "bfe × the killExp factor of the killer style (styles.json personal effect killExp), float32"},
+      {"term": "placementExp", "scope": "personal", "op": "mul", "value": 0.01, "il": {"k": "ci::bfe IL_00D9", "read": "ci::bfe IL_00D3", "scope": "ci::bfe IL_00CE", "op": "ci::bfe IL_00E0"}, "calls": "ci::bjo", "evidence": "ci::bfe IL_00C1-IL_00E1", "status": "verified",
+       "formula": "bfe × (1 + 0.01 × ci::bjo(killExpPct, slot))"},
+      {"term": "teamExpPct", "scope": "team", "op": "mul", "il": {"read": "ci::bfe IL_00E8", "op": "ci::bfe IL_00ED"}, "loads": "cq::combatStyleRankExpAll", "source": "styles.json aggregateFields.combatStyleRankExpAll", "ownIl": ["ci::bfe IL_00E8", "ci::bfe IL_00ED"], "evidence": "ci::bfe IL_00E2-IL_00FB", "status": "verified",
+       "formula": "bfe × combatStyleRankExpAll × ascRankExpPctAll"},
+      {"term": "accountExpPct", "scope": "account", "op": "mul", "il": {"read": "ci::bfe IL_0102", "op": "ci::bfe IL_0107"}, "loads": "bt::taskMasterPermExp", "evidence": "ci::bfe IL_00FC-IL_02F1", "status": "verified",
+       "formula": "bfe × the account terms of goals-account-exp.json (ci::bfe entries)"},
+      {"term": "bossExp", "scope": "personal", "op": "mul", "value": 10, "il": {"k": "ci::bgb IL_0000", "op": "by::bac IL_0018", "scope": "ci::bgb IL_0029"}, "says": [{"text": "enemyClass boss", "il": "by::bac IL_000D", "value": 1}], "status": "verified",
+       "formula": "enemyClass boss: × ci::bgb(k) = 10 × (1 + 0.1 × rankBossExp) × style (styles.json bossExp) × milestoneBossExpAll × synergyBossExpAll × account",
+       "evidence": "by::bac IL_0008-IL_0019 ci::bgb IL_0000 (10)"},
+      {"term": "mimicExp", "scope": "enemy", "op": "mul", "value": 2, "il": {"k": "ci::bij IL_0000", "scope": "by::bac IL_003B", "op": "by::bac IL_0049"}, "says": [{"text": "golden boss", "il": "by::bac IL_003B", "loads": "by::isGoldenVariant"}], "status": "verified",
+       "formula": "golden boss: × ci::bij = 2 × (1 + 0.01 × map3_mimicExp) × (1 + 0.1 ultimusMimicExp) × 1.1 icon",
+       "evidence": "by::bac IL_003B-IL_004A ci::bij IL_0000 (2)"},
+      {"term": "automationBossExp", "scope": "enemy", "op": "mul", "value": 0.01, "il": {"k": "by::bac IL_0030", "scope": "by::bac IL_001B", "op": "by::bac IL_0038"}, "evidence": "by::bac IL_001B-IL_0039", "status": "verified",
+       "formula": "a boss spawned by automation (by.fromAutomation): × (1 + 0.01 × autoBossBonus)"},
+      {"term": "archerMark", "scope": "enemy", "op": "mul", "il": {"read": "by::bac IL_0095", "op": "by::bac IL_00A9"}, "loads": "by::archerSkillExpAmt", "source": "skills-economy.json skills.archer.effect", "ownIl": ["by::bac IL_00A9"], "evidence": "by::bac IL_0095-IL_00AA", "status": "verified",
+       "formula": "× archerSkillExpAmt on a marked enemy, whoever kills"},
+      {"term": "ballistaAura", "scope": "enemy", "op": "mul", "il": {"read": "by::bac IL_00AC", "op": "by::bac IL_00C0"}, "loads": "by::ballistaSkillExpAmt", "source": "skills-economy.json skills.ballista.effect", "ownIl": ["by::bac IL_00C0"], "evidence": "by::bac IL_00AC-IL_00C1", "status": "verified",
+       "formula": "× ballistaSkillExpAmt (the aura, read at death), whoever kills"},
+      {"term": "ballistaMastery", "scope": "enemy", "op": "mul", "il": {"read": "by::bac IL_00C3", "op": "by::bac IL_00F0"}, "loads": "by::ballistaMasteryExp", "source": "skill-mastery.json mastery.ballista", "ownIl": ["by::bac IL_00F0"], "says": [{"text": "halved on the trainer", "il": "by::bac IL_00E0", "value": 0.5}], "evidence": "by::bac IL_00C3-IL_00F1", "status": "verified",
+       "formula": "× (1 + ballistaMasteryExp), halved on the trainer, whoever kills"},
+      {"term": "zwRounding", "scope": "enemy", "op": "round", "formula": "Math.Round(x, 0), half to even", "il": {"read": "by::bac IL_00F4", "scope": "by::bac IL_00D7", "op": "by::bac IL_00F4"}, "calls": "System.Math::Round", "evidence": "by::bac IL_00F2-IL_00F9", "status": "verified"}
+    ],
+    "procs": [
+      {"term": "superExpChance", "scope": "team", "op": "chance", "il": {"read": "by::zt IL_3D6D", "scope": "ci::bff IL_0008", "op": "by::zt IL_3D65"}, "calls": "ci::bff", "source": "aggregation.json effects.expSuperChance_global", "ownIl": ["by::zt IL_3D6D", "by::zt IL_3D65"], "status": "verified",
+       "formula": "p = ci::bff(k, enemy)/100: rank, milestone and synergy SuperExpChanceAll + account (goals-account-exp.json) + map + the killer style + the veteran tag",
+       "evidence": "by::zt IL_3D62-IL_3D72 ci::bff IL_0015 IL_0022"},
+      {"term": "killerSuperExpChance", "scope": "personal", "op": "add", "il": {"read": "ci::bff IL_00E9", "op": "ci::bff IL_00F4"}, "loads": "cp::combatStyle", "source": "styles.json personalEffects.superExpChance", "ownIl": ["ci::bff IL_00E9"], "evidence": "ci::bff IL_00E4-IL_0114", "status": "verified",
+       "formula": "+ the super exp chance of the killer style (styles.json superExpChance)"},
+      {"term": "superExpAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfg IL_0000", "op": "by::zt IL_3D82", "scope": "ci::bfg IL_000C"}, "status": "verified",
+       "formula": "× ci::bfg = 3 × team × style (industrialist) × account × map × overflow; then × (1 + veteranMasterySuperExp)",
+       "evidence": "by::zt IL_3D77-IL_3DA5 ci::bfg IL_0000 (3)"},
+      {"term": "veteranMasterySuperExp", "scope": "enemy", "op": "mul", "il": {"read": "by::zt IL_3D89", "op": "by::zt IL_3DA4"}, "loads": "by::veteranMasterySuperExp", "source": "skill-mastery.json mastery.veteran", "ownIl": ["by::zt IL_3DA4"], "evidence": "by::zt IL_3D88-IL_3DA5", "status": "verified",
+       "formula": "after a super proc: × (1 + veteranMasterySuperExp) of the enemy (veteran mastery)"},
+      {"term": "ultraExpChance", "scope": "team", "op": "chance", "il": {"read": "by::zt IL_3DD6", "scope": "ci::bfh IL_0008", "op": "by::zt IL_3DCF"}, "calls": "ci::bfh", "status": "verified",
+       "formula": "after a super proc: p = ci::bfh(k)/100, the killer style included",
+       "evidence": "by::zt IL_3DCC-IL_3DDB ci::bfh IL_0026 IL_003B"},
+      {"term": "ultraExpAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfi IL_0000", "op": "by::zt IL_3DE7", "scope": "ci::bfi IL_000C"}, "status": "verified",
+       "formula": "× ci::bfi = 3 × team × account × Astral × overflow",
+       "evidence": "by::zt IL_3DDD-IL_3DE8 ci::bfi IL_0000 (3)"},
+      {"term": "divineExpChance", "scope": "team", "op": "chance", "il": {"read": "by::zt IL_3E24", "scope": "ci::bfj IL_0006", "op": "by::zt IL_3E1D"}, "calls": "ci::bfj", "says": [{"text": "Random.Range(0, 100) < chance", "il": "by::zt IL_3E29", "op": "bge"}], "status": "verified",
+       "formula": "after an ultra proc: p = ci::bfj(killer)/100, roll Random.Range(0, 100) < chance: milestone DivineExpChanceAll + gemsDivineExpChance + tournDivineExpChance (goals-account-exp.json); the killer is not read",
+       "evidence": "by::zt IL_3E1A-IL_3E29 ci::bfj IL_0000-IL_0022"},
+      {"term": "divineExpAmount", "scope": "team", "op": "mul", "value": 3, "il": {"k": "ci::bfk IL_0000", "op": "by::zt IL_3E35", "scope": "ci::bfk IL_000C"}, "status": "verified",
+       "formula": "× ci::bfk = 3 × milestone DivineExpAmountAll × account (goals-account-exp.json) × overflow (float32)",
+       "evidence": "by::zt IL_3E2D-IL_3E35 ci::bfk IL_0000 (3)"},
+      {"term": "finalRounding", "scope": "enemy", "op": "round", "formula": "Math.Round of the paid exp", "il": {"read": "by::zt IL_3EEF", "scope": "by::zt IL_3F1D", "op": "by::zt IL_3EEF"}, "calls": "System.Math::Round", "evidence": "by::zt IL_3EED-IL_3EF4", "status": "verified"},
+      {"term": "veteranShare", "scope": "enemy", "op": "chance", "il": {"read": "by::zt IL_3F1D", "op": "by::zt IL_3F2B"}, "loads": "by::veteranSkillShareExpChance", "source": "skills-economy.json skills.veteran.effect", "ownIl": ["by::zt IL_3F2B"], "evidence": "by::zt IL_3F1D-IL_3F98", "status": "verified",
+       "formula": "enemy with a veteran tag: with p = veteranSkillShareExpChance/100 every other hero in the veteran's range also gets the paid amount"}
+    ],
+    "trainer": {
+      "gate": {"term": "trainerGate", "scope": "enemy", "op": "gate", "newWaveOnly": false, "requiresKiller": false, "il": {"branch": "by::zt IL_3FAB", "op": "by::zt IL_3FB2", "scope": "by::zt IL_3FAC"}, "status": "verified",
+       "formula": "a trainer kill pays every active hero, with no wave condition and also without a killer: the exp gates fall through to this check",
+       "evidence": "by::zt IL_3FAB-IL_3FB2 (enemyClass 4) IL_3FBF (cq.listActiveHeroes)"},
+      "terms": [
+        {"term": "trainerExp", "scope": "personal", "op": "mul", "value": 250, "il": {"k": "ci::bgl IL_0000", "op": "by::bac IL_005E", "scope": "ci::bgl IL_0029"}, "status": "verified",
+         "formula": "for each active hero h: Math.Round(bfc(h) × ci::bgl(h) × automation × 5 if golden × tags, 0) × its own super and ultra rolls; bgl = 250 × (1 + 0.1 × rankTrainerExp) × account × wave perk × icons × 1.25 bgChal × 2 font challenge",
+         "evidence": "by::zt IL_3FAC-IL_414D by::bac IL_004E-IL_007F ci::bgl IL_0000 (250)"},
+        {"term": "rankTrainerExp", "scope": "personal", "op": "mul", "value": 0.1, "formula": "× (1 + 0.1 × rankTrainerExp)", "il": {"read": "ci::bgl IL_0033", "k": "ci::bgl IL_0039", "op": "ci::bgl IL_0040"}, "loads": "cp::rankTrainerExp", "source": "hero-attributes.json rankAttributes.rankTrainerExp", "ownIl": ["ci::bgl IL_0040"], "evidence": "ci::bgl IL_001B IL_0033 IL_0039", "status": "verified"},
+        {"term": "goldenTrainer", "scope": "enemy", "op": "mul", "value": 5, "formula": "golden trainer: × 5", "il": {"k": "by::bac IL_0089", "op": "by::bac IL_0092", "scope": "by::bac IL_0081"}, "evidence": "by::bac IL_0081-IL_0093", "status": "verified"},
+        {"term": "veteranMasteryHalf", "scope": "enemy", "op": "mul", "value": 0.5, "il": {"k": "by::zt IL_4036", "op": "by::zt IL_403E", "scope": "by::zt IL_4031"}, "says": [{"text": "counts half", "il": "by::zt IL_4036", "value": 0.5}], "evidence": "by::zt IL_401D-IL_403F", "status": "verified",
+         "formula": "on a trainer the veteran mastery super exp bonus counts half: × (1 + 0.5 × veteranMasterySuperExp)"},
+        {"term": "trainerRounding", "scope": "personal", "op": "round", "formula": "Math.Round(x, 0) per hero", "il": {"read": "by::zt IL_4142", "scope": "ci::bgl IL_0033", "op": "by::zt IL_4142"}, "calls": "System.Math::Round", "evidence": "by::zt IL_413F-IL_414D", "status": "verified"}
+      ]
+    }
+  },
+  "killRules": {
+    "lastHit": {
+      "killer": "lastHit",
+      "rule": "the hero passed to by::zt on the hit that takes currHp to 0 or below gets the kill; earlier damage earns nothing; there is no per-enemy damage record; an attack hits when its projectile arrives (go::Update), with the hero that fired it",
+      "il": {
+        "reduce": "by::zt IL_1708",
+        "deadCheck": "by::zt IL_1C41",
+        "overkill": "by::zt IL_12F1",
+        "attack": [{"ref": "go::Update IL_0195", "arg": "go::Update IL_0188", "hero": "ldloc.s", "owner": "go::Update IL_0074"}]
+      },
+      "evidence": "by::zt IL_16FC-IL_1708 (currHp -= hit) IL_1C36-IL_1C46 (the same call goes on to the rewards when currHp <= 0) IL_12F1-IL_1310 (a hit on a dead enemy returns) go::Update IL_0188-IL_0195 (the projectile hit: zn(fromHero, …))",
+      "status": "verified"
+    },
+    "sourceHero": {
+      "sources": ["splash", "skill", "bleed"],
+      "rule": "splash, skill area hits and bleed ticks call by::zt with their source hero, so that hero gets the kill",
+      "il": {
+        "splash": [{"ref": "by::zt IL_126C", "arg": "by::zt IL_1264", "hero": "ldarg.1"}],
+        "skill": [
+          {"ref": "by::zt IL_0A24", "arg": "by::zt IL_0A1C", "hero": "ldarg.1"},
+          {"ref": "by::zt IL_0B8F", "arg": "by::zt IL_0B88", "hero": "ldarg.1"},
+          {"ref": "cl::Update IL_07D8", "arg": "cl::Update IL_07D0", "hero": "ldarg.0"},
+          {"ref": "cl/cj::MoveNext IL_00D1", "arg": "cl/cj::MoveNext IL_00C5", "hero": "ldloc.1", "owner": "cl/cj::MoveNext IL_0008"},
+          {"ref": "cl/cj::MoveNext IL_0160", "arg": "cl/cj::MoveNext IL_0154", "hero": "ldloc.1", "owner": "cl/cj::MoveNext IL_0008"},
+          {"ref": "cl/ck::MoveNext IL_01E3", "arg": "cl/ck::MoveNext IL_01DB", "hero": "ldloc.1", "owner": "cl/ck::MoveNext IL_0008"}
+        ],
+        "bleed": [
+          {"ref": "by::Update IL_066F", "arg": "by::Update IL_0663", "hero": "by::hdq"},
+          {"ref": "by::Update IL_072B", "arg": "by::Update IL_071B", "hero": "by::hdv"}
+        ]
+      },
+      "evidence": "by::zt IL_1264-IL_126C (splash: zn(a, …)) by::zt IL_0A1C-IL_0A24 IL_0B88-IL_0B8F (pierce and explosive shot hits: zn(a, …)) cl::Update IL_07D0-IL_07D8 (samurai area hit: zn(this, …)) cl/cj::MoveNext IL_0008 IL_00C5-IL_00D1 IL_0154-IL_0160 cl/ck::MoveNext IL_0008 IL_01DB-IL_01E3 (coroutine hits: the hero kept in local 1) by::Update IL_0663-IL_066F IL_071B-IL_072B (bleeds: the stored source hero)",
+      "status": "verified"
+    },
+    "noKiller": {
+      "sources": ["spell", "landMine"],
+      "paysGold": true,
+      "paysKillExp": false,
+      "rule": "spells and the land-mine burn of the map-damage spell call by::zt with no hero: gold is paid with killGold 1, no kill exp; a trainer still pays every active hero. The hero-range spell hit (by::bah, by/bx::MoveNext) also passes no hero, but its damage is capped at currHp − 1, so it never kills",
+      "il": {
+        "calls": [
+          {"ref": "hg::useSpell IL_00D5", "arg": "hg::useSpell IL_00CE"},
+          {"ref": "by::Update IL_08F4", "arg": "by::Update IL_08E8"},
+          {"ref": "by/bx::MoveNext IL_0046", "arg": "by/bx::MoveNext IL_003A"}
+        ],
+        "cap": {"factor": "by::Update IL_0338", "compare": "by::Update IL_0373", "start": "by::Update IL_0390"}
+      },
+      "evidence": "hg::useSpell IL_00CE-IL_00D5 by::Update IL_08E8-IL_08F4 (zn(null, …)); by::Update IL_0338 (0.99 × currHp) IL_0373 (>= currHp: currHp − 1) IL_0390 (by::bah) by/bx::MoveNext IL_003A-IL_0046 (zn(null, …)); by::baa IL_000B-IL_0012 (killGold only with a killer); by::zt IL_3D22-IL_3D29 (kill exp only with a killer)",
+      "status": "verified"
+    },
+    "supportHeroes": {
+      "damage": 0,
+      "rule": "a hero set to Skill Support deals 0 damage with its attacks, so it never lands a kill from them",
+      "il": {"zero": ["by::zt IL_1285", "cl::bmo IL_1975"]},
+      "evidence": "cl::bmo IL_1975-IL_1982 by::zt IL_1285-IL_1292 (damage = 0 for targetSkillSupport)",
+      "status": "verified"
+    },
+    "expCredit": {
+      "pool": "heroType",
+      "rule": "kill exp goes to cl::bmd of the killer instance, which adds it to prefabHero.heroData.rankExp: copies of one hero type share one pool",
+      "il": {"credit": "by::zt IL_3EF9", "pool": "cl::bmd IL_0013"},
+      "evidence": "by::zt IL_3EF6-IL_3EF9 cl::bmd IL_0000-IL_0013",
+      "status": "verified"
+    },
+    "trainer": {
+      "paysEveryActiveHero": true,
+      "rule": "a trainer kill pays each active hero its own amount, whoever kills",
+      "il": "by::zt IL_3FBF",
+      "evidence": "by::zt IL_3FAC-IL_4171 (loop over cq.listActiveHeroes)",
+      "status": "verified"
+    },
+    "killShare": {"term": "killShare", "scope": "personal", "op": "expect", "il": "by::zt IL_1C41", "status": "modelChoice",
+     "formula": "under the overkill guard (goals-waves.json targeting overkillGuard): many hits: the damage fired D(s) = Σ DPS_i × covered length / v reaches the HP at s, P_i = DPS_i × [s in range of i] / Σ_j (same), and the enemy dies where those hits land, one flight later; one shot (a one-shot hero, in the state of a hero that has just landed a kill, fires before D reaches the HP; wave.ts shotTimes: one attack interval after the entry, less the flight when the flight measured at the fire is the shorter): the one-shot race plays a stream of such enemies (race.phases start phases, each playing race.burnIn waves and then counting race.waves, the counted waves of the phases consecutive from the reference wave and phase p drawing from the seed race.laneSeed + 3p; a wave of the wave kind k = wave mod the period, with the chance of the extra boss one spawn more and the spawn spacing × extraBossFactor, each spawn waiting the first delay and j spacings counted down a frame at a time as the wave simulation counts it, each on a lane drawn in blocks that hold every lane once; events at frame boundaries of race.frameTime × the game speed) with the one-shot heroes and the mark heroes, by the attack timer, targeting and skill rules (goals-waves.json targeting attackTimer, priority, eligible, skillReady, distanceRefresh, futureHpReset; skill-timing.json castRule; skills.json duplicateRules each; a damage burst that replaces the attack hits as an area, strikes or a cast shot), every attack timer starting at 0; a spent futureHp comes back futureHpReset after it was first spent; the first hit to land kills, where it lands, and the enemy keeps the marks it carried; an enemy no one-shot hero takes dies by the many hits of the others when they reach its HP before the lane end, else it leaks; fallback without positions: P_i ∝ DPS_i × t_i",
+     "reason": "The code fixes who kills (last hit, leading-enemy targeting, projectile timing, the attack timer) but no closed form. One-shot kills depend on the order of shots: a hero fires at most once per interval, its timer runs only while it has a target and starts again from 0 after a fill on a spent target, so a hero whose next shot comes first takes the enemies only while it keeps up with the stream. A ready hero of the cl::bmn types is exempt from the guard, so a mark hero often lands the last hit on the enemy it marks, and a hero whose cast replaces the attack loses its place in the order of shots. The race, not a share by attack speed, is checked against the wave simulation. Left out: hits of heroes that do not kill in one inside the race, and the crowd control of the skills.",
+     "race": {"id": "killShareRace", "status": "modelChoice", "phases": 3, "waves": 6, "burnIn": 2, "laneSeed": 20261028, "frameTime": 0.016666666666666666, "reason": "three start phases of six counted waves, each after a burn-in of two played waves (24 waves a race): each phase starts from fresh timers and its own seeded skill phases, so a kill role that settles one way or the other (a slow one-shot hero, a marking archer) is weighed over several starts instead of the one start of a fixed seed. Measured against the wave simulation (12 seeds x 40 waves at 1/60 s) on 190 teams the team search found (six map and goal cases, two seeds, a neutral and a saved account): 9 gaps over 0.1 log10 (max 0.115, mean absolute gap 0.025), against 14 (max 0.154) for one phase of 20 waves, 10 for two phases of 8, 9 for four phases of 6 (a third more race time) and 20 with a burn-in of one wave; the one-archer Barren Desert mark test is at 0.020 (within 0.04); the two-archer one, a kill role split about half and half in play, comes within 0.04 only from 12 phases on (four times the race time) and stays open; a distinct exp or gold team costs about 2.5 ms. The draws are fixed so the same team gives the same shares; the game updates in frames and the frame time is a client setting (cf::baz: 30 to 120 per second), the race plays 60 at the evaluator's game speed, as the wave simulation it is checked against"},
+     "memberOrder": {"id": "memberOrder", "status": "modelChoice", "rule": "the members of a team are taken in the order of their placement slot, whatever the order they are given in: the closed form (the instances, the race's actors and the order its same-instant events resolve in) and the wave simulation (the order the heroes step in a frame) both read the slot order", "evidence": "aggregation.json activation.activeInstances.joins (every writer appends to cq.listActiveHeroes: a preset load adds the preset's entries in their saved order, a build in build order, a save load in the saved list's order); cl::Update IL_0000 (each active hero runs its own Update) IL_0DBA-IL_0E45 (and fires there: the order of the heroes within a frame is the engine's call order of the Updates)", "reason": "The game fills listActiveHeroes in the preset's saved order, but each hero fires in its own Update, and the order Unity calls those Updates in within a frame is not in the IL. One fixed order makes the closed form, the simulation and the preset comparison agree for any order of the same team; the slot order is the one every team of the search already has. On a preset without Skill Support whose kill role depends on who fires first, another order can move the yield by up to about 0.5 log10; an in-game check can settle it."},
+     "evidence": "by::zt IL_1C41 (last hit) cl::bmg IL_0000-IL_0002 (target cleared) IL_00C9 (leading enemy first) IL_01C7 (retarget timer reset when found) cl::Update IL_0C48-IL_0CBD (retarget every gameSpeedEffect or when the target is gone; no target, return) IL_0DBA-IL_0E45 (the attack timer runs only past that return; each fill re-checks the target, fires or finds none, and the timer starts again from 0) bz::baj IL_0775-IL_0787 (spawn spacing) cf::bbg (random lane)"},
+    "auraCoverage": {"term": "auraCoverage", "scope": "enemy", "op": "expect", "il": "by::zt IL_1C7C", "calls": "by::bag", "status": "modelChoice",
+     "formula": "an aura tag counts on a kill when the enemy dies inside the aura hero's range: weight the aura factor by the share of deaths in that range (from the kill-share model)",
+     "reason": "Auras are read from the heroes in range at the moment of death; the share of deaths in range depends on geometry and kill timing, so the weight is a modelling choice.",
+     "evidence": "by::zt IL_1C7C (by::bag reads the auras at death) by::bag IL_0000"},
+    "personalVsTeam": {
+      "damage": {
+        "personal": [
+          "levelDps", "baseDpsRatio", "rarity", "rankDamage", "ascDamageMult", "ownDamage", "styleDamage", "placementDamage", "attackSpeedOverflow",
+          "perHitRounding", "attackSpeed", "rankAttackSpeed", "styleAttackSpeed", "placementAttackSpeed", "attackSpeedCap", "critExpectation",
+          "critDamage", "critDamageBase", "superCritDamageBase", "ultraCritDamageBase", "divineCritDamageBase", "critOverflow", "superCritOverflow", "ultraCritOverflow", "divineCritOverflow", "critRoll",
+          "expectedDps", "bossDamage", "specialBossDamage", "splash", "singleTarget", "attackTimer", "retarget", "range"
+        ],
+        "team": [
+          "globalDamage", "teamDamage", "teamAttackSpeed", "accountAttackSpeed", "enemyShield", "shieldRotation", "overkill", "teamDps",
+          "clearFactor", "compare"
+        ]
+      },
+      "gold": {
+        "personal": ["killGold", "rankKillGold", "ascGoldMult", "styleGold", "placementGold", "bossGold", "hoarderGold", "killerSuperGoldChance"],
+        "team": [
+          "noWaveGate", "waveGold", "teamGold", "accountGold", "automationGold", "mimicGold", "goldenHoarder", "automationBoss", "hunterMark",
+          "rogueAura", "rogueMastery", "zuRounding", "superGoldChance", "sovereignChance", "superGoldAmount", "sovereignAmount", "ultraGoldChance",
+          "ultraGoldAmount", "sovereignMastery", "divineGoldChance", "divineGoldAmount", "chanceOverflow", "finalRounding"
+        ]
+      },
+      "energy": {
+        "personal": ["arbalestMastery", "powerMage", "rankProducerEnergy"],
+        "team": [
+          "newWaveGate", "flatIncome", "teamIncome", "incomePct", "superEnergy", "superEnergyAmount", "ultraEnergy", "ultraEnergyAmount",
+          "divineEnergy", "divineEnergyAmount", "waveRounding", "arbalestTag", "captainAura", "mimicEnergy", "teamPowerMage", "goldenPowerMage", "automationPowerMage", "captainMastery",
+          "avgEnergySuperUltraBonus", "killRounding"
+        ]
+      },
+      "exp": {
+        "personal": [
+          "bel", "bem", "ben", "rankKillExp", "styleExp", "placementExp", "bossExp", "killerSuperExpChance", "trainerExp", "rankTrainerExp",
+          "trainerRounding"
+        ],
+        "team": [
+          "newWaveGate", "teamKillExp", "accountKillExp", "teamExpPct", "accountExpPct", "mimicExp", "automationBossExp", "archerMark",
+          "ballistaAura", "ballistaMastery", "zwRounding", "superExpChance", "superExpAmount", "veteranMasterySuperExp", "ultraExpChance",
+          "ultraExpAmount", "divineExpChance", "divineExpAmount", "finalRounding", "veteranShare", "trainerGate", "goldenTrainer", "veteranMasteryHalf"
+        ]
+      }
+    }
+  },
+  "info": {
+    "note": "Gold, energy and exp bosses are not part of any wave: the player spawns them from the boss panel (or automation does) when their cooldown, counted in real time, is over. They are shown on their own line, outside the per-wave yield.",
+    "bosses": {
+      "goldBoss": {
+        "name": "gold boss (hoarder)",
+        "inWaveYield": false,
+        "clock": "realTime",
+        "terms": [
+          {"term": "count", "scope": "account", "op": "count", "value": 5, "il": {"k": "ci::bgc IL_0000", "op": "ci::bgc IL_0001", "scope": "ci::bgc IL_0008"}, "evidence": "ci::bgc IL_0000", "status": "verified",
+           "formula": "5 per spawn + upgrades and perks (goals-account-other.json)"},
+          {"term": "cooldown", "scope": "account", "op": "interval", "value": 1200, "il": {"k": "ci::bge IL_0000", "op": "ci::bge IL_0005", "scope": "ci::bge IL_0011"}, "status": "verified",
+           "formula": "1200 real seconds × reductions (goals-account-other.json)",
+           "evidence": "ci::bge IL_0000; cf::Update counts bt.hoarderCd down with Time.deltaTime"},
+          {"term": "reward", "scope": "personal", "op": "mul", "value": 50, "il": {"k": "ci::bgd IL_0000", "op": "by::baa IL_009F", "scope": "ci::bgd IL_0029"}, "evidence": "ci::bgd IL_0000 by::baa IL_009F", "status": "verified",
+           "formula": "reward factor 50 of the kill (see the goal sections)"},
+          {"term": "golden", "scope": "enemy", "op": "mul", "value": 100, "formula": "golden variant × 100", "il": {"k": "by::baa IL_00D6", "op": "by::baa IL_00E0", "scope": "by::baa IL_00CE"}, "evidence": "by::baa IL_00D6", "status": "verified"},
+          {"term": "hp", "scope": "enemy", "op": "mul", "value": 12.5, "formula": "HP × 12.5 of the base enemy HP", "il": {"k": "by::zm IL_0275", "op": "by::zm IL_027F", "scope": "by::zm IL_0270"}, "evidence": "by::zm IL_0275", "status": "verified"}
+        ],
+        "cooldownClock": {"il": "cf::Update IL_04E1", "evidence": "cf::Update IL_04E1 (bt.hoarderCd -= Time.deltaTime, not adjDeltaTime)"}
+      },
+      "energyBoss": {
+        "name": "energy boss (power mage)",
+        "inWaveYield": false,
+        "clock": "realTime",
+        "terms": [
+          {"term": "count", "scope": "account", "op": "count", "value": 3, "il": {"k": "ci::bgg IL_0000", "op": "ci::bgg IL_0001", "scope": "ci::bgg IL_0008"}, "evidence": "ci::bgg IL_0000", "status": "verified",
+           "formula": "3 per spawn + upgrades and perks (goals-account-other.json)"},
+          {"term": "cooldown", "scope": "account", "op": "interval", "value": 3600, "il": {"k": "ci::bgi IL_0000", "op": "ci::bgi IL_0005", "scope": "ci::bgi IL_0011"}, "status": "verified",
+           "formula": "3600 real seconds × reductions (goals-account-other.json)",
+           "evidence": "ci::bgi IL_0000; cf::Update counts bt.producerCd down with Time.deltaTime"},
+          {"term": "reward", "scope": "personal", "op": "mul", "value": 50, "il": {"k": "ci::bgh IL_0000", "op": "by::zt IL_388C", "scope": "ci::bgh IL_0029"}, "evidence": "ci::bgh IL_0000 by::zt IL_388C", "status": "verified",
+           "formula": "reward factor 50 of the kill (see the goal sections)"},
+          {"term": "golden", "scope": "enemy", "op": "mul", "value": 10, "formula": "golden variant × 10", "il": {"k": "by::zt IL_38BC", "op": "by::zt IL_38C5", "scope": "by::zt IL_38B3"}, "evidence": "by::zt IL_38BC", "status": "verified"},
+          {"term": "hp", "scope": "enemy", "op": "mul", "value": 25, "formula": "HP × 25 of the base enemy HP", "il": {"k": "by::zm IL_029E", "op": "by::zm IL_02A8", "scope": "by::zm IL_0299"}, "evidence": "by::zm IL_029E", "status": "verified"}
+        ],
+        "cooldownClock": {"il": "cf::Update IL_0552", "evidence": "cf::Update IL_0552 (bt.producerCd -= Time.deltaTime, not adjDeltaTime)"}
+      },
+      "expBoss": {
+        "name": "exp boss (trainer)",
+        "inWaveYield": false,
+        "clock": "realTime",
+        "terms": [
+          {"term": "count", "scope": "account", "op": "count", "value": 1, "il": {"k": "ci::bgk IL_0000", "op": "ci::bgk IL_0001", "scope": "ci::bgk IL_0007"}, "evidence": "ci::bgk IL_0000", "status": "verified",
+           "formula": "1 per spawn + upgrades and perks (goals-account-other.json)"},
+          {"term": "cooldown", "scope": "account", "op": "interval", "value": 9000, "il": {"k": "ci::bgm IL_0000", "op": "ci::bgm IL_001D", "scope": "ci::bgm IL_0011"}, "status": "verified",
+           "formula": "9000 real seconds × reductions (goals-account-other.json)",
+           "evidence": "ci::bgm IL_0000; cf::Update counts bt.trainerCd down with Time.deltaTime"},
+          {"term": "reward", "scope": "personal", "op": "mul", "value": 250, "il": {"k": "ci::bgl IL_0000", "op": "by::bac IL_005E", "scope": "ci::bgl IL_0029"}, "evidence": "ci::bgl IL_0000 by::bac IL_005E", "status": "verified",
+           "formula": "reward factor 250 of the kill (see the goal sections)"},
+          {"term": "golden", "scope": "enemy", "op": "mul", "value": 5, "formula": "golden variant × 5", "il": {"k": "by::bac IL_0089", "op": "by::bac IL_0092", "scope": "by::bac IL_0081"}, "evidence": "by::bac IL_0089", "status": "verified"},
+          {"term": "hp", "scope": "enemy", "op": "mul", "value": 150, "formula": "HP × 150 of the base enemy HP", "il": {"k": "by::zm IL_02C7", "op": "by::zm IL_02D1", "scope": "by::zm IL_02C2"}, "evidence": "by::zm IL_02C7", "status": "verified"}
+        ],
+        "cooldownClock": {"il": "cf::Update IL_05C3", "evidence": "cf::Update IL_05C3 (bt.trainerCd -= Time.deltaTime, not adjDeltaTime)"}
+      }
+    }
+  },
+  "notModelled": [
+    {
+      "id": "temporaryBuffs",
+      "reason": "Skill, spell and ad buffs inside cl::bkr and cl::bkt (only when their buff flag is set) are run-time states; skills-damage.json and skill-timing.json cover the skill ones, spells and ads are out of scope."
+    },
+    {
+      "id": "spellsAdsEvents",
+      "reason": "Kill-gold, kill-exp and kill-energy spells, ad bonuses (adBonusAmt and the VideoAd chance terms) and events (hu.eventType) multiply the payouts only while they run; they are left out of the team value."
+    },
+    {
+      "id": "wavePerkCards",
+      "reason": "Wave perk cards (bt.wavePerk*, cf.wavePerkEffect) are drawn during a run; they are not part of a team or an account."
+    },
+    {
+      "id": "frameRateLoss",
+      "reason": "The attack timer drops the time left over after a frame that fired, so the real rate depends on frame time × game speed; frame-rate effects are left out of the team value."
+    },
+    {
+      "id": "crusaderGoldHit",
+      "reason": "Crusader skill hits pay gold through by::baa outside the kill (by::zt IL_0E74, IL_0EAD); skills-economy.json (crusader) holds it."
+    },
+    {
+      "id": "supportCrusaderAttack",
+      "reason": "A Crusader set to Skill Support keeps attacking while its skill is active: the return before the attack timer is skipped for HeroId 33 while skillActiveTime > 0 (cl::Update IL_0D8C-IL_0DB7). Its attacks still deal no damage (killRules.supportHeroes), but they take targets and land skill hits; the evaluator and the simulation stop the attacks of every Skill Support hero alike, so those hits are left out."
+    },
+    {
+      "id": "divineCrit",
+      "reason": "The divine crit tier of v17.1 (cl::blk chance, cl::blm damage, cl::divineCritChance and cl::divineCritDmg on the hero) belongs to the crit rows (critRoll, critExpectation); the gold, exp and energy divine procs are modelled in their own rows."
+    },
+    {
+      "id": "eventType5",
+      "reason": "A running event of type 5 multiplies power mage energy, hoarder gold and trainer exp by 1.15 (ci::bgh, ci::bgd, ci::bgl) and shortens the gold boss, power mage and trainer cooldowns by 0.75 (ci::bge, ci::bgi, ci::bgm); events are left out of the team value like the other events."
+    },
+    {
+      "id": "hoarderAndBossRates",
+      "reason": "How many timed bosses a player spawns per hour depends on play; only the per-spawn values are given (info)."
+    }
+  ]
+}
