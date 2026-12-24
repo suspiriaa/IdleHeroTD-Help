@@ -184,7 +184,7 @@ test('the attack timer drops its leftover after a frame that fired; the cooldown
     id: 0, wave: 0, kind: 0, lane: 0, delay: 0, state: ALIVE, spawnedAt: 0, arc: 10, segment: 1, position: { x: 10, z: 0 },
     hp: 1e9, futureHp: 1e9, futureWait: 1, auraClock: 0, curse: 1, distance: 10, refresh: 0, marks: [],
   }
-  const timers = { attack: 0, retarget: 0, target: null, active: 0, cooldown: 1e9, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], damageFactor: 1, interval: world.heroes[0].interval, range: world.heroes[0].range }
+  const timers = { attack: 0, retarget: 0, target: null, active: 0, cooldown: 1e9, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], buffSplash: [], damageFactor: 1, interval: world.heroes[0].interval, range: world.heroes[0].range }
   const trace = { waves: [], shots: [], casts: [], initial: [] }
   const state = { world, rng: () => 1, now: 0, enemies: [enemy], pending: 1, heroes: [timers], events: [], seq: 0, damage: world.damage[0], records: [], nextId: 1, spawned: 1, wasted: 0, trace }
   for (let frame = 1; frame <= 12; frame += 1) {
@@ -195,7 +195,7 @@ test('the attack timer drops its leftover after a frame that fired; the cooldown
 
   // Skill timers (skill-timing.json timerOrder, cl.cs:2948-2999): with 0.1 s of active time left, frames of
   // 1/16 s end it on frame 2, and the cooldown counts down in that same frame (1 − 1/16), not from frame 3.
-  const skill = { attack: 0, retarget: 0, target: null, active: 0.1, cooldown: 1, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], damageFactor: 1, interval: 1, range: 1 }
+  const skill = { attack: 0, retarget: 0, target: null, active: 0.1, cooldown: 1, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], buffSplash: [], damageFactor: 1, interval: 1, range: 1 }
   const idle = { ...state, world: buildWorld([viking(0, HIT_5)], toyCtx(laneMap([[10, 0]], [STRAIGHT])), DT, 1), enemies: [], heroes: [skill], trace: null }
   stepHero(idle, idle.world.heroes[0])
   assert.deepEqual([skill.active > 0, skill.cooldown], [true, 1])

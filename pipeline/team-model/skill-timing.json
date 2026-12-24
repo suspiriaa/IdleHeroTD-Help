@@ -159,14 +159,14 @@
       },
       {
         "id": "map4Perk", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*perk",
-        "source": "map 4 with perk 24 equipped: ci.bis(24) percent",
+        "source": "map 4 with perk 24 equipped: ci::bjn(24) percent",
         "calls": "ci::bjn", "perLevel": 0.01,
         "il": {"read": "cl::blx IL_00F5", "k": "cl::blx IL_00FB", "apply": "cl::blx IL_0102"},
         "evidence": "cl::blx IL_00D2 (map 4) IL_00E4 (perk 24) IL_00F5 (ci::bjn) IL_00FB (0.01)"
       },
       {
         "id": "astralSkills", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*astral",
-        "source": "Astral map with the skills perks: 1 − 0.25 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci.bfa(); cf.mapPerkBonus and ci.bfa as in aggregation.json astralScaling",
+        "source": "Astral map with the skills perks: 1 − 0.25 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci::bfv(); cf.mapPerkBonus and ci::bfv as in aggregation.json astralScaling",
         "loads": "cf::mapPerkBonus",
         "scaling": ["aggregation.json astralScaling.mapPerkBonus", "aggregation.json astralScaling.bfa"],
         "perLevel": 0.25,
@@ -244,7 +244,7 @@
       },
       {
         "id": "placementSlot", "scope": "multiplier", "op": "mul", "form": "1 - perLevel*slotLevel",
-        "source": "placement slot bonus 7 (skill cooldown %) of the hero slot, ci.bit(7, placementNum)",
+        "source": "placement slot bonus 7 (skill cooldown %) of the hero slot, ci::bjo(7, placementNum)",
         "calls": "ci::bjo", "perLevel": 0.01,
         "il": {"read": "cl::blw IL_0103", "k": "cl::blw IL_0109", "apply": "cl::blw IL_0110"},
         "evidence": "cl::blw IL_00F7 (bonus 7) IL_00FE (cp.placementNum) IL_0103 (ci::bjo) IL_0109 (0.01)"
@@ -338,14 +338,14 @@
       },
       {
         "id": "map1Perk", "scope": "global", "op": "add", "form": "field",
-        "source": "map 1 with perk 3 equipped: ci.bis(3) percent",
+        "source": "map 1 with perk 3 equipped: ci::bjn(3) percent",
         "calls": "ci::bjn", "perLevel": 1,
         "il": {"read": "ci::bib IL_002F", "apply": "ci::bib IL_0034"},
         "evidence": "ci::bib IL_0014 (map 1) IL_0020 (perk 3) IL_002F (ci::bjn)"
       },
       {
         "id": "astralSkills", "scope": "global", "op": "add", "form": "round(perLevel*astral)",
-        "source": "Astral map with the skills perks: round(5 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci.bfa()); cf.mapPerkBonus and ci.bfa as in aggregation.json astralScaling",
+        "source": "Astral map with the skills perks: round(5 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci::bfv()); cf.mapPerkBonus and ci::bfv as in aggregation.json astralScaling",
         "loads": "cf::mapPerkBonus",
         "scaling": ["aggregation.json astralScaling.mapPerkBonus", "aggregation.json astralScaling.bfa"],
         "perLevel": 5,

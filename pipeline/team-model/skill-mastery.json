@@ -25,7 +25,7 @@
     "hits": "times the consecutive hits on the same enemy",
     "enemies": "times a number of enemies (in range or cleaved)",
     "strikes": "times the earlier strikes of the cast on that enemy",
-    "teleports": "times the teleports the enemy took (by.hbw)",
+    "teleports": "times the teleports the enemy took (by::hdn)",
     "distance": "times the distance to the target"
   },
   "whens": {
@@ -96,7 +96,7 @@
     "unlockRank": {
       "value": 2000, "il": "ci::bcc IL_0003",
       "gates": ["by::zt IL_06FA", "by::zt IL_0914", "cl::bmo IL_0667"],
-      "evidence": "ci::bcc IL_0003 (2000 for level 0); every progress call checks rank >= 2000 first, for example by::zt IL_06FA IL_06FF IL_0708 (cl::bme), cl::bmo IL_0667 IL_067B; cl::bme IL_0058 (rank >= ci.bbt(level))"
+      "evidence": "ci::bcc IL_0003 (2000 for level 0); every progress call checks rank >= 2000 first, for example by::zt IL_06FA IL_06FF IL_0708 (cl::bme), cl::bmo IL_0667 IL_067B; cl::bme IL_0058 (rank >= ci::bcc(level))"
     },
     "rankForLevel": {
       "values": [2000, 2100, 2250, 2400, 2550, 2700, 2900, 3100, 3300, 3500],
@@ -210,7 +210,7 @@
       "when": "cast", "applies": "stunSeconds", "perLevel": 0.5, "form": "perLevel*L", "mp": false, "per": "none", "il": "by::zt IL_046B",
       "sink": "by::zt IL_0487", "duplicates": "latest", "duplicatesIl": "by::zt IL_0487",
       "dependsOn": ["crowdControlEffect"],
-      "evidence": "by::zt IL_0450 (immuneLimit) IL_046B (0.5) × L IL_0487 (by.hch), no mastery power",
+      "evidence": "by::zt IL_0450 (immuneLimit) IL_046B (0.5) × L IL_0487 (by::hdw), no mastery power",
       "unlockRank": 2000, "resetOnAscension": true,
       "also": [
         {
@@ -250,7 +250,7 @@
       "il": "by::Update IL_079F", "sink": "by::Update IL_07CB", "perIl": "by::Update IL_07CB", "duplicates": "type",
       "duplicatesIl": "by::Update IL_07BE",
       "cap": {"value": 100, "il": "by::Update IL_07FB"},
-      "evidence": "by::Update IL_06D2 (each second) IL_079F (0.01) IL_07CB (by.hcj) IL_07D0 (0.01) IL_07FB (cap 100 steps = mp·L); by::zt IL_1312 (read on every hit)",
+      "evidence": "by::Update IL_06D2 (each second) IL_079F (0.01) IL_07CB (by::hdy) IL_07D0 (0.01) IL_07FB (cap 100 steps = mp·L); by::zt IL_1312 (read on every hit)",
       "unlockRank": 2000, "resetOnAscension": true
     },
     "druid": {
@@ -281,7 +281,7 @@
       "il": "by::Update IL_0849", "sink": "by::Update IL_0875", "perIl": "by::Update IL_0875", "duplicates": "type",
       "duplicatesIl": "by::Update IL_0868",
       "cap": {"value": 100, "il": "by::Update IL_08A5"},
-      "evidence": "by::Update IL_0849 (0.02) IL_0875 (by.hcl) IL_087A (0.02) IL_08A5 (cap 100 steps = 2·mp·L); by::zt IL_1356",
+      "evidence": "by::Update IL_0849 (0.02) IL_0875 (by::hea) IL_087A (0.02) IL_08A5 (cap 100 steps = 2·mp·L); by::zt IL_1356",
       "unlockRank": 2000, "resetOnAscension": true
     },
     "wizard": {
@@ -329,7 +329,7 @@
       "when": "cast", "applies": "damageTakenPerTeleport", "perLevel": 0.3, "form": "perLevel*mp*L", "mp": true, "per": "teleports",
       "il": "by::zt IL_1469", "sink": "by::zt IL_14A3", "perIl": "by::zt IL_1491", "duplicates": "type", "duplicatesIl": "by::zt IL_1484",
       "dependsOn": ["enemyCountDependent"],
-      "evidence": "by::zt IL_1464 (1) IL_1469 (0.3) IL_1491 (by.hbw, times teleported) IL_14A3",
+      "evidence": "by::zt IL_1464 (1) IL_1469 (0.3) IL_1491 (by::hdn, times teleported) IL_14A3",
       "unlockRank": 2000, "resetOnAscension": true
     },
     "warlock": {
@@ -396,7 +396,7 @@
       "formula": "tick k of a bleed × (1 + 0.25·mp·L·(k − 1))",
       "when": "window", "applies": "bleedPerTick", "perLevel": 0.25, "form": "perLevel*mp*L", "mp": true, "per": "seconds", "il": "by::Update IL_0630",
       "sink": "by::Update IL_065C", "perIl": "by::Update IL_065C", "duplicates": "type", "duplicatesIl": "by::Update IL_064F",
-      "evidence": "by::Update IL_060F-IL_065C (× (1 + by.hco), by.hco + 0.25·mp·L per tick)",
+      "evidence": "by::Update IL_060F-IL_065C (× (1 + by::hed), by::hed + 0.25·mp·L per tick)",
       "unlockRank": 2000, "resetOnAscension": true
     },
     "archer": {

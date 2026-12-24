@@ -7,8 +7,9 @@
 // Skills are played as skills-*.json state them where the simulation models the effect (skills.json
 // vocabulary): marks and death-read auras tag enemies, the damage-taken aura multiplies hits, bursts add
 // cast hits (a cast shot with the scout mastery's multiplier and radius), the warlock and necromancer casts
-// write their cooldown buffs (skill-timing.json cooldownSpeed). Every other skill only runs its timers (its
-// effect is a buff the evaluator leaves out).
+// write their cooldown buffs (skill-timing.json cooldownSpeed), the live buffs act on the live hit, attack speed
+// and range (skills.json liveBuffs), and the splash share of each hero is built here (splash.ts). Every other
+// skill only runs its timers (its effect is a buff the evaluator leaves out).
 import { bigRoundLog10 } from '../team-eval/big'
 import { cooldownBuffSources, valueRange } from '../team-eval/cooldown-buffs'
 import { evaluateCore } from '../team-eval/core'
@@ -29,6 +30,8 @@ import type { CritStats, EvalContext, EvalTeam, GroundPosition } from '../team-e
 import type { ShieldScenario, WaveEnemy } from '../team-eval/wave'
 import { simRules, windUpSeconds } from './rules'
 import type { SimRules } from './rules'
+import { splashBuffValue, splashCaster, splashOf, splashRule } from './splash'
+import type { SimSplash, SimSplashRule } from './splash'
 
 /** What a cast does in the simulation. */
 export type SkillMode = 'none' | 'mark' | 'aura' | 'curse' | 'area' | 'strikes' | 'castShot'
@@ -60,7 +63,7 @@ export interface SimHero {
   heroId: string
   position: GroundPosition
   range: number
-  /** Game seconds between attacks (cl.hes = 1 / attSpeed, float32). */
+  /** Game seconds between attacks (cl.hhd = 1 / attSpeed, float32). */
   interval: number
   /** Game seconds from an attack to its hit leaving the hero: the wind-up × gameSpeedEffect. */
   delay: number
@@ -78,8 +81,10 @@ export interface SimHero {
   speed: { uncapped: number; cap: number }
   /** Its own skill's buffs while its active time is above 0 (skills.json liveBuffs self); null for a hero without. */
   self: SimSelfBuff | null
-  /** The buffs its cast writes (a warlock, necromancer, druid or wizard); null for the others. */
+  /** The buffs its cast writes (a warlock, necromancer, druid, wizard or templar); null for the others. */
   buffCast: SimBuffCast | null
+  /** Its parts of the splash share of its hits (skills.json liveBuffs splash). */
+  splash: SimSplash
 }
 
 /**
@@ -92,8 +97,8 @@ export interface SimSelfBuff {
   range: number | null
 }
 
-/** What a buff value multiplies: the live hit, the live attack speed, or the cooldown tick. */
-export type BuffStat = 'damage' | 'attackSpeed' | 'cooldown'
+/** What a buff value multiplies or adds to: the live hit, the live attack speed, the cooldown tick, or the splash share. */
+export type BuffStat = 'damage' | 'attackSpeed' | 'cooldown' | 'splash'
 
 /**
  * The buffs of a caster as its cast writes them (cl::bmo): its field (the caster type's place among the buff casters),
@@ -137,6 +142,8 @@ export interface SimWorld {
   buffFields: number
   /** goals.json attackSpeedOverflow: the hit grows by this per point of attack speed above the cap (cl::bkr IL_02FD). */
   overflowStep: number
+  /** The splash setting of the account and the radius around the target (skills.json liveBuffs splash). */
+  splash: SimSplashRule
   /** Team indices of the heroes whose skill tags at death, and of those that raise the damage taken. */
   auraHeroes: number[]
   curseHeroes: number[]
@@ -221,6 +228,7 @@ function heroOf(world: Pick<SimWorld, 'ctx' | 'core' | 'kills' | 'rules'>, index
     speed: { uncapped: hero.attackSpeedUncapped, cap: hero.attackSpeedCap },
     self: selfOf(world.core, world.kills, world.ctx, index),
     buffCast,
+    splash: splashOf(world.core, world.kills, world.ctx, index),
   }
 }
 
@@ -267,12 +275,13 @@ function selfOf(core: CoreEvaluation, kills: TeamKills, ctx: EvalContext, index:
 
 /**
  * The buff casters' types in field order: those of skills.json liveBuffs first (the order of their reads in cl::bkr
- * and cl::bkt: druid, then necromancer, for the hit; wizard, then necromancer, for the attack speed), then the cooldown
- * casters of skill-timing.json that write no live buff (the warlock).
+ * and cl::bkt: druid, then necromancer, for the hit; wizard, then necromancer, for the attack speed), then the splash
+ * caster (the templar: its field is read at the hit, by::zt IL_1120), then the cooldown casters of skill-timing.json that
+ * write no live buff (the warlock).
  */
 function buffCasters(ctx: EvalContext): string[] {
   const cooldown = tablesOf(ctx.models).skillTiming.cooldownSpeed.terms.flatMap((term) => (term.buff ? [term.buff.caster] : []))
-  return [...new Set([...liveBuffsOf(ctx).map((buff) => buff.caster), ...cooldown])]
+  return [...new Set([...liveBuffsOf(ctx).map((buff) => buff.caster), splashCaster(ctx).caster, ...cooldown])]
 }
 
 function buffCastsOf(core: CoreEvaluation, kills: TeamKills, ctx: EvalContext, casters: ReadonlyArray<string>): Array<SimBuffCast | null> {
@@ -289,10 +298,12 @@ function buffCastsOf(core: CoreEvaluation, kills: TeamKills, ctx: EvalContext, c
       if (!effect || (buff.applies !== 'damage' && buff.applies !== 'attackSpeed')) throw new Error(`skills.json liveBuffs ${inst.heroId}: no ${buff.applies} effect`)
       return { stat: buff.applies, ...valueRange(effect, hero, env) }
     })
+    if (inst.heroId === splashCaster(ctx).caster) values.push({ stat: 'splash', ...splashBuffValue(core, kills, ctx, index) })
     const source = cooldown.find((entry) => entry.caster === index)
     if (source) values.push({ stat: 'cooldown', lo: source.lo, hi: source.hi })
     const targets = core.instances.flatMap((other, at) => (at === index || inReach(inst.position, other.position, hero.rangeWorld) ? [at] : []))
-    return { field, targets, values, live: values.some((value) => value.stat !== 'cooldown'), instant: source?.instant ?? null }
+    const recomputes = values.some((value) => value.stat === 'damage' || value.stat === 'attackSpeed')
+    return { field, targets, values, live: recomputes, instant: source?.instant ?? null }
   })
 }
 
@@ -348,6 +359,7 @@ export function buildWorld(team: EvalTeam, ctx: EvalContext, dt: number, gameSpe
     hpRatio: kinds.map((a) => kinds.map((b) => 10 ** (a.hpLog10 - b.hpLog10))),
     markGroups: markTypes.length,
     buffFields: casters.length,
+    splash: splashRule(ctx),
     overflowStep: f32(goalsValue(tables, 'attackSpeedOverflow')),
     auraHeroes: heroes.filter((hero) => hero.skill.mode === 'aura').map((hero) => hero.index),
     curseHeroes: heroes.filter((hero) => hero.skill.mode === 'curse').map((hero) => hero.index),

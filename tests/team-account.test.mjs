@@ -73,7 +73,8 @@ test('neutral account: every hero owned at the given rank and level, all account
   assert.ok(Object.keys(account.levels).length > 300)
   assert.ok(Object.values(account.levels).every((value) => value === 0), 'an account level is not 0')
   assert.ok(Object.keys(account.flags).length > 100)
-  assert.ok(Object.values(account.flags).every((value) => value === false), 'a flag is on')
+  const onAtStart = new Set(fields.account.filter((entry) => entry.newAccount === true).map((entry) => entry.field))
+  assert.ok(Object.entries(account.flags).every(([name, value]) => value === onAtStart.has(name)), 'a flag is on that a new account does not hold')
 })
 
 test('neutral account: no map perks, no placement slots, the reference wave is the parameter', () => {
@@ -88,7 +89,7 @@ test('neutral account: no map perks, no placement slots, the reference wave is t
   assert.equal(account.runLevel, 500, 'the level of the run is the chosen level')
 })
 
-test('neutral account: the flags are exactly the flag fields and the list entries the model names, all off', () => {
+test('neutral account: the flags are exactly the flag fields and the list entries the model names, off unless a table gives a new account\'s value', () => {
   const account = neutralTeamAccount(1, 0, gameData, models, 1)
   const names = fields.account.flatMap((entry) => {
     if (entry.kind === 'flag') return [entry.field]
@@ -96,9 +97,22 @@ test('neutral account: the flags are exactly the flag fields and the list entrie
   })
   assert.ok(fields.account.some((entry) => entry.kind === 'list' && entry.indexes.length > 3))
   assert.deepEqual(Object.keys(account.flags).sort(), [...names].sort())
-  assert.ok(Object.values(account.flags).every((value) => value === false))
+  const defaults = new Map(fields.account.filter((entry) => entry.newAccount !== undefined).map((entry) => [entry.field, entry.newAccount]))
+  for (const [name, value] of Object.entries(account.flags)) assert.equal(value, defaults.get(name) ?? false, name)
   const levelNames = fields.account.filter((entry) => entry.kind === 'level').map((entry) => entry.field)
   assert.deepEqual(Object.keys(account.levels).sort(), [...levelNames].sort())
+})
+
+test('a table value a new account holds (newAccount, next to the field it loads) makes the field a flag the neutral account sets', () => {
+  const withDefault = fields.account.filter((entry) => entry.newAccount !== undefined)
+  // skills.json liveBuffs splash setting: a new account has splash damage on (the scene's save object).
+  assert.ok(withDefault.some((entry) => entry.field === 'settingsSplashDmg' && entry.newAccount === true))
+  const neutral = neutralTeamAccount(1, 0, gameData, models, 1)
+  for (const entry of withDefault) {
+    assert.equal(entry.kind, 'flag', entry.field)
+    assert.equal(neutral.flags[entry.field], entry.newAccount, entry.field)
+    assert.equal(typeof read().flags[entry.field], 'boolean', `${entry.field}: read from a save`)
+  }
 })
 
 test('neutral account carries the keys of an account read from a save, apart from the open ones', () => {

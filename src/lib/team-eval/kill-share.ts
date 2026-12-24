@@ -224,7 +224,7 @@ function delayOf(ctx: Pick<EvalContext, 'models'>): ShotDelay {
   return {
     shot: (shooter, distanceAt) => shotTimes(timing, shooter.attackSpeed, distanceAt),
     flight: (shooter, distance) => flightSeconds(timing, shooter.attackSpeed, distance),
-    // cl.hes = 1f / attSpeed in float32 (cl::Update IL_1067).
+    // cl.hhd = 1f / attSpeed in float32 (cl::bkm IL_0064-IL_0071).
     interval: (attackSpeed) => Math.fround(1 / attackSpeed),
     race: raceConfig(ctx.models),
   }

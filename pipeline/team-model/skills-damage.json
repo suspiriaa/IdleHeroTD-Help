@@ -153,7 +153,7 @@
             "readAt": "move", "duplicates": "latest", "duplicatesIl": "by::zt IL_0424", "il": "by::zt IL_03F4", "sink": "by::zt IL_0424",
             "cap": {"value": 0.75, "il": "by::zt IL_040B"},
             "dependsOn": ["crowdControlEffect"],
-            "evidence": "by::zt IL_03DD (heroId 9) IL_03EA (not on by::zs enemies) IL_03F4 (0.15) IL_03F9 (0.01) IL_040B (0.75 cap) IL_0424 (by.hbp overwritten) IL_042C (slow time = the chieftan active time); by::bai IL_00EB (speed × (1 − slow))"
+            "evidence": "by::zt IL_03DD (heroId 9) IL_03EA (not on by::zs enemies) IL_03F4 (0.15) IL_03F9 (0.01) IL_040B (0.75 cap) IL_0424 (by::hdg overwritten) IL_042C (slow time = the chieftan active time); by::bai IL_00EB (speed × (1 − slow))"
           }
         ]
       },

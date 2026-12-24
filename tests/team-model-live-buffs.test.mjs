@@ -178,3 +178,123 @@ test('a self effect sits behind its stat method\'s active-time gate; the cast an
   const store = range.findIndex((row) => row.op === 'stfld' && field(row) === 'cl::range')
   assert.ok(store > 0 && range.slice(store - 8, store).some((row, k, list) => calls(row, 'cl::bkw') && list[k - 1]?.op === 'ldc.i4.1'), 'cl::bkk: cl.range from cl::bkw(true)')
 })
+
+// ---- splash (skills.json liveBuffs splash) ----
+const { splash } = liveBuffs
+const STYLES = readJson(path.join(MODEL_DIR, 'styles.json'))
+const MAPS = readJson(path.join(MODEL_DIR, 'goals-maps.json'))
+const GOALS = readJson(path.join(MODEL_DIR, 'goals.json'))
+const goalsSplash = () => {
+  const found = []
+  const walk = (node) => {
+    if (Array.isArray(node)) node.forEach(walk)
+    else if (node && typeof node === 'object') {
+      if (node.term === 'splash') found.push(node)
+      Object.values(node).forEach(walk)
+    }
+  }
+  walk(GOALS)
+  assert.equal(found.length, 1, 'goals.json: one splash term')
+  return found[0]
+}
+
+test('the splash block names its setting with a new account\'s value, the share\'s sources and the hit rule', () => {
+  assert.equal(splash.status, 'verified')
+  assert.equal(splash.closedForm?.status, 'modelChoice', 'the closed form leaves it to the simulation, a model choice')
+  assert.ok(splash.closedForm.reason.length > 200, 'with the measurement')
+  assert.match(splash.setting.loads, /^bt::\w+$/)
+  assert.equal(typeof splash.setting.newAccount, 'boolean')
+  assert.match(splash.setting.newAccountEvidence, /data\.unity3d/, 'a new account\'s value comes from the scene')
+  const refs = [
+    splash.setting.il, ...Object.values(splash.hit).filter((value) => value !== splash.hit.evidence), splash.attacks.projectile, splash.attacks.extraShots,
+    splash.self.gate, splash.self.flag, ...splash.self.heroes.map((entry) => entry.sink), splash.templar.window.write, splash.templar.window.clear,
+    splash.templar.effect.write, splash.templar.effect.read, splash.templar.effect.clear, splash.style.il, splash.mapPerk.reader, splash.mapPerk.il,
+  ]
+  for (const ref of refs) assert.match(ref, IL_REF)
+  assert.equal(splash.hit.radius, goalsSplash().il.read, 'the radius read of goals.json splash')
+  assert.deepEqual(splash.self.heroes.map((entry) => entry.hero), ['paladin', 'warlord'])
+  for (const entry of splash.self.heroes) {
+    const effect = effectsOf(entry.hero).find((term) => term.applies === splash.self.applies)
+    assert.ok(effect && effect.target === 'self', `${entry.hero}: a self splash effect`)
+    assert.equal(effect.sink, entry.sink, `${entry.hero}: its sink`)
+  }
+  const templar = effectsOf(splash.templar.caster).find((term) => term.applies === splash.templar.effect.applies)
+  assert.deepEqual([templar?.target, templar?.duplicates, templar?.sink], ['heroesInRange', 'latest', splash.templar.effect.write], 'templar: a team splash effect, latest writer')
+  const styled = Object.values(STYLES.styles).flatMap((style) => style.personal.filter((effect) => effect.effect === splash.style.effect))
+  assert.deepEqual(styled.map((effect) => effect.il), [splash.style.il], 'one style adds to the share, at the cited offset')
+  assert.equal(MAPS.mapPerks.perks.filter((perk) => perk.readers.includes(splash.mapPerk.reader)).length, 1, 'one map perk read there')
+  assert.ok(splash.notModelled.every((entry) => entry.reason.length > 40))
+})
+
+test('splash is read at the hit: canSplash, num > 0, the setting, num x the hit within cl::bms(3) of the target', LOCAL, () => {
+  const setting = at(splash.setting.il)
+  assert.deepEqual([setting.row.op, field(setting.row)], ['ldfld', splash.setting.loads], splash.setting.il)
+  assert.match(setting.rows[setting.i + 1].op, /^brfalse/)
+  const can = at(splash.hit.canSplash)
+  assert.ok(can.row.op === 'ldarg.s' && can.row.arg === 'd' && /^brfalse/.test(can.rows[can.i + 1].op), 'canSplash')
+  const share = at(splash.hit.share)
+  assert.ok(/^ble/.test(share.row.op) && isZero(share.rows[share.i - 1]) && share.rows[share.i - 2].arg === 'V_8', 'num > 0')
+  assert.ok(share.i < setting.i, 'the share, then the setting')
+  const value = at(splash.hit.value)
+  assert.ok(calls(value.row, 'BreakInfinity.BigDouble::cft') && calls(value.rows[value.i - 1], 'BreakInfinity.BigDouble::cfp'), 'num x the hit')
+  assert.deepEqual([value.rows[value.i - 2].arg, value.rows[value.i - 3].op], ['V_8', 'ldloc.2'])
+  const radius = at(splash.hit.radius)
+  assert.ok(calls(radius.row, 'cl::bms') && radius.rows[radius.i - 1].op === 'ldc.r4' && Number(radius.rows[radius.i - 1].arg) === goalsSplash().value, 'cl::bms(3)')
+  assert.deepEqual(rowsOf('cl::bms').map((row) => row.op), ['ldarg.1', 'dup', 'mul', 'ret'], 'cl::bms(r) = r x r')
+  const target = at(splash.hit.target)
+  assert.ok(target.row.op === 'stloc.2' && target.rows[target.i - 1].arg === 'V_48' && calls(target.rows[target.i - 3], 'BreakInfinity.BigDouble::cgd'), 'the target: the splash hit when it is more')
+  const neighbour = at(splash.hit.neighbour)
+  assert.ok(calls(neighbour.row, 'by::zt') && neighbour.rows.slice(neighbour.i - 5, neighbour.i).every((row) => row.op === 'ldc.i4.0'), 'no crit roll, no splash, no flag')
+  assert.equal(neighbour.rows[neighbour.i - 6].arg, 'V_48', 'num x the hit')
+  for (const ref of [splash.attacks.projectile, splash.attacks.extraShots]) {
+    const call = at(ref)
+    assert.ok(calls(call.row, 'cl::bmp'), ref)
+    const hit = call.rows.slice(call.i - 9, call.i).findIndex((row) => row.op === 'ldloc.1') + call.i - 9
+    assert.ok(call.rows[hit + 1].op === 'ldc.i4.1' && call.rows[hit + 2].op === 'ldc.i4.1', `${ref}: canCrit and canSplash true`)
+  }
+})
+
+test('the share: the paladin and warlord while active, the templar buff, the style and the map perk', LOCAL, () => {
+  const gate = at(splash.self.gate)
+  assert.ok(gate.row.op === 'cgt' && isZero(gate.rows[gate.i - 1]) && field(gate.rows[gate.i - 2]) === 'cl::skillActiveTime', 'skillActiveTime > 0')
+  const flag = at(splash.self.flag)
+  assert.ok(flag.row.op === 'and' && flag.rows[flag.i - 1].arg === 'd' && /^brfalse/.test(flag.rows[flag.i + 1].op), 'and canSplash')
+  assert.equal(flag.rows[flag.i + 1].arg, splash.hit.canSplash.split(' ')[1], 'skips to the splash block')
+  const blockEnd = at(splash.hit.canSplash).i
+  for (const entry of splash.self.heroes) {
+    const sink = at(entry.sink)
+    assert.ok(sink.row.op === 'stloc.s' && sink.row.arg === 'V_8' && sink.rows[sink.i - 1].op === 'add', `${entry.sink}: num + the value`)
+    assert.ok(sink.i > flag.i && sink.i < blockEnd, `${entry.hero}: behind the gate`)
+    assert.equal(branchHero(sink.rows, sink.i), SKILLS[entry.hero].enumValue, `${entry.hero}: in its branch`)
+  }
+  const { templar } = splash
+  const window = at(templar.window.write)
+  assert.equal(field(window.row), templar.window.field)
+  assert.equal(field(window.rows[window.i - 1]), 'cl::skillActiveTime', 'the window is the caster\'s active time')
+  assert.equal(branchHero(window.rows, window.i), SKILLS.templar.enumValue, 'in the templar branch')
+  assert.ok(window.rows.slice(window.i - 30, window.i).some((row) => field(row) === 'cl::heroesInRange'), 'over heroesInRange')
+  const write = at(templar.effect.write)
+  assert.deepEqual([write.row.op, field(write.row)], ['stfld', templar.effect.field])
+  const read = at(templar.effect.read)
+  assert.ok(field(read.row) === templar.effect.field && read.rows[read.i + 1].op === 'add' && read.rows[read.i + 2].arg === 'V_8', 'added to num as it is')
+  const end = at(templar.window.clear)
+  assert.ok(/^bgt/.test(end.row.op) && field(end.rows[end.i - 2]) === templar.window.field && isZero(end.rows[end.i - 1]), 'window > 0')
+  const clear = at(templar.effect.clear)
+  assert.ok(field(clear.row) === templar.effect.field && isZero(clear.rows[clear.i - 1]) && clear.i > end.i, 'cleared at 0')
+  const style = Object.values(STYLES.styles).find((entry) => entry.personal.some((effect) => effect.effect === splash.style.effect))
+  const styleRow = at(splash.style.il)
+  const effect = style.personal.find((entry) => entry.effect === splash.style.effect)
+  assert.equal(Number(styleRow.row.arg), effect.value, `${splash.style.il}: the style's value`)
+  const test = styleRow.rows.slice(styleRow.i - 6, styleRow.i)
+  assert.ok(test.some((row) => field(row) === 'cp::combatStyle') && test.some((row) => row.op === `ldc.i4.${style.enumValue}`), 'its combatStyle')
+  const perk = MAPS.mapPerks.perks.find((entry) => entry.readers.includes(splash.mapPerk.reader))
+  const reader = at(splash.mapPerk.reader)
+  assert.ok(calls(reader.row, 'ci::bjn') && Number(reader.rows[reader.i - 1].arg) === perk.enumIndex, 'ci::bjn of the perk')
+  const scale = at(splash.mapPerk.il)
+  assert.ok(scale.row.op === 'ldc.r4' && Number(scale.row.arg) === splash.mapPerk.scale && scale.i > reader.i, 'x the scale')
+  const onMap = reader.rows.slice(reader.i - 12, reader.i).find((row) => /^ldc\.i4/.test(row.op) && reader.rows[reader.rows.indexOf(row) - 1]?.arg?.endsWith('bt::onMapNum'))
+  assert.equal(Number(onMap?.op.split('.').at(-1)), perk.onMapNum, 'on the perk\'s map')
+  // The order of the adds: own skill, templar, templar mastery, style, map perk.
+  const order = [splash.self.heroes[1].sink, templar.effect.read, splash.style.il, splash.mapPerk.reader].map((ref) => at(ref).i)
+  assert.deepEqual([...order].sort((a, b) => a - b), order)
+})

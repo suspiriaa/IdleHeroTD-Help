@@ -1,15 +1,15 @@
 {
   "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
-  "units": "perLevel is the constant exactly as the game code uses it: a fraction for damage, gold, hpScale, levelCost and flatHp, percentage points for hpSkip (ci.bie returns a percent that cf::bbd compares with Random.Range(0, 100)). Every value in percent carries unit: \"percent\".",
+  "units": "perLevel is the constant exactly as the game code uses it: a fraction for damage, gold, hpScale, levelCost and flatHp, percentage points for hpSkip (ci::bie returns a percent that cf::bbd compares with Random.Range(0, 100)). Every value in percent carries unit: \"percent\".",
   "effects": {
     "damage": "global damage × (1 + level × k), k = perLevel × (1 + bonusLevel × perLevelBonus.perLevel) when perLevelBonus is set (cl::bks)",
     "damageTriangular": "global damage × perLevel × level(level + 1) / 2 when level > 0 (cl::bks)",
     "gold": "kill gold × (1 + level × k), k as for damage (cf::bbh)",
     "goldTriangular": "kill gold × perLevel × level(level + 1) / 2 when level > 0 (cf::bbh)",
-    "hpScale": "HP growth factor ci.bhx = product of (1 − level × perLevel) (cf::bbd)",
-    "levelCost": "hero level cost growth factor ci.bhy = product of (1 − level × perLevel) (dl::bpv)",
-    "hpSkip": "skip chance ci.bie in percent = sum of level × perLevel (cf::bbd)",
-    "flatHp": "spawn HP factor ci.ber = product of (1 − level × perLevel) (by::zm)"
+    "hpScale": "HP growth factor ci::bhx = product of (1 − level × perLevel) (cf::bbd)",
+    "levelCost": "hero level cost growth factor ci::bhy = product of (1 − level × perLevel) (dl::bpv)",
+    "hpSkip": "skip chance ci::bie in percent = sum of level × perLevel (cf::bbd)",
+    "flatHp": "spawn HP factor ci::ber = product of (1 − level × perLevel) (by::zm)"
   },
   "gateKinds": {
     "minWave": "statHighestWave >= wave",
@@ -32,7 +32,7 @@
       "growthPrecedence": ["every10", "every5", "default"],
       "skipRoll": "made only while the run advances from a wave above statCurrRunHighestWave; a hit leaves the next wave's HP unchanged",
       "skipChanceUnit": "percent",
-      "ruleEvidence": "cf::bbd IL_0DEB (onWaveNum incremented before the growth), IL_0E0B-IL_0E2A (wave % 10 tested before wave % 5), IL_0E42-IL_0E44 (wave < 100 for the first band, bge skips it; the same pattern for every limit), IL_0276 (skip roll only when onWaveNum > statCurrRunHighestWave), IL_032E (Random.Range(0, 100) < ci.bie()), IL_0F8E (a hit skips the HP update); IL_0256-IL_101C (one wave per call, or up to argument 2 waves when argument 1 is set; the HP is kept in a local and stored at IL_1028 after the loop)",
+      "ruleEvidence": "cf::bbd IL_0DEB (onWaveNum incremented before the growth), IL_0E0B-IL_0E2A (wave % 10 tested before wave % 5), IL_0E42-IL_0E44 (wave < 100 for the first band, bge skips it; the same pattern for every limit), IL_0276 (skip roll only when onWaveNum > statCurrRunHighestWave), IL_032E (Random.Range(0, 100) < ci::bie()), IL_0F8E (a hit skips the HP update); IL_0256-IL_101C (one wave per call, or up to argument 2 waves when argument 1 is set; the HP is kept in a local and stored at IL_1028 after the loop)",
       "il": {
         "startHp": "cf::prestigeEnd IL_04BE",
         "flatAdd": "cf::bbd IL_0F92",
@@ -59,7 +59,7 @@
         "bands.8.1": "cf::bbd IL_0F67",
         "bands.9.1": "cf::bbd IL_0F73"
       },
-      "evidence": "cf::bbd IL_0DF5 (0.04), IL_0E10 (0.25 when wave % 10 == 0), IL_0E2C (0.1 when wave % 5 == 0), IL_0E42-IL_0F73 (band factor by wave), IL_0F7D (× ci.bhx, read once at IL_01C3), IL_0F90-IL_0FAE (HP = Round((HP + 4) × (1 + g)), skipped when the skip roll hit, IL_0F8E), IL_1028 (stored to baseEnemyHp_big after the wave loop); cf::prestigeEnd IL_04BE (HP 10 at run start)"
+      "evidence": "cf::bbd IL_0DF5 (0.04), IL_0E10 (0.25 when wave % 10 == 0), IL_0E2C (0.1 when wave % 5 == 0), IL_0E42-IL_0F73 (band factor by wave), IL_0F7D (× ci::bhx, read once at IL_01C3), IL_0F90-IL_0FAE (HP = Round((HP + 4) × (1 + g)), skipped when the skip roll hit, IL_0F8E), IL_1028 (stored to baseEnemyHp_big after the wave loop); cf::prestigeEnd IL_04BE (HP 10 at run start)"
     },
     "heroLevel": {
       "dpsStart": 10,
@@ -78,7 +78,7 @@
         "file": "hero-level-start.json",
         "rule": "every hero data object of the scene starts at level 1 with levelDps_big {mantissa 1, exponent 1} = 10 (and levelCost_big 10); a built hero is a copy of it, and each level then adds dpsAdd, multiplies by dpsGrowth and rounds with BigDouble::cfc"
       },
-      "evidence": "dl::bpv IL_0116 (cost growth 1 + 0.065 × ci.bhy), IL_01F4 (cost + 10), IL_01CC / IL_01DC (dps + baseDmgIncrease, × baseDmgScale); dl::.ctor IL_0001 (baseDmgIncrease 10), IL_0010 (baseDmgScale 1.05); cq::bnz IL_005D-IL_0077 (n free levels at once: level += n), IL_00A5-IL_0118 (the same step n times, each rounded with BigDouble::cfc); cm::buttonBuild IL_011C-IL_013B (a new hero is an Object.Instantiate copy of the prefab and its heroData, whose scene data holds level 1 and levelDps_big 10)"
+      "evidence": "dl::bpv IL_0116 (cost growth 1 + 0.065 × ci::bhy), IL_01F4 (cost + 10), IL_01CC / IL_01DC (dps + baseDmgIncrease, × baseDmgScale); dl::.ctor IL_0001 (baseDmgIncrease 10), IL_0010 (baseDmgScale 1.05); cq::bnz IL_005D-IL_0077 (n free levels at once: level += n), IL_00A5-IL_0118 (the same step n times, each rounded with BigDouble::cfc); cm::buttonBuild IL_011C-IL_013B (a new hero is an Object.Instantiate copy of the prefab and its heroData, whose scene data holds level 1 and levelDps_big 10)"
     },
     "hpScalePerLevel": {
       "value": 0.005,
@@ -99,7 +99,7 @@
       "tournament": 0.5,
       "unit": "percent",
       "il": {"tournament": "ci::bie IL_0012"},
-      "evidence": "ci::bie IL_0012 (0.5 per tournEnemyHpSkipChance level); cf::bbd IL_032E (Random.Range(0, 100) < ci.bie(), read at IL_01B9)"
+      "evidence": "ci::bie IL_0012 (0.5 per tournEnemyHpSkipChance level); cf::bbd IL_032E (Random.Range(0, 100) < ci::bie(), read at IL_01B9)"
     },
     "shield": {
       "startWave": 500,

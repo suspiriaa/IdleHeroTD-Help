@@ -11,8 +11,8 @@
 //   carrying its mark, and runs its timer only while its skill is ready;
 // - an attack of a one-shot hero spends futureHp at once (cl::bmo IL_19D9) and its hit lands one flight
 //   later (cl::bmp); a spent futureHp comes back futureHpReset game seconds after it was spent while the
-//   enemy lives, and spending it again meanwhile does not restart that count (by::Update IL_035F-IL_03CD,
-//   by.cs:3767-3779: hbn counts down only while futureHp is spent); the first hit to land kills;
+//   enemy lives, and spending it again meanwhile does not restart that count (by::Update IL_03BD-IL_041C:
+//   by.hde counts down only while futureHp is spent); the first hit to land kills;
 // - with its skill ready an attack casts (skill-timing.json castRule), unless the hero marks and the
 //   target carries its type's mark: a mark falls on the target and on up to the mastery's extra marks of
 //   the unmarked live enemies near it; the skill is ready again after the active time and the cooldown

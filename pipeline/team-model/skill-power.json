@@ -4,7 +4,7 @@
     "Skill power, skill timing, uptime and the mastery power. sp = round((G + P) × M): G = terms with scope global (the same for every hero of the team), P = personal (this hero instance), M = the product of the multiplier terms.",
     "A term reads the field `loads` (or calls `calls`) at il.read, holds its constant at il.k when it has one, and is combined into the running value at il.apply; form says how, and forms gives the arithmetic (add, sub, mul, div from the read or constant to il.apply) each op of the form shows in the IL. source names the save field or the other table (styles.json, aggregation.json, hero-attributes.json) that gives the field its value.",
     "masteryPower and the timing sections of skill-timing.json (duration, activeTime, cooldown, cooldownSpeed, instantChance) use the same term shape and forms; their formula line says how the terms combine. The mastery rules (unlock rank, levels, ascension) are in skill-mastery.json.",
-    "Terms with notModelled name an entry of notModelled: their constant is verified but the evaluator leaves them out (run-scoped cards, events, spells). The astral terms take cf.mapPerkBonus and ci.bfa from aggregation.json astralScaling (scaling).",
+    "Terms with notModelled name an entry of notModelled: their constant is verified but the evaluator leaves them out (run-scoped cards, events, spells). The astral terms take cf.mapPerkBonus and ci::bfv from aggregation.json astralScaling (scaling).",
     "symbols defines the letters used here and in the skill tables. All times are game seconds (cf.adjDeltaTime). arithmetic says which values are float32 and which double."
   ],
   "formula": "sp = round((G + P) * M)",
@@ -14,7 +14,7 @@
     "evidence": "cl::blr IL_0005 (cl::bls(false): G as an integer, without its own percent block) IL_00D6 (G + P as a float32) IL_0214 (ci::bby) IL_0219; ci::bby IL_0001 (1) IL_0006 (rem) IL_0007 (0.5) IL_000C IL_000F (Ceil) IL_0017 (Floor)"
   },
   "arithmetic": {
-    "rule": "Skill power, mastery power and the skill values are float32 (Single): every literal is an ldc.r4, cl::blr converts G + P to Single (conv.r4) and multiplies Singles, ci::bcd returns a Single product, and the mastery round forms are ci.bbp of a float32 product such as ci.bbp(5f × mp × L). Compute with Math.fround after every multiplication and addition, every literal as Math.fround(literal), and apply ci::bby last. doubles names the exceptions: kind core, the a + b·sp core itself is double; kind after, the float32 core is widened and the rest is double. A float32 value that multiplies a double stat (crit damage, for example) is widened exactly and needs no exception.",
+    "rule": "Skill power, mastery power and the skill values are float32 (Single): every literal is an ldc.r4, cl::blr converts G + P to Single (conv.r4) and multiplies Singles, ci::bcd returns a Single product, and the mastery round forms are ci::bby of a float32 product such as ci::bby(5f × mp × L). Compute with Math.fround after every multiplication and addition, every literal as Math.fround(literal), and apply ci::bby last. doubles names the exceptions: kind core, the a + b·sp core itself is double; kind after, the float32 core is widened and the rest is double. A float32 value that multiplies a double stat (crit damage, for example) is widened exactly and needs no exception.",
     "il": {"spSingle": "cl::blr IL_00D6", "mpSingle": "ci::bcd IL_00E3", "masteryRound": "cl::bmo IL_0875"},
     "doubles": [
       {"hero": "samurai", "kind": "core", "rule": "0.3499999940395355 + 0.03 × (double)sp, then a BigDouble", "il": "cl::Update IL_070E", "widen": "cl::Update IL_0726"},
@@ -36,7 +36,7 @@
         "gp": 25, "rune": 6, "float32Product": 26.499998092651367, "sp": 26, "doubleProduct": 26.5, "doubleSp": 27
       },
       {
-        "case": "round(perLevel·mp·L) with perLevel 1, prestigeMasteryPower 36, ultimusMasterySkillPower 5, L = 5 (ci.bbp(L × mp))",
+        "case": "round(perLevel·mp·L) with perLevel 1, prestigeMasteryPower 36, ultimusMasterySkillPower 5, L = 5 (ci::bby(L × mp))",
         "prestige": 36, "ultimus": 5, "L": 5, "float32Product": 8.5, "rounded": 9, "doubleProduct": 8.499999999999998, "doubleRounded": 8
       },
       {"case": "a negative skill power: expProducer −5 alone with grandMaster × 1.05", "gp": -5, "styleMultiplier": 1.05, "float32Product": -5.25, "sp": -6}
@@ -144,7 +144,7 @@
     },
     {
       "id": "event4", "scope": "global", "op": "add", "form": "event",
-      "source": "event type 4 while active: (int) ci.biw(3, true)",
+      "source": "event type 4 while active: (int) ci::bjr(3, true)",
       "calls": "ci::bjr", "perLevel": 1,
       "il": {"read": "cl::bls IL_0122", "apply": "cl::bls IL_0128"},
       "notModelled": "event4",
@@ -229,14 +229,14 @@
     },
     {
       "id": "map1Perk", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*perk",
-      "source": "map 1 with perk 4 equipped: ci.bis(4) percent",
+      "source": "map 1 with perk 4 equipped: ci::bjn(4) percent",
       "calls": "ci::bjn", "perLevel": 0.01,
       "il": {"read": "cl::blr IL_0124", "k": "cl::blr IL_012A", "apply": "cl::blr IL_0131"},
       "evidence": "cl::blr IL_0104 (map 1) IL_0110 (perk 4 equipped) IL_0124 (ci::bjn) IL_012A (0.01)"
     },
     {
       "id": "astralSkills", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*astral",
-      "source": "Astral map with the skills perks (hr.astralMapPerks 5): 1 + 0.05 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci.bfa(); cf.mapPerkBonus and ci.bfa as in aggregation.json astralScaling",
+      "source": "Astral map with the skills perks (hr.astralMapPerks 5): 1 + 0.05 × cf.mapPerkBonus × (1 + 0.1 × bt.map7Perks_skillGroup6) × ci::bfv(); cf.mapPerkBonus and ci::bfv as in aggregation.json astralScaling",
       "loads": "cf::mapPerkBonus",
       "scaling": ["aggregation.json astralScaling.mapPerkBonus", "aggregation.json astralScaling.bfa"],
       "perLevel": 0.05,
@@ -253,7 +253,7 @@
     },
     {
       "id": "placementSlot", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*slotLevel",
-      "source": "placement slot bonus 6 (skill power %) of the hero slot, ci.bit(6, placementNum)",
+      "source": "placement slot bonus 6 (skill power %) of the hero slot, ci::bjo(6, placementNum)",
       "calls": "ci::bjo", "perLevel": 0.01,
       "il": {"read": "cl::blr IL_01BE", "k": "cl::blr IL_01C4", "apply": "cl::blr IL_01CB"},
       "evidence": "cl::blr IL_01B2 (bonus 6) IL_01B9 (cp.placementNum) IL_01BE (ci::bjo) IL_01C4 (0.01)"
@@ -306,14 +306,14 @@
       },
       {
         "id": "map1Perk", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*perk",
-        "source": "map 1 with perk 7 equipped: ci.bis(7) percent",
+        "source": "map 1 with perk 7 equipped: ci::bjn(7) percent",
         "calls": "ci::bjn", "perLevel": 0.01,
         "il": {"read": "ci::bcd IL_009A", "k": "ci::bcd IL_00A0", "apply": "ci::bcd IL_00A7"},
         "evidence": "ci::bcd IL_007A (map 1) IL_008B (perk 7) IL_009A (ci::bjn) IL_00A0 (0.01)"
       },
       {
         "id": "map2Perk", "scope": "multiplier", "op": "mul", "form": "1 + perLevel*perk",
-        "source": "map 2 with perk 15 equipped: ci.bis(15) percent",
+        "source": "map 2 with perk 15 equipped: ci::bjn(15) percent",
         "calls": "ci::bjn", "perLevel": 0.01,
         "il": {"read": "ci::bcd IL_00D3", "k": "ci::bcd IL_00D9", "apply": "ci::bcd IL_00E0"},
         "evidence": "ci::bcd IL_00B0 (map 2) IL_00C2 (perk 15) IL_00D3 (ci::bjn) IL_00D9 (0.01)"
@@ -365,7 +365,7 @@
     "attSpeed": {
       "meaning": "attacks per second of the hero (cl.attSpeed = cl::bkt(true)); one attack, and so one chance to cast, every 1 / attSpeed game seconds",
       "field": "cl::attSpeed", "status": "verified",
-      "evidence": "cl::Update IL_0DBA (attack timer + adjDeltaTime) IL_0DD4 (cl.hhd = 1 / attSpeed, taken off the timer) IL_0E29 (cl::bmo once per attack)"
+      "evidence": "cl::Update IL_0DBA (attack timer + adjDeltaTime) IL_0DD4 (cl::hhd = 1 / attSpeed, taken off the timer) IL_0E29 (cl::bmo once per attack)"
     },
     "hit": {"meaning": "per-hit damage of the hero after the weakness and boss multipliers", "status": "verified", "evidence": "cl::bmo IL_01F6 (the hit passed to by::zt)"},
     "bfb": {"meaning": "energy of a new wave, ci::bfw()", "status": "verified", "evidence": "cq::bnw IL_0021 (ci::bfw)"},
@@ -409,11 +409,11 @@
       "ops": {"mul": ["mul", "add", "mul"]}
     },
     "1 + perLevel*perk": {
-      "meaning": "× (1 + perLevel × the perk value ci.bis)",
+      "meaning": "× (1 + perLevel × the perk value ci::bjn)",
       "ops": {"mul": ["mul", "add", "mul"]}
     },
     "1 + perLevel*slotLevel": {
-      "meaning": "× (1 + perLevel × the slot bonus ci.bit)",
+      "meaning": "× (1 + perLevel × the slot bonus ci::bjo)",
       "ops": {"mul": ["mul", "add", "mul"]}
     },
     "1 + perLevel*(level - 20)": {
@@ -421,15 +421,15 @@
       "ops": {"mul": ["mul", "add", "mul"]}
     },
     "1 + perLevel*astral": {
-      "meaning": "× (1 + perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci.bfa())",
+      "meaning": "× (1 + perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci::bfv())",
       "ops": {"mul": ["mul", "mul", "mul", "add", "mul"]}
     },
     "1 - perLevel*astral": {
-      "meaning": "× (1 − perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci.bfa())",
+      "meaning": "× (1 − perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci::bfv())",
       "ops": {"mul": ["mul", "mul", "mul", "sub", "mul"]}
     },
     "round(perLevel*astral)": {
-      "meaning": "+ round(perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci.bfa())",
+      "meaning": "+ round(perLevel × cf.mapPerkBonus × (1 + groupStep × map7Perks_skillGroup6) × ci::bfv())",
       "ops": {"add": ["mul", "mul", "mul", "add"]}
     },
     "durationScale*D": {
@@ -461,7 +461,7 @@
       "ops": {"mul": ["mul", "sub", "mul"]}
     },
     "1 - perLevel*perk": {
-      "meaning": "× (1 − perLevel × the perk value ci.bis)",
+      "meaning": "× (1 − perLevel × the perk value ci::bjn)",
       "ops": {"mul": ["mul", "sub", "mul"]}
     },
     "1 - perLevel*effect*level": {
@@ -469,7 +469,7 @@
       "ops": {"mul": ["mul", "mul", "sub", "mul"]}
     },
     "1 - perLevel*slotLevel": {
-      "meaning": "× (1 − perLevel × the slot bonus ci.bit)",
+      "meaning": "× (1 − perLevel × the slot bonus ci::bjo)",
       "ops": {"mul": ["mul", "sub", "mul"]}
     },
     "max(C, base - perLevel*level)": {

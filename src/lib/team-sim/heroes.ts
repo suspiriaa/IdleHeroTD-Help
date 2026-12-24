@@ -8,7 +8,8 @@
 //   live hit and attack speed buffs (skills.json liveBuffs), and the hero's live hit and attack interval are
 //   recomputed at the write and when the window ends (cl::bkm), the attack speed before its cap, the excess raising
 //   the hit (cap); a viking, warlord, warden or deadeye adds its own hit, attack speed and range buffs while its own
-//   skill is active (skills.json liveBuffs self), recomputed at its cast and at the end of its active time;
+//   skill is active (skills.json liveBuffs self), recomputed at its cast and at the end of its active time; a templar
+//   cast writes its splash share the same way (skills.json liveBuffs splash), read at the hit and cleared with its window;
 // - targeting (goals-waves.json enemy.targeting): the retarget timer runs to gameSpeedEffect, and a
 //   hero also retargets when its target is gone; it takes the eligible enemy with the smallest
 //   distanceToTower (the leading one, first spawned on a tie). Eligible (cl::bml): alive, spawned, in
@@ -43,7 +44,7 @@ export function startTimers(state: SimState): HeroTimers[] {
     const active = at < activeTime ? activeTime - at : 0
     const timers: HeroTimers = {
       attack: 0, retarget: 0, target: null, active, cooldown: at < activeTime ? cooldown : activeTime + cooldown - at, accumulator: 0,
-      buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], damageFactor: 1, interval: hero.interval, range: hero.range,
+      buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], buffSplash: [], damageFactor: 1, interval: hero.interval, range: hero.range,
     }
     if (hero.self && active > 0) liveStats(state.world, hero, timers)
     return timers
@@ -53,7 +54,7 @@ export function startTimers(state: SimState): HeroTimers[] {
 // A hero holds its buff fields only while a window is open: a cast gives it them, the end of its last window takes
 // them away, so the frames of a hero that holds no buff skip them. The fields taken away are kept for the hero's
 // next cast: every value and chance in them is 0 by then and every window closed (at most 0), as fresh ones.
-interface BuffFields { value: number[]; left: number[]; instant: number[]; damage: number[]; speed: number[] }
+interface BuffFields { value: number[]; left: number[]; instant: number[]; damage: number[]; speed: number[]; splash: number[] }
 const keptBuffs = new WeakMap<HeroTimers, BuffFields>()
 
 function holdBuffs(timers: HeroTimers, fields: number): void {
@@ -61,7 +62,7 @@ function holdBuffs(timers: HeroTimers, fields: number): void {
   let kept = keptBuffs.get(timers)
   if (!kept || kept.left.length !== fields) {
     const zeros = (): number[] => Array.from({ length: fields }, () => 0)
-    kept = { value: zeros(), left: zeros(), instant: zeros(), damage: zeros(), speed: zeros() }
+    kept = { value: zeros(), left: zeros(), instant: zeros(), damage: zeros(), speed: zeros(), splash: zeros() }
     keptBuffs.set(timers, kept)
   }
   timers.buffValue = kept.value
@@ -69,6 +70,7 @@ function holdBuffs(timers: HeroTimers, fields: number): void {
   timers.buffInstant = kept.instant
   timers.buffDamage = kept.damage
   timers.buffSpeed = kept.speed
+  timers.buffSplash = kept.splash
 }
 
 /**
@@ -139,6 +141,7 @@ function countDownBuffs(world: SimWorld, hero: SimHero, timers: HeroTimers): voi
     timers.buffInstant[field] = 0
     timers.buffDamage[field] = 0
     timers.buffSpeed[field] = 0
+    timers.buffSplash[field] = 0
   }
   if (live) liveStats(world, hero, timers)
   if (open > 0) return
@@ -147,6 +150,7 @@ function countDownBuffs(world: SimWorld, hero: SimHero, timers: HeroTimers): voi
   timers.buffInstant = NO_BUFFS
   timers.buffDamage = NO_BUFFS
   timers.buffSpeed = NO_BUFFS
+  timers.buffSplash = NO_BUFFS
 }
 
 /** The fields of a hero that holds no buff: empty, and never written (holdBuffs gives a hero its own before a cast writes). */
@@ -199,6 +203,7 @@ export function castBuffs(state: SimState, hero: SimHero): void {
       const drawn = value.lo === value.hi ? value.lo : f32(value.lo + (value.hi - value.lo) * state.rng())
       if (value.stat === 'cooldown') timers.buffValue[cast.field] = drawn
       else if (value.stat === 'damage') timers.buffDamage[cast.field] = drawn
+      else if (value.stat === 'splash') timers.buffSplash[cast.field] = drawn
       else timers.buffSpeed[cast.field] = drawn
     }
     if (cast.instant !== null) timers.buffInstant[cast.field] = cast.instant

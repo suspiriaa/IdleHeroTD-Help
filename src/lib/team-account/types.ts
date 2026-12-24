@@ -152,6 +152,8 @@ export interface FieldMention {
   kind: AccountKind
   /** The entry of a list field the table reads. */
   index?: number
+  /** The value a new account holds, when the table gives it (a `newAccount` switch next to the field it loads). */
+  newAccount?: boolean
 }
 
 /** A table of pipeline/team-model/, scanned for the save fields it reads. */

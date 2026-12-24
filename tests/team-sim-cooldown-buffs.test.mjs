@@ -4,8 +4,9 @@
 // they are above 0 (cl::Update IL_0820-IL_0890); then each window counts down and at 0 clears its value and,
 // for the warlock, the instant chance of its mastery (cl::Update IL_0A32-IL_0AEE); the instant roll at the end
 // of the active time reads that chance (cl::Update IL_03F9). A hero holds one buff field per caster type (the live
-// buff casters of skills.json liveBuffs first, then the warlock); the necromancer's cast also writes its live hit and
-// attack speed buffs (tests/team-sim-live-buffs.test.mjs).
+// buff casters of skills.json liveBuffs first, then the templar of liveBuffs splash, then the warlock); the necromancer's
+// cast also writes its live hit and attack speed buffs (tests/team-sim-live-buffs.test.mjs), the templar's its splash
+// share (tests/team-sim-splash.test.mjs).
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { loadTsModule } from '../scripts/lib/load-engine.mjs'
@@ -16,8 +17,11 @@ const { runSkillTimers, castBuffs } = await loadTsModule('src/lib/team-sim/heroe
 const { buildWorld } = await loadTsModule('src/lib/team-sim/world.ts')
 const { createRng } = await loadTsModule('src/lib/rng.ts')
 
-/** One buff field per caster type: the live buff casters first, then the cooldown casters (world.ts buffCasters). */
-const FIELDS = [...new Set([...models.skills.liveBuffs.buffs.map((buff) => buff.caster), ...models.skillTiming.cooldownSpeed.terms.flatMap((term) => (term.buff ? [term.buff.caster] : []))])]
+/** One buff field per caster type: the live buff casters first, the splash caster, then the cooldown casters (world.ts buffCasters). */
+const FIELDS = [...new Set([
+  ...models.skills.liveBuffs.buffs.map((buff) => buff.caster), models.skills.liveBuffs.splash.templar.caster,
+  ...models.skillTiming.cooldownSpeed.terms.flatMap((term) => (term.buff ? [term.buff.caster] : [])),
+])]
 const WARLOCK = FIELDS.indexOf('warlock')
 const NECROMANCER = FIELDS.indexOf('necromancer')
 const cooldownCast = (field, lo, hi, targets, instant = null) => ({ field, targets, values: [{ stat: 'cooldown', lo, hi }], live: false, instant })
@@ -27,12 +31,13 @@ const simHero = (index, buffCast = null, skill = {}) => ({ index, skill: { activ
 const timers = (extra = {}) => ({
   attack: 0, retarget: 0, target: null, active: 0, cooldown: 0,
   buffValue: FIELDS.map(() => 0), buffLeft: FIELDS.map(() => 0), buffInstant: FIELDS.map(() => 0), buffDamage: FIELDS.map(() => 0), buffSpeed: FIELDS.map(() => 0),
+  buffSplash: FIELDS.map(() => 0),
   damageFactor: 1, interval: 1, ...extra,
 })
 const stateOf = (heroes, heroTimers, seed = 1) => ({ world: { step: STEP, heroes, buffFields: FIELDS.length, overflowStep: 0.1 }, rng: createRng(seed), heroes: heroTimers })
 
-test('the tables name the four buff casters whose fields the simulation keeps per hero', () => {
-  assert.deepEqual(FIELDS.slice().sort(), ['druid', 'necromancer', 'warlock', 'wizard'])
+test('the tables name the five buff casters whose fields the simulation keeps per hero', () => {
+  assert.deepEqual(FIELDS.slice().sort(), ['druid', 'necromancer', 'templar', 'warlock', 'wizard'])
 })
 
 test('a warlock cast writes its value and its active time on every hero in its range, itself included', () => {
@@ -121,16 +126,17 @@ test('the world gives each warlock and necromancer its buff cast: its range in s
 test('a hero takes its buff fields again at the next cast after its last window closed, cleared, instead of new ones', () => {
   const cast = cooldownCast(WARLOCK, 2, 2, [0, 1])
   const heroes = [simHero(0, cast), simHero(1)]
-  const empty = () => ({ attack: 0, retarget: 0, target: null, active: 0, cooldown: 30, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], damageFactor: 1, interval: 1 })
+  const empty = () => ({ attack: 0, retarget: 0, target: null, active: 0, cooldown: 30, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], buffSplash: [], damageFactor: 1, interval: 1 })
   const state = stateOf(heroes, [{ ...empty(), active: 0.15 }, empty()])
   castBuffs(state, heroes[0])
   const held = state.heroes[1]
-  const arrays = [held.buffValue, held.buffLeft, held.buffInstant, held.buffDamage, held.buffSpeed]
+  const fieldsOf = () => [held.buffValue, held.buffLeft, held.buffInstant, held.buffDamage, held.buffSpeed, held.buffSplash]
+  const arrays = fieldsOf()
   for (let frame = 0; frame < 3; frame += 1) runSkillTimers(state, heroes[1], held)
-  assert.deepEqual(arrays.map((_, at) => [held.buffValue, held.buffLeft, held.buffInstant, held.buffDamage, held.buffSpeed][at].length), [0, 0, 0, 0, 0], 'no buff held after the window')
+  assert.deepEqual(fieldsOf().map((array) => array.length), [0, 0, 0, 0, 0, 0], 'no buff held after the window')
   state.heroes[0].active = 5
   castBuffs(state, heroes[0])
-  assert.deepEqual([held.buffValue, held.buffLeft, held.buffInstant, held.buffDamage, held.buffSpeed].map((array, at) => array === arrays[at]), [true, true, true, true, true], 'the same arrays')
+  assert.deepEqual(fieldsOf().map((array, at) => array === arrays[at]), [true, true, true, true, true, true], 'the same arrays')
   assert.equal(held.buffValue[WARLOCK], 2)
   assert.equal(held.buffLeft[WARLOCK], 5)
   assert.equal(held.buffValue[NECROMANCER], 0)

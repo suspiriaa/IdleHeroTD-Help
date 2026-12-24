@@ -238,7 +238,7 @@
     "enemiesInRange": {
       "who": "every enemy inside the range circle (cl::bmk) of a placed hero of this type whose skill is active, not being dragged, and that the enemy is not class-immune to (cl::bmi)",
       "when": "every aura field of the enemy is reset and evaluated again every 0.1 s of Time.deltaTime (no longer scaled by cf.gameSpeedEffect since v17.1) and once more when the enemy dies; the gold, exp and energy auras are read at that last evaluation, so the enemy must die inside an active aura",
-      "evidence": "by::bag IL_0014-IL_00A6 (reset) IL_00B0 (only with an aura hero placed) IL_00E2 (skillActiveTime > 0) IL_00F2 (not dragging) IL_00FE (cl::bmi) IL_010F (cl::bmk); by::Update IL_0441-IL_0458 (by.hdf += Time.deltaTime; at 0.1 reset, IL_0458 the 0.1) IL_046B (by::bag); by::zt IL_1C7C (at death)"
+      "evidence": "by::bag IL_0014-IL_00A6 (reset) IL_00B0 (only with an aura hero placed) IL_00E2 (skillActiveTime > 0) IL_00F2 (not dragging) IL_00FE (cl::bmi) IL_010F (cl::bmk); by::Update IL_0441-IL_0458 (by::hdf += Time.deltaTime; at 0.1 reset, IL_0458 the 0.1) IL_046B (by::bag); by::zt IL_1C7C (at death)"
     },
     "castTarget": {
       "who": "the enemy the hero attacks when it casts; for a mark the cast skips an enemy that already carries the mark of that hero type (cl::bmm), so an enemy is marked once",
@@ -301,11 +301,11 @@
       "evidence": "by::zt IL_044A IL_0450 IL_04CC IL_04D2 IL_0588 IL_058E IL_0755 IL_075B, by::zz IL_0038 IL_003E (the counter is compared with by.immuneLimit before it is raised)"
     },
     "immuneClasses": {
-      "rule": "by::zs() is true for a supreme-variant techBoss, every ultimusSupreme, a masterRuneBoss while by.hda > 0 and a pvpBoss from league 5 once its master spawn timer is at most 0.1",
+      "rule": "by::zs() is true for a supreme-variant techBoss, every ultimusSupreme, a masterRuneBoss while by::heq > 0 and a pvpBoss from league 5 once its master spawn timer is at most 0.1",
       "classes": [
         {"name": "techBoss", "value": 6, "il": "by::zs IL_0006", "when": "by.isSupremeVariant"},
         {"name": "ultimusSupreme", "value": 12, "il": "by::zs IL_0019", "when": "always"},
-        {"name": "masterRuneBoss", "value": 13, "il": "by::zs IL_0025", "when": "by.hda > 0"},
+        {"name": "masterRuneBoss", "value": 13, "il": "by::zs IL_0025", "when": "by::heq > 0"},
         {"name": "pvpBoss", "value": 11, "il": "by::zs IL_003E", "when": "bt.pvpBossLeague >= 5 and by.pvpBossMasterSpawnTimer <= 0.1"}
       ],
       "skippedBy": ["by::zt IL_03EA", "by::zt IL_04C1", "by::zt IL_0553", "by::zt IL_0720", "by::zz IL_0001", "by::bag IL_0127"],
@@ -333,6 +333,29 @@
       ],
       "closedForm": {"status": "modelChoice", "reason": "the wave simulation plays these buffs; the closed form leaves them out, as it leaves the team buffs. With the same random draws with and without them (12 seeds x 40 waves at 1/60 s, a neutral account of rank 3139 and level 6000), they moved the simulated gold, energy and exp by at most 0.018 log10 (lava_2 gold at wave 12000, one warlord) on the reference teams, the archer mark teams of team-eval-marks-real (one and three warlords, waves 5000 and 12000: 0) and the teams the search returns for the owner's save and for neutral accounts (one viking at wave 12000: 0.006); their time average over the hero's own window in the closed form's many-hit DPS and attack rates moved its gap to the simulation by at most 0.001 (screenshot team at 12000, lava_2 at 12000)."},
       "evidence": "cl::bkr IL_030F IL_0310 (the buff switch) IL_0316-IL_0320 (skillActiveTime > 0) IL_043C IL_0467 IL_0492 (warlord, warden, deadeye); cl::bkt IL_00F9 IL_00FA IL_0100-IL_010A IL_0119 IL_0191 IL_01B3 IL_01D5 (viking, warlord, warden, deadeye, then the wizard and necromancer buffs); cl::bkw IL_00B4 IL_00B5 IL_00B8-IL_00C2 IL_00CF (warden); cl::Update IL_014C-IL_0180 (the active time runs out and is set to 0) IL_018F IL_0284 IL_037E IL_03A1 (the recompute of each); cl::bmo IL_0341 IL_0446 IL_1418 IL_1464 (at the cast); cl::bkj IL_0038 (cl::bkk) IL_0257 (cl::bkm); cl::bkk IL_045B-IL_046D (the range)"
+    },
+    "splash": {
+      "rule": "a hit with canSplash (the projectile of an attack, cl::bmo IL_19EA and the extra shots IL_1D64; never an area or strikes cast, a splash hit or a cast shot's hit on its neighbours) adds up its splash share num at the hit, in float32 and in this order: its own skill while its active time is above 0 (the paladin and the warlord), the templar buff it holds, the templar mastery, its style (styles.json splashDamage), the map perk (goals-maps.json map5_splashDmg, 0.01 per point) and the hero-damage spell. With bt.settingsSplashDmg on and num > 0, every other living enemy with a squared distance to the target of at most cl::bms(3) = 3 x 3 (goals.json splash) takes num x the hit (crit included, no new roll, no splash of its own), and the target takes num x the hit instead of the hit when that is more. A Skill Support hero's projectile carries a hit of 0 (cl::bmo IL_197C), so it splashes nothing.",
+      "setting": {"loads": "bt::settingsSplashDmg", "il": "by::zt IL_11BE", "newAccount": true, "status": "verified",
+        "newAccountEvidence": "bt::.ctor sets no setting and SettingsMenu::clickedCheckbox IL_06A4 (the settings checkbox) is the only write of the field, so a new account keeps the value the scene's bt (the save object before a save is loaded) holds: settingsSplashDmg = 1 in data.unity3d (the 16392 bytes of the object read whole with the snapshot's type trees; settingsMusic, settingsSound and settingsReduceEnemySpeed = 1 next to it)"},
+      "hit": {"canSplash": "by::zt IL_1116", "share": "by::zt IL_11B8", "value": "by::zt IL_11D0", "radius": "by::zt IL_11DD", "target": "by::zt IL_1222", "neighbour": "by::zt IL_126C",
+        "evidence": "by::zt IL_1116 IL_1118 (canSplash) IL_11B1-IL_11B8 (num > 0) IL_11BD-IL_11C3 (the setting) IL_11C8-IL_11D5 (num x the hit) IL_11D7-IL_11DD (cl::bms(3): the radius squared) IL_120C-IL_1222 (the target: the splash hit when it is more) IL_1225-IL_1260 (another living enemy within the radius) IL_1262-IL_126C (by::zt on it with canCrit, canSplash and the other flags false); cl::bms IL_0000-IL_0003 (r x r)"},
+      "attacks": {"projectile": "cl::bmo IL_19EA", "extraShots": "cl::bmo IL_1D64",
+        "evidence": "cl::bmo IL_19DE-IL_19EA (cl::bmp(target, hit, canCrit true, canSplash true, …)) IL_1D54-IL_1D64 (the extra shots, canSplash true); cl::bmp IL_004B-IL_0057 (go::bwh with the four flags in order) go::bwh IL_002B IL_002D (the projectile keeps canSplash); go::Update IL_0169 IL_0195 (by::zt with it where it lands); the casts that replace the attack (cl/cj::MoveNext IL_00D1 IL_0160, cl/ck::MoveNext IL_01E3) and the samurai pulse (cl::Update IL_07D8) call by::zt with canSplash false"},
+      "self": {"gate": "by::zt IL_0BCC", "flag": "by::zt IL_0BD0", "applies": "splash",
+        "heroes": [{"hero": "paladin", "sink": "by::zt IL_0C7A"}, {"hero": "warlord", "sink": "by::zt IL_0D7B"}],
+        "evidence": "by::zt IL_0BC1-IL_0BCC (skillActiveTime > 0) IL_0BCE-IL_0BD1 (and canSplash); IL_0C59 (heroId 6) IL_0C64-IL_0C7A (num + a + b sp, skills-damage.json paladin); IL_0D5C (heroId 11) IL_0D65-IL_0D7B (num + a + b sp, skills-damage.json warlord)"},
+      "templar": {"caster": "templar", "window": {"field": "cl::templarSkillActiveTime", "write": "cl::bmo IL_0C0E", "clear": "cl::Update IL_0A92"},
+        "effect": {"applies": "splash", "field": "cl::templarSkillSplashDmg", "write": "cl::bmo IL_0C02", "read": "by::zt IL_1120", "clear": "cl::Update IL_0A9A"},
+        "evidence": "cl::bmo IL_0BCC (heroId 22) IL_0BD9 (heroesInRange) IL_0BEF-IL_0C02 (0.1 + 0.01 sp on each, skills-damage.json templar) IL_0C08-IL_0C0E (the window: the caster's active time) IL_0C13-IL_0C18 (the mastery bonus back to 0); by::zt IL_111D-IL_1126 (added to num, read as it is: 0 once cleared); cl::Update IL_0A6D-IL_0A82 (count down) IL_0A92 (at 0) IL_0A9A (cleared) IL_0AA5 (the mastery bonus cleared)"},
+      "style": {"effect": "splashDamage", "il": "by::zt IL_1150", "evidence": "by::zt IL_1140-IL_1156 (combatStyle 5: num + 0.1, styles.json crowdControl)"},
+      "mapPerk": {"reader": "by::zt IL_1174", "scale": 0.01, "il": "by::zt IL_117A", "evidence": "by::zt IL_1158-IL_116E (onMapNum 4 and the perk equipped) IL_1170-IL_1181 (num + ci::bjn(35) x 0.01)"},
+      "notModelled": [
+        {"id": "splashMastery", "heroes": ["paladin", "templar"], "reason": "the paladin mastery adds 0.01 mp L per consecutive hit on one enemy (by::zt IL_0C7C-IL_0CC6, cl.paladinMasteryConsecHits) and the templar mastery grows the bonus of the heroes it buffs each second (by::zt IL_1128-IL_113E, cl.templarMasterySplashBonus); they belong to the remaining masteries (roadmap.md)"},
+        {"id": "splashSpell", "reason": "the hero-damage spell adds 0.1 per tier from tier 2 while it runs (by::zt IL_1183-IL_11AF); spells are out of scope"}
+      ],
+      "closedForm": {"status": "modelChoice", "reason": "the wave simulation plays splash; the closed form (the one-shot race and the many-hit DPS) leaves it out, and the damage goal and the clear test do not read it (cl::bkq). With the same seeds with the setting on and off (12 seeds x 40 waves at 1/60 s), it moved no simulated yield by more than 0.002 log10 where the setting is on: a neutral account of rank 3139 and level 6000 on the reference teams (lava_2 at wave 12000, one warlord: gold -0.002, energy +0.001; the screenshot team: 0), the archer mark teams of team-eval-marks-real with one and three warlords (0) and the teams the search returns (exp at waves 5000 and 12000, gold at 5000 and 12000 with three paladins, energy at 12000, and at rank 250, level 2500 and wave 1000 on Island Hideout exp with two warlords, gold with a templar, energy: 0); so no closed form of it can narrow those gaps. The owner's save has the setting off. Turned on, the owner's Lava Dungeon gold team (one paladin of high skill power) lost 0.247 log10 of gold in play (energy -0.034): its splash takes kills from the gold heroes, which the closed form would need the splash kills in the race for; it leaves that to the re-rank, whose simulation plays it."},
+      "status": "verified"
     },
     "buffs": [
       {"caster": "druid", "window": {"field": "cl::druidSkillActiveTime", "write": "cl::bmo IL_071C", "clear": "cl::Update IL_093C"},

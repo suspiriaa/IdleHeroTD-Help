@@ -27,7 +27,7 @@ export interface Enemy {
   /** HP left as a share of its HP; futureHp also takes the hits on their way (by.futureHp). */
   hp: number
   futureHp: number
-  /** by.hbn: game seconds a spent futureHp still waits before it is set back to the HP left. */
+  /** by.hde: game seconds a spent futureHp still waits before it is set back to the HP left. */
   futureWait: number
   /** by.hdf: real seconds since its auras were last evaluated, and the damage-taken factor found then. */
   auraClock: number
@@ -40,7 +40,7 @@ export interface Enemy {
 }
 
 export interface HeroTimers {
-  /** Attack timer (cl.het) and retarget timer (cl.heu). */
+  /** Attack timer (cl.hhe) and retarget timer (cl.hhf). */
   attack: number
   retarget: number
   target: Enemy | null
@@ -63,6 +63,8 @@ export interface HeroTimers {
    */
   buffDamage: number[]
   buffSpeed: number[]
+  /** The splash share it holds, by the same fields (cl.templarSkillSplashDmg; 0: none), cleared with its window. */
+  buffSplash: number[]
   /** The live hit over the hit without buffs, the attack interval and the range, as cl::bkm and cl::bkj last recomputed them. */
   damageFactor: number
   interval: number

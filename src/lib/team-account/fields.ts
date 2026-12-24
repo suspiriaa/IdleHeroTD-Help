@@ -26,6 +26,8 @@ export interface AccountField {
   kind: AccountKind
   /** The entries of a list field the model reads (may be empty: every entry is read). */
   indexes: number[]
+  /** A flag's value on a new account when a table gives it (FieldMention newAccount); the neutral account holds it. */
+  newAccount?: boolean
 }
 
 export interface MapFields {
@@ -111,16 +113,21 @@ function modelMentions(models: TeamModels): FieldMention[] {
   ]
 }
 
+const newAccountOf = (mention: FieldMention): Pick<AccountField, 'newAccount'> => (mention.newAccount === undefined ? {} : { newAccount: mention.newAccount })
+
 function mergeMentions(mentions: FieldMention[]): Map<string, AccountField> {
   const merged = new Map<string, AccountField>()
   for (const mention of mentions) {
     const known = merged.get(mention.field)
     const indexes = mention.index === undefined ? [] : [mention.index]
     if (!known) {
-      merged.set(mention.field, { field: mention.field, kind: mention.kind, indexes })
+      merged.set(mention.field, { field: mention.field, kind: mention.kind, indexes, ...newAccountOf(mention) })
     } else {
       known.kind = mergeKinds(known.kind, mention.kind, mention.field)
       known.indexes.push(...indexes)
+      if (mention.newAccount === undefined) continue
+      if (known.newAccount !== undefined && known.newAccount !== mention.newAccount) throw new Error(`team model: ${mention.field} has two values for a new account`)
+      known.newAccount = mention.newAccount
     }
   }
   for (const entry of merged.values()) entry.indexes = [...new Set(entry.indexes)].sort((a, b) => a - b)

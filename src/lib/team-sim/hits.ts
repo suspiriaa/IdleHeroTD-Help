@@ -4,11 +4,14 @@
 // BigDouble::cfc, and the hero whose hit takes the HP to 0 gets the kill. futureHp follows the HP down.
 // At the death the enemy's tags are evaluated once more: the death-read auras active with the enemy in
 // range, and the marks it carries. Casts that replace the attack (area and strikes) and the cast shot's
-// splash hit the way skills-damage.json states.
+// neighbours hit the way skills-damage.json states. A projectile also splashes (skills.json liveBuffs splash):
+// with a share above 0 every other living enemy within the radius of the target takes share x the hit with the
+// same crit, and the target takes share x the hit when that is more.
 import { bigRoundValue } from '../team-eval/big'
 import { add32 } from '../team-eval/f32'
 import { inReach } from '../team-eval/geometry'
 import type { RealizedTags } from '../team-eval/kill-share'
+import { splashShare } from './splash'
 import { ALIVE, DEAD, DEAD_SHARE } from './state'
 import type { Enemy, HitEvent, SimState } from './state'
 
@@ -106,18 +109,27 @@ export function enemiesInRange(state: SimState, hero: number): Enemy[] {
   return state.enemies.filter((enemy) => enemy.state === ALIVE && inReach(position, enemy.position, range))
 }
 
-// A projectile: wasted on an enemy that is gone; a cast shot also hits the enemies near its target
-// with the same damage (rescaled to their HP) and the same crit.
+// The other living enemies within `radius` of the target.
+const around = (state: SimState, target: Enemy, radius: number): Enemy[] =>
+  state.enemies.filter((enemy) => enemy !== target && enemy.state === ALIVE && inReach(target.position, enemy.position, radius))
+
+// A projectile: wasted on an enemy that is gone; a cast shot also hits the enemies near its target with the same
+// damage (rescaled to their HP) and the same crit; then the splash (by::zt IL_11B1-IL_127A): share x the hit on the
+// enemies within the splash radius, the same crit, and on the target when that is more (IL_1216-IL_1222).
 function landShot(state: SimState, event: Extract<HitEvent, { type: 'shot' }>): void {
   const { target } = event
   if (target.state !== ALIVE) {
     state.wasted += 1
     return
   }
-  const near = event.radius > 0 ? state.enemies.filter((enemy) => enemy !== target && enemy.state === ALIVE && inReach(target.position, enemy.position, event.radius)) : []
-  const crit = land(state, event.hero, target, event.damage * event.multiplier)
+  const hit = event.damage * event.multiplier
+  const share = splashShare(state, event.hero)
+  const near = event.radius > 0 ? around(state, target, event.radius) : []
+  const splashed = share > 0 ? around(state, target, state.world.splash.radius) : []
+  const crit = land(state, event.hero, target, share > 1 ? hit * share : hit)
   const { hpRatio } = state.world
-  for (const enemy of near) land(state, event.hero, enemy, event.damage * event.multiplier * hpRatio[target.kind][enemy.kind], crit)
+  for (const enemy of near) land(state, event.hero, enemy, hit * hpRatio[target.kind][enemy.kind], crit)
+  for (const enemy of splashed) land(state, event.hero, enemy, hit * share * hpRatio[target.kind][enemy.kind], crit)
 }
 
 function landStrike(state: SimState, event: Extract<HitEvent, { type: 'strike' }>): void {

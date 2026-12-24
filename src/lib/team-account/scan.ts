@@ -43,9 +43,10 @@ type JsonObject = Record<string, unknown>
 
 const isObject = (value: unknown): value is JsonObject => typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/** The kind a term gives the fields it reads: a per-level constant makes a level, a plain value a switch. */
+/** The kind a term gives the fields it reads: a per-level constant makes a level, a plain value or a new account's switch a switch. */
 function termKind(term: JsonObject): AccountKind {
   if (typeof term.perLevel === 'number') return 'level'
+  if (typeof term.newAccount === 'boolean') return 'flag'
   if (term.form === FLAG_FORM) return 'flag'
   if (term.level === ACCOUNT_LEVEL && typeof term.value === 'number') return 'flag'
   return 'open'
@@ -58,10 +59,12 @@ function readTexts(value: unknown): string[] {
 
 function mentionsOfTerm(term: JsonObject): FieldMention[] {
   const kind = termKind(term)
+  // A term that gives the value a new account holds (skills.json liveBuffs splash setting) gives it to the fields it loads.
+  const extra = typeof term.newAccount === 'boolean' ? { newAccount: term.newAccount } : {}
   const mentions: FieldMention[] = []
   for (const key of READ_KEYS) {
     for (const text of readTexts(term[key])) {
-      for (const match of text.matchAll(SAVE_TOKEN)) mentions.push({ field: match[1], kind })
+      for (const match of text.matchAll(SAVE_TOKEN)) mentions.push({ field: match[1], kind, ...extra })
     }
   }
   return mentions

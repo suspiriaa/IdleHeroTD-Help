@@ -73,7 +73,7 @@ test('toy at game speed 10: the retarget timer and the futureHp reset run on gam
   assert.equal(world.rules.speedEffect, 0.6)
   const [a, b] = [enemyAt(0, 9, { futureHp: 1e9, hp: 1e9 }), enemyAt(1, 11, { futureHp: 1e9, hp: 1e9 })]
   const timers = {
-    attack: 0, retarget: 0, target: a, active: 0, cooldown: 1e9, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [],
+    attack: 0, retarget: 0, target: a, active: 0, cooldown: 1e9, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], buffSplash: [],
     damageFactor: 1, interval: world.heroes[0].interval, range: world.heroes[0].range,
   }
   const hero = bareState(world, [a, b], [timers])
@@ -102,7 +102,7 @@ test('toy at game speed 10: the retarget timer and the futureHp reset run on gam
   assert.ok(witch.skill.value > 1 && witch.range > 3)
   const cursed = enemyAt(0, 8)
   const auras = bareState(auraWorld, [cursed], [{
-    attack: 0, retarget: 0, target: null, active: 100, cooldown: 1, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [],
+    attack: 0, retarget: 0, target: null, active: 100, cooldown: 1, buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], buffSplash: [],
     damageFactor: 1, interval: witch.interval, range: witch.range,
   }])
   frames(auras, 9, stepEnemies)
