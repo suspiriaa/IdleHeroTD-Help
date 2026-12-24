@@ -33,9 +33,10 @@
 - [x] 10 slot preset ve duplicate gosterimi
 
 ## Faz 4: Akilli Oneri Sistemi
+> Not (2026-10-28): takim ekrani artik yeni takim motorunu kullaniyor (bkz. Proje 5b). Asagidaki `[~]` maddeler eski motora (`team-builder.ts`, `effect-models.ts`) aittir; eski motor yalnizca aramanin baslangic noktalarindan biri ve `analysis:compare` icin duruyor.
 - [x] Build puanlama mantigini tanimla
 - [x] Rank bazli oneri kurallari ekle
-- [ ] Sahip olunan hero'lara gore filtre ekle
+- [x] Sahip olunan hero'lara gore filtre ekle (takim motoru, `ownedOnly`: "Hesabimla" acikken yalniz sahip olunan hero'lar)
 - [ ] Alternatif build uretimi ekle
 - [~] Gercek amount verileriyle skor modelini tamamlama
 - [~] Effect family / partner family modelini derinlestir
@@ -47,7 +48,7 @@
 - [~] EXP ailesi icin expected-value modelini kur
 
 ## Faz 5: Kalite ve Yayin
-- [~] Test senaryolari yaz (veri hatti icin `npm test` var; oneri motoru ve UI icin yok)
+- [~] Test senaryolari yaz (`npm test` veri hattini, harita ve yerlesim hesabini, takim gorunumu modelini, arayuz bicimlemesini, rank olcegini ve motorun combat style kilit tablosunu kapsiyor; puanlama agirliklari ve React bilesenleri icin test yok)
 - [ ] Ornek veri ile dogrulama yap
 - [ ] UI iyilestirmeleri yap
 - [ ] Paylasilabilir build ciktisi uret
@@ -77,6 +78,119 @@
 - [x] LICENSE telif sahibi: `suspiria`
 - [x] Ilk commit ve private GitHub reposu (`IdleHeroTD-Help`)
 
+## Proje 5a: Gorsel takim kurucu (2026-10-27)
+- [x] Harita verisi oyundan: 7 harita resmi, harita basina 10 kule yeri ve dusman yollari, sahne konumundan resim pikseline donusum (`scripts/extract-map-assets.py`, `map_calibration.py`, `scene_math.py`, `map_names.py` -> `src/data/map-data.json`)
+- [x] Hero resimleri (head / full), stat ikonlari ve bonussuz hero menzili (`hero_range.py`) oyundan; resimler `public/game-assets/` altinda; veri dosyalari ve resim klasoru birlikte, atomik yayinlanir (`scripts/pipeline/publish.mjs`)
+- [x] Yerlesim: her hero kopyasi, menzilinin dusman yollarini kapsama oranina gore bir yere yerlestirilir (`src/lib/placement.ts`)
+- [x] Gorunum katmani: motor sonucu -> pinler, takim seridi, synergy kartlari (`src/lib/team-view.ts`)
+- [x] Yeni arayuz: Hedef -> Harita -> Rank; parcali rank kaydiricisi + sayi kutusu; miktarlar oyunun kendi metin bicimiyle (27 effect token'i `%`, 7'si duz sayi); TR / EN; `ErrorBoundary`
+- [x] Gorsel dogrulama: 1440 ve 390 px ekran goruntuleri; pinler harita yerlerinde, 390 px'te yatay tasma yok
+- [x] Testler: harita verisi, yerlesim, menzil, kalibrasyon, rank olcegi, takim gorunumu, arayuz bicimleri
+
+## Proje 2-4: Upgrade rehberi v1 (2026-10-27)
+- [x] Save katmani (`src/lib/save/`): save yalnizca tarayicida cozulur (Base64 -> gzip -> JSON; yapistirma, `.txt` ya da `.reg`); kisisel alanlar ve oyuncunun yazdigi isimler cozumden hemen sonra atilir; ACTk Obscured ve BigDouble degerleri okunur; modelin okudugu bir alan yoksa acik hata (sessiz 0 yok); v17 oncesi save icin "oyunu guncelle" mesaji
+- [x] `npm run save:decode` v17 save'ini okuyor (registry salt okunur ya da verilen `.reg` / `.txt`) ve `forensics/NewUserData.v17.json` yaziyor; sayfayla ayni kodu kullaniyor
+- [x] Upgrade veri hatti: `npm run game:sync` ayni calismada `src/data/upgrade-data.json` (9 agac, 330 hucre) ve para birimi ikonlarini yaziyor; roller alan imzasiyla bulunuyor; hucre sayilari `pipeline/expectations.json` > `upgradeCellCounts`
+- [x] `pipeline/upgrade-model.json`: elle yazilmis, kanitli tablo (60 upgrade, 9 agac, formuller, maliyet sabitleri, `paramInputs`, 33 `banCap` kapisi, 75 `banRules`, `notModelled`); her kayitta IL kaniti (`sinif::metot` + IL offset) ve IL'e dayali testler
+- [x] Ekonomi modeli (`src/lib/economy/`): oyunun dusman HP'si ve maliyet formulleri, log10 buyuk sayilar; gercek save'de dusman HP'si 1.4e-14 log10 icinde yeniden uretildi; her alimin degeri tek olcuyle: kazanilan dalga
+- [x] Oneri motoru (`src/lib/advisor*`): para birimi basina 1 saatlik / 1 gunluk alim plani (dalga / maliyet sirali), seni tutan sey karti, sonraki hedefler, modellenmeyenler ve varsayimlar; oyunun ban sinirinda ya da ustunde seviye onermez, gem harcamasini oyunun gem harcama ban kurallarinin altinda tutar, ban kuralina yaklasan degerler icin uyari verir
+- [x] Yeni ekran `#upgrades` (Takim kurucu | Upgrade rehberi anahtari, secili ekran URL hash'inde), TR / EN, 390 px'te yatay tasma yok; uygulama depolama, ag ya da konsol kullanmiyor
+- [x] README.md / README.tr.md: save'i alma adimlari, gizlilik, ban guvenligi, save scriptleri
+
+## Proje 5b: Takim motoru - oyun formulleriyle takim (2026-10-27 / 28)
+- [x] `pipeline/team-model/`: 19 elle yazilmis tablo (combat style'lar; synergy ve milestone birikimi; hero attribute'lari ve ascension; 42 hero skill'i, mastery, skill gucu ve zamanlamasi; hedef verimleri, oldurme kurallari, proc'lar ve gecme testi; dalgalar ve dusmanlar; harita perk'leri ve yerlesim bonuslari; hedef metotlarinin okudugu her save alani). Her sabitte `evidence` (`sinif::metot` + IL offset) ve durum (`verified`, `inferred`, `modelChoice` + gerekce); IL'e dayali testler dokumleri yeniden okur
+- [x] Hesap katmani (`src/lib/team-account/`): save -> `TeamAccount` (hero rank, seviye, mastery, ascension, attribute; hesap seviyeleri ve bayraklari; harita perk'leri ve yerlesim slotlari; su anki ve en iyi dalga, kalkan cifti); `readMapPresets` (haritanin kayitli preset'leri); `neutralTeamAccount` (bonussuz yeni hesap)
+- [x] Kapali form (`src/lib/team-eval/`): float32 birikimler (synergy her aktif sahip kopyasi icin carpilir, ust sinir yok), hero DPS, haritanin dusman yollarinda oldurme paylari (deterministik one-shot yarisi: 3 baslangic fazi, her biri 2 isinma + 6 sayilan dalga; ekstra boss dalgalari; takilan yarisi durduran olay butcesi), aura ve isaretler, super / ultra proc'lar, boss ve zamanli boss odulleri, oyunun cevrimdisi gecme testi, "neden bu takim" faktorleri. Birikimi float32 sinirini asan takim verim almaz (tasma korumasi)
+- [x] Dalga simulasyonu (`src/lib/team-sim/`): ayni kurallar kare kare, oyunun rastgele zarlariyla, tohumlu; `simulateMean` tohumlu calistirmalarin ortalamasi (exp ve altin agir kuyruklu)
+- [x] Arama (`src/lib/team-search/`, `src/workers/team-search.worker.ts`): kapali form uzerinde tohumlu yerel arama (baslangiclar: eski motorun secimi, oyunun ornek takimlari, oyuncunun preset'leri, hedef cekirdekleri), simulasyonla iki asamali yeniden siralama (8 takim x 8 tohum x 10 dalga, sonra 3 takim x 12 tohum x 40 dalga), yeniden siralamaya ayrilan zaman payi; `maxEvaluations` ile tekrarlanabilir. Arayuz min(4, cekirdek - 1) worker calistirip sonuclari birlestiriyor; hizli arama 4 sn (cevap degisiklikten sonra 5 sn icinde), derin arama 30 sn
+- [x] Takim ekrani: hedef, harita, "Hesabimla" (save yukluyse), hero rank ve seviyesi (yeni hesap), farm dalgasi; haritada takim (style, Skill Support, menzil), YieldCard (gecer / gecemez, "bu dalgaya ulasan takim yok"), CompareCard (en iyi preset'in vs onerimiz, ayni hero seviyeleriyle), FactorCards ("neden bu takim"), durustluk satiri; save iki ekran arasinda paylasiliyor
+- [x] Dogrulama raporu (yerel: `forensics/research/2026-10-27-team-formulas/validation.txt`): referans takimlar (ekran goruntusu preset'i, oyunun ornek takimlari, Barren Desert preset'leri) icin kapali form, eski motor ve simulasyon; duvara yakin top-8 geri cagirma; bilinen model bosluklari; gercek save'de hizli / derin arama dagilimi; oyun ici kontrol adimlari
+- [x] Eski motor (`team-builder.ts`, `effect-models.ts`) degismedi; yalniz aramanin baslangic noktalarindan biri ve `analysis:compare` icin duruyor
+- [x] Belgeler: README.md / README.tr.md (takim kurucu neyi hesapliyor, neyi hesaplamiyor, hesapla kullanim), yerel gelistirici belgesi (takim motoru mimarisi, yeni build'de `pipeline/team-model/` kanitlarinin yeniden dogrulanmasi)
+
+## Proje 6a: v1.0 hazirligi (2026-12-24)
+- [x] Kanit tasima araclari: `GameIl il-map` (eski build'in metotlarini govdelerine gore yeni build'e esler; durumlar identical / calleesChanged / changed / ambiguous / missing / uncalled, alanlar icin field; yeri belirsiz alanlar ayni govdeli metot ciftlerinin oylariyla), `GameIl member` (ad metot mu, alan mi, hicbiri mi), `npm run il:evidence -- list | report | dump | remap` (`remap --dry-run` yazmaz; acik ad varken ya da tablo eski build'de degilken remap hic yazmaz)
+- [x] Yeni build dersleri: belirsiz rolde oyunun kullandigi sinif sahneden ve onu acan koddan bulunur, imza `Without` ile daraltilir, fixture varyanti eklenir (v17.1: pasif ikinci arastirma paneli, dalga sartli mastery hucreleri); type tree surumu oyun MonoBehaviour'larini tasiyan dosyalardan; `label` oyunun kendi surum sayisi (`lastVersionPlayed`); build'e bagli testler `PINNED_BUILDS` ile build basina degerler tutuyor
+- [x] `save:heroes` ve `game:sync-combat-styles` v17 save'ine uyarlandi; combat style priors yeniden uretildi, eski motorun kayitli onerileri yeni priors'la yeniden kaydedildi (`engine-matrix.A.priors-v17.json`)
+- [x] Kart siniri: "Hesabimla" aramada bir hero en fazla elindeki kart kadar noktada (min(copyCap, numCards)); elindeki karttan fazla kopya tutan preset `overCards`
+- [x] Takim ekraninda surum notu: save takim verisinden baska bir oyun surumundense bir satir bunu soyluyor
+- [x] Yayin paketi: Vite `base: './'`, React ve oyun verisi ayri parcalar, upgrade rehberi tembel yukleniyor (yuklenemezse yenileme onerisi), `package.json` 1.0.0, CI (`ci.yml`: build, test, `check:public`) ve GitHub Pages (`pages.yml`, Pages acilana kadar elle); CI'da siki sure butceli testler atlaniyor (`LOCAL_TIMING`)
+- [x] v17.1 kabul edildi (build `c597294a228a43e8bbde7b33d029fb64`). Detay:
+  - sitedeki veri v17.1;
+  - `FIRST_CURRENT_VERSION` 17.1: daha eski save'ler "oyunu guncelleyip tekrar kaydet" mesaji aliyor;
+  - v17.1'in iki yeni upgrade'i modelde.
+- [x] Otomasyon artislari takim motorunda (Task 6):
+  - `src/lib/team-eval/automation.ts` ve `goals-account-other.json` `automation` blogu;
+  - altin Amount^2;
+  - save'deki seviye sayiliyor; oyun sirasindaki yukselisi modellenmiyor.
+- [x] Necromancer ve warlock cooldown buff'i menzildeki hero'lara (Task 7) ve veteran ve ballista mastery biriktiricileri (Task 8). On incelemeler `forensics/research/2026-12-24-v17-1/task7-*.md` ve `task8-*.md`.
+- [x] Kaynak yorumlarindaki eski build adlari: denetim `forensics/research/2026-12-24-v17-1/comment-audit.md`, duzeltme Task 7 ve 8'den sonra.
+- [ ] Yayin: GitHub Pages'in acilmasi ve ilk yayin
+
+## Kapsam disi (v1.0 sonrasi)
+- [ ] Mac ve Steam Deck (Proton) save'lerini okumak (Mac plist, Proton `user.reg`): denenecek gercek dosya yok
+- [ ] Saat basi orani save'de olmayan para birimleri icin iki save farkindan gelir hesabi (bkz. Proje 2-4 devami)
+- [ ] Buyuler ve boss rush'in kosu modu olarak modellenmesi
+- [ ] Hedefleme ayari "boss'lara odaklan" (`targetFocusBosses`) yarista
+- [ ] "Belirli bir hero'ya EXP" secenegi
+
+## Acik Noktalar (takim motoru sonrasi)
+Oyun ici olcumle dogrulanacak modelleme kararlari:
+- [ ] `W`: aura ve isaret hero'sunun cooldown bittikten sonra canli bir hedefe ilk saldirisina kadar bekledigi sure (`skill-power.json` > `symbols.W`, `modelChoice`; oynanan dalgalarda olculuyor). Oyunda dogrulanmadi
+- [ ] Oldurme payi ve yarisi (`goals.json` > `killRules.killShare`, `race`, `modelChoice`): hangi hero'nun oldurmeyi yaptigi. Oyun dagilimi gostermiyor; dolayli kontrol: oyunda gosterilen verimi YieldCard ile karsilastirmak (kontrol adimlari dogrulama raporunda)
+- [ ] Ayni anda olan olaylarin sirasi (`goals.json` > `killRules.killShare.memberOrder`, `modelChoice`): kapali form, simulasyon ve preset karsilastirmasi uyeleri slot sirasina diziyor, boylece ayni takimin her sirasi ayni sonucu veriyor. Oyun `listActiveHeroes`'u preset'in kayitli sirasinda dolduruyor ama kare icindeki sira Unity'nin calistirma sirasi; IL bunu soylemiyor. Oldurme rolu belirsiz, Skill Support'suz bir preset'te baska bir sira verimi 0.5 log10'a kadar degistirebilir. Oyunda hangi hero'nun oldurmeleri aldigi gozlenmeli
+Bilinen model bosluklari (kapali form - simulasyon ortalamasi, log10; dogrulama raporu):
+- [ ] Duvara yakin exp: cok vuruslu olum noktasi tek bir nokta; oyunda olumler yola yayiliyor ve sonraki auralar daha cok sayiyor. Ekran goruntusu takimi, kendi duvarinin hemen altinda (12000; son gecis 12079): +0.26 / +0.36 (iki tohum seti); 11500'de 0. Bu tek yonlu durum; aramanin kendi takimlarinda bosluk iki yonlu, exp ve altin ±0.3'e kadar sapiyor. Arama duvara yakin bu yuzden takimlari 0.3 log10'a kadar yanlis siralayabilir; yeniden siralama simulasyonla duzeltiyor (top-8 icinde kaldigi surece)
+- [ ] Iki durumlu oldurme rolleri: yaris oldurmeleri bir hero'da tutuyor, oyunda iki hero arasinda gidip geliyor. Ballista + 2 isaretci archer: -0.22; notr Island forester takimi (altin): -0.11. Bes, dort ya da bir archer'la isaretler 0.02 icinde
+- [x] Duvara yakin aramanin en iyisi farm dalgasini gecemeyebiliyordu: arama artik gecen her takimi gecemeyen her takimin onune koyuyor; hicbiri gecmiyorsa YieldCard bunu soyluyor (`noClear`)
+- [x] Hizli cevap farm dalgasini gecmeyen bir takimsa ya da hicbir takim dalgaya ulasmadiysa YieldCard "Derin ara"ya yonlendiriyor; derin cevapta, baska ayarlarin sonucunda ve ayni ayar icin derin arama calisirken satir yok; derin arama kendiliginden baslamaz
+- [x] Gecemeyen takimlar, kazansalar da kazanmasalar da, gecme testi paylarina gore siralaniyor (gecmeye en yakin once): enerji her dalgayi, altin ve exp bazi oldurmeleri oduyor, verime gore siralanan bir arama gecmeye dogru ilerlemiyor; hicbir takim gecemezse gosterilen takim gecmeye en yakin olan ve YieldCard bunu soyluyor
+Diger:
+- [ ] "Belirli bir hero'ya EXP" secenegi (bugun EXP hedefi takimin toplamini olcuyor; v1.0 sonrasi)
+- [x] Ana paket boyutu: 2026-12-24'te paket bolundu (React ve oyun verisi ayri parcalar, upgrade rehberi tembel yukleniyor); takim modeli tablolari oyun verisi parcasinda
+- [x] `readMapPresets` preset basina hata veriyor: okunamayan preset nedeniyle listeleniyor, haritanin diger preset'leri okunuyor; preset'ler kayitli Skill Support ve menzil ayarlariyla karsilastiriliyor
+- [ ] Hizli aramanin sonucu makine yukune gore degisiyor (zaman butceli); derin arama daha kararli
+- [ ] Hizli arama duvara yakin az yuruyor: simulasyonla yeniden siralama 4 sn'nin cogunu aliyor (Barren Desert exp, rank 1500, dalga 12800: yaklasik 2 sn), gecen bir takim varken hizli arama onu bulamayabiliyor; derin arama buluyor; YieldCard bu durumda derin aramaya yonlendiriyor
+- [ ] Skill Support Crusader'in saldiri istisnasi modellenmedi (`goals.json` > `notModelled` > `supportCrusaderAttack`)
+
+## Acik Noktalar (Proje 5a sonrasi)
+- [ ] Oyun Energy Super / Ultra Amount'u yuzde olarak yaziyor ("+35% Ultra Energy Amount"); `src/lib/effect-models.ts` ise bunu duz enerji sayiyor (varsayilanlar 15 / 35). Energy modeli puanlamada kullanilmadan once dogrulanmali
+- [ ] Bazi proje etiketleri oyunun kendi ifadesinden farkli: "Energy Ultra Amount" (oyunda "Ultra Energy Amount"), "Kill Exp" (oyunda "Rank Exp")
+- [x] Vite chunk boyutu uyarisi (2026-12-24'te paket bolundu, bkz. Proje 6a): `game-data.json`, `map-data.json`, `upgrade-data.json` ve `pipeline/upgrade-model.json` ana pakete giriyor; 2026-10-27 build'i 858.64 kB / 146.42 kB gzip (rehber ekranindan once yaklasik 636 kB / 101 kB). Rehber ekranini ve verisini dinamik import ile ayirmak bir secenek. 2026-10-28: takim modeli tablolari da ana pakette, 1601 kB / 286 kB gzip (arama worker'i ayri, 176 kB); bkz. Acik Noktalar (takim motoru sonrasi)
+- [x] Harita bazli bonuslar ve harita perk'leri eski motorda modellenmedi; takim motoru onlari modelliyor (`pipeline/team-model/goals-maps.json`, bkz. Proje 5b)
+
+## Acik Noktalar (Proje 2-4 sonrasi)
+Oyun ici kontroller (yerel arastirma notlari, `forensics/research/2026-10-27-save-economy/findings.md` D.3):
+- [ ] Kodun satin alinabilir saydigi upgrade'ler arayuzde gercekten var mi? Mastery > "Enemy HP scaling", Weekly > "Damage 2", Gems > "Damage" ve maliyetleri tutuyor mu bakilmali. Gercek bir save uzerindeki ilk hesapta 47 mastery puani harcanmamisken ucuz upgrade'ler alinmamis gorundu; ya gercek bir oneri degeri ya da kodda okunmamis bir kapi var
+- [ ] Ucuz bir hasar seviyesi alininca hero hasari tahmin edilen carpan kadar artiyor mu
+- [x] Oyun ici istatistik paneli save'deki saat basi rakamlarla ayni mi, prestige'de sifirlaniyor mu: kodda evet. Duraklatma ekranindaki saat basi EXP save'deki `currExpPerHour`; `bt::yr` onu `trackedExpGains / trackedTime x min(1, 0.40 + 0.03 x dakika)` olarak hesaplar ve prestige'de sifirlanir (save birebir tutuyor). Kosu ortalamasi oldugu icin bir takim degisikliginin etkisi birkac dakika arayla alinan iki save'in farkindan okunur (yerel `exp-rate.mjs`), 30 sn sonraki okumadan degil
+- [ ] Takilma gercekten altin / hero seviyesi sinirli mi, otomatik seviye atlatma tum altini harciyor mu
+- [ ] Hem mobilde hem PC'de oynayanlar icin registry kopyasi bulut kopyasindan ne siklikla eski
+- [ ] 5000. dalga ve ustunde dusman kalkanlari yaygin bir takilma nedeni mi
+- [ ] Hangi Astral harita perk grubu aktif (Remote Config belirliyor), donuyor mu
+- [ ] Dalga perk kartlari ne siklikla geliyor, ne kadar guclu (modellenmedi)
+
+Modellenmeyen sistemler (modelin `notModelled` listesi; sayfada da gosteriliyor):
+- [ ] Runeler (rastgele duser, satin alinmaz; seviyeleri yalnizca `paramInputs` ile girer) ve rune master upgrade'leri
+- [ ] Harita perk'leri ve yerlesim slotlari
+- [ ] Hero attribute'lari ve ascension
+- [ ] Buyuler, liderlik ikonlari, workshop, otomasyon
+- [ ] Dalga perk'leri (yalnizca o kosuda gecerli)
+- [ ] Kritik ve saldiri hizi (hero basina durum ister)
+- [ ] Gelir upgrade'leri: enerji, exp, prestige gucu, token geliri (dolayli etki)
+- [ ] Dusman kalkaninin sayisal etkisi (kart yalnizca uyarir)
+- [ ] Supreme tech bonus hucreleri (tech upgrade'lerinin girdisi, tek basina onerilmez); turnuva rank exp ve gems rune odulu maliyet kurallari modelde yok (modellenen hicbir upgrade kullanmiyor)
+
+Ban kontrolleri ve guvenlik:
+- [ ] Calisma zamani degeri isteyen ban kurallari save'den kontrol edilemiyor: `1Rank_99` (kill exp), `GS_Adjusted` (gecici etkili oyun hizi), `Time` (zaman olcegi); buyu verisi isteyen `OverMax_Spells` icin sitede veri yok. Oyunun calisirken hero statlarina baktigi kontroller de (`runtimeHeroStatBanChecks`) hesaba katilmiyor. Hepsi sayfada "kontrol edilmedi" olarak listeleniyor
+- [ ] Boss dalgasina yakin kucuk etkiler tam sayi dalgada 0 kazandiriyor; siralama kesirli dalgayla yapiliyor, listede "<1 dalga" yaziyor
+- [ ] Turnuva ve ultimus toplu alimlarinda tiklama basina 2e9 siniri modellenmedi (maliyet tarafinda temkinli fazla tahmin)
+- [x] `scripts/pipeline/locate-game.mjs` Steam yolunu sorarken tam yol (`System32\reg.exe`) kullaniyor (2026-12-24'te kontrol edildi, zaten oyleydi; test adi duzeltildi)
+
+Eski araclar:
+- [x] `save:heroes` (`extract-save-heroes.mjs`) ve `game:sync-combat-styles` v17 save formatina uyarlandi (2026-12-24); onceki not: (v17'de hero rank verisi `listHeroDataActive`'den `listHeroDataPrefabs`'e tasindi; `save:heroes` artik yazilmayan `forensics/NewUserData.decoded.json` dosyasini okuyor)
+- [ ] Oyun Energy Super / Ultra Amount'u yuzde olarak yaziyor, `src/lib/effect-models.ts` duz sayiyor: hala acik (yukaridaki Proje 5a notu); rehber bu modeli kullanmiyor, 2026-10-28'den beri takim ekrani da kullanmiyor (yalniz eski motor, aramanin bir baslangic noktasi)
+
 ## Sonraki Adimlar (agirlik ayari oncesi)
 - A -> B karsilastirmasinda 120 senaryodan 117'sinde degisen oneri, veri duzeltmesinin etkisini gosterir; yeni onerilerin dogru oldugunun kaniti degildir
 - Bir senaryonun skorunun dusmesi tek basina regresyon degildir (eski skorlarin bir kismi hatali amount'lardan geliyordu)
@@ -84,11 +198,13 @@
 
 ## Sonraki Projeler (sirali)
 Her proje kendi tasarimiyla ayrica ele alinacak.
-- [ ] Proje 2: Save / hesap durumu katmani - save'i okuyup oyuncunun tum durumunu cikarir (v17.02 save formati: rank verisi `listHeroDataPrefabs`'te; `save:*` scriptleri yeni formata uyarlanacak; amount metotlarinin okudugu hero/hesap modifier'larinin kaynagi)
-- [ ] Proje 3: Ekonomi formulleri - dusman cani, upgrade maliyet/etki, kazanclar; amount modifier'larinin (combat style, ascension, mastery, harita perk'i, yerlesim) modellenmesi
-- [ ] Proje 4: Upgrade rehberi - oyuncunun durumundan teshis (ne tutuyor) ve sirali, gerekceli upgrade onerisi
-- [ ] Proje 5: Team builder (harita ve yerlesim dahil) - harita, hero'lar arasi uzaklik ve yerlesim bonusu, "benim hesabim" onerisi
-- [ ] Proje 6: Web sitesi ve yayin - Ingilizce + Turkce arayuz, oyundan cikarilan gorseller (`public/game-assets/`), yayin
+- [x] Proje 5a: Gorsel takim kurucu - harita verisi, yerlesim, oyun gorselleri ve yeni arayuz (2026-10-27, bkz. yukaridaki bolum)
+- [x] Proje 2: Save / hesap durumu katmani - v1 tamam (2026-10-27): save tarayicida cozulur ve tipli hesap durumuna cevrilir (`src/lib/save/`); `save:decode` v17'ye uyarlandi; `save:heroes` ve `game:sync-combat-styles` 2026-12-24'te uyarlandi. Amount metotlarinin okudugu hero/hesap modifier'lari (combat style, ascension, mastery, harita perk'i, yerlesim) takim motorunda modellendi (Proje 5b); eski motor onlari hala dikkate almiyor
+- [x] Proje 3: Ekonomi formulleri - v1 tamam (2026-10-27): dusman HP'si, upgrade maliyetleri ve etkileri, para birimi oranlari (`src/lib/economy/`). Kalan: modellenmeyen sistemler (bkz. Acik Noktalar, Proje 2-4 sonrasi)
+- [x] Proje 4: Upgrade rehberi - v1 tamam (2026-10-27): durum, seni tutan sey, para birimi basina alim listeleri, sonraki hedefler, ban guvenligi (`src/lib/advisor*`, `#upgrades` ekrani)
+- [x] Proje 5b: Team builder'in hesaba ve haritaya bagli kismi - takim motoru (2026-10-28, bkz. yukaridaki bolum): save'den sahip olunan hero'lar, rank'ler ve seviyeler, harita perk'leri ve yerlesim bonuslari, hero'larin dusman yollarina gore yeri, "Hesabimla" onerisi ve preset karsilastirmasi. Kalan: Acik Noktalar (takim motoru sonrasi)
+- [ ] Proje 2-4 devami (v1.0 sonrasi): saat basi orani save'de olmayan para birimleri icin iki save yuklemesi arasindaki farktan gelir hesabi (`lastTimePlayed` uzerinden); sayfa hicbir sey saklamadigi icin iki save ayni oturumda yuklenmeli
+- [ ] Proje 6: Web sitesi ve yayin - oyundan cikarilan gorseller (`public/game-assets/`), Ingilizce + Turkce arayuz, yayin paketi, CI ve Pages is akisi hazir (bkz. Proje 6a); kalan: v17.1'e gecis, Pages'in acilmasi ve yayin
 
 ## Calisma Sirasi
 1. Sheet verisini yapilandir

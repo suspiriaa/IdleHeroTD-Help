@@ -1,7 +1,7 @@
 {
   "name": "idle-hero-td-team-builder",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",
@@ -12,6 +12,7 @@
     "game:sync:legacy": "node ./scripts/game-sync.mjs --legacy",
     "game:sync-combat-styles": "node ./scripts/generate-combat-style-priors.mjs",
     "analysis:compare": "node ./scripts/compare-recommendations.mjs",
+    "il:evidence": "node ./scripts/pipeline/il-evidence.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview"

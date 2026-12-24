@@ -94,8 +94,8 @@ Amac, Idle Hero TD oyuncularinin rank seviyelerine gore uygun team build kurmasi
   - `loaded new user data compression`
   - `6.71M (.json after decompression)`
 - Decode zinciri artik calisiyor:
-  - `npm run save:decode`
-  - cikti: `forensics/NewUserData.decoded.json`
+  - `npm run save:decode` (tarihsel: bu decode eski formati yaziyordu; 2026-10-27'den beri v17 save'ini okuyup `forensics/NewUserData.v17.json` yaziyor, bkz. gunluk > Proje 2-4)
+  - eski cikti: `forensics/NewUserData.decoded.json`
 - Decode edilen save JSON'unda 1489 top-level alan bulundu
 - Tepe seviye onemli alanlar:
   - `listHeroDataActive`
@@ -634,23 +634,19 @@ En zor secenek. Veri erisimi ve bakim maliyeti yuksek. Ilk asama icin onerilmiyo
 - Bu tier-rank eslemesi dogrudan csv'de verilmedigi icin urun mantigi icin gecici olarak tanimlandi
 
 ## Guncel UI Durumu
-- Kullanici once rank seciyor
-- Sonra hedef etkiyi seciyor
-  - `DPS`
-  - `Gold`
-  - `Attack Speed`
-  - `Energy`
-  - `Cooldown`
-  - `Crit`
-  - `Skill`
-  - `Exp`
-- Uygulama o rank ve altinda acilan uygun sinerjileri listeliyor
-- Sinerji secilince uygulama:
-  - secili sinerjiyi gosteriyor
-  - matematiksel olarak onerilen takim kurgusunu veriyor
-  - destek sinerjilerini gosteriyor
-  - takimdaki hero milestone etkilerini listeliyor
-- Eski kategori-once akis kaldirildi; yeni akis `rank -> etki -> sinerji -> sonuc`
+- Akis (2026-10-28'den beri, takim motoru): Hedef -> Harita -> Hesap -> Rank ve seviye -> Farm dalgasi
+  - Hedef: Hasar, Altin, Enerji, EXP
+  - Harita: oyunun 7 haritasi (resimleriyle secilir)
+  - Hesap: save yukluyse "Hesabimla" anahtari (acik baslar; save'in hero'lari, rank ve seviyeleri, yalniz sahip olunan hero'lar); save yoksa upgrade rehberine "Save yukle" baglantisi
+  - Rank: parcali kaydirici (duraklar synergy kademeleri 1, 15, 50, 100, 150, 250, 500, 1000, 1500 ve 5000) + sayi kutusu; hero seviyesi ayri bir secim. Yalniz yeni hesapla (save yokken ya da anahtar kapaliyken)
+  - Farm dalgasi: sayi kutusu; varsayilan save'deki su anki dalga, yoksa 1000
+- Arama: her ayar degisikliginden sonra hizli arama (4 sn; cevap degisiklikten sonra 5 sn icinde), "Derin ara" dugmesiyle derin arama (30 sn); arayuz kilitlenmez, hesap worker'larda
+- Ilk acilis: Enerji, Island Hideout, rank 250, hero seviyesi 2500
+- Sonuc: 10 heroluk takim haritanin gercek resminin uzerinde, haritanin gercek hero yerlerinde; her hero'da combat style, Skill Support ve menzil ayari; takim seridi; sahibiyle synergy kartlari; YieldCard (dalga basina verim, simulasyon araligi, formul degeri, farm dalgasini gecer / gecemez, hicbir takim gecemiyorsa "bu, gecmeye en yakin olani", "bu dalgaya ulasan takim yok", hizli cevap gecen takim bulamadiysa "Derin ara"ya yonlendiren satir); CompareCard (save varsa: en iyi preset'in vs onerimiz, ayni hero seviyeleriyle); FactorCards ("neden bu takim"); durustluk satiri ("sayilar oyunun formullerinden ve bir simulasyondan geliyor; oyunda denemek en iyisi")
+- Eski motorun secimi artik ekranda gosterilmiyor (yalniz aramanin baslangic noktalarindan biri)
+- Miktarlar oyunun kendi metin bicimiyle yazilir: 27 effect token'i `%`, 7'si duz sayi (`src/components/effect-text.ts`). Effect adlari TR'de cevrilir; hero ve harita adlari Ingilizce kalir
+- Dil: `src/i18n.ts` (TR / EN), tarayici diline gore acilir, ustteki dugmeyle degisir
+- Ikinci ekran: Upgrade rehberi (`#upgrades`, `src/components/advisor/`); ustteki "Takim kurucu | Upgrade rehberi" anahtariyla degisir, secili ekran URL hash'inde (`#team` / `#upgrades`). Save yapistirilinca durum, seni tutan sey, ban guvenligi, para birimi basina alim listeleri (1 saat / 1 gun), sonraki hedefler ve modellenmeyenler gosterilir
 
 ## Gecici Skor Formulu
 - Bu prototipte "en iyi" sonuc su bilesenlerle hesaplaniyor:
@@ -859,3 +855,142 @@ En zor secenek. Veri erisimi ve bakim maliyeti yuksek. Ilk asama icin onerilmiyo
 - `GameIl amounts`: `amounts.json` icinde `dependencyNotes` yaninda `"dependenciesComplete": false`; listelerde olmayan bir girdi "etkisiz" diye okunmamali (iki ya da daha fazla kapinin ayni anda acik olmasini gerektiren girdiler tek girdili probe'larla gorunmez)
 - `LICENSE` telif sahibi `suspiria`; README'lere ve NOTICE'a `src/data/combat-style-priors.json` notu: tek bir oyuncunun oyun ici preset'lerinden turetilmis sezgisel veri, dogrulanmis oyun dengesi verisi degil
 - Kurulu oyuna karsi istege bagli testler (2026-10-27, `IDLEHERO_REAL_TESTS=1`, `tests/snapshot.real.test.mjs` + `tests/game-sync.test.mjs`): 15 test, 15 gecti, 0 basarisiz, 0 atlandi (iki gercek kurulum testi de calisti: kurulu oyunun dogrulanmis snapshot'i ve bosluk iceren kurulum yoluyla tam `game:sync` calismasi)
+
+### 2026-10-27 (Proje 5a: gorsel takim kurucu)
+- Kapsam: harita verisi + yerlesim + oyun gorselleri + yeni arayuz. Takim artik oyunun gercek harita resminin uzerinde, haritanin gercek hero yerlerinde gosteriliyor. Oneri motoruna (`team-builder.ts`, `effect-models.ts`) dokunulmadi
+- Veri hatti (`npm run game:sync` ayni calismada):
+  - `scripts/extract-map-assets.py`: snapshot'tan hero portreleri (head / full) ve menzilleri, 7 harita resmi, stat ikonlari, harita basina 10 kule yeri, dusman yollari ve Ingilizce harita adlari; hepsi serialize edilmis referanslar uzerinden okunur, belirsizlik hata verir (tahmin yok). Yardimcilar: `scene_math.py` (transform zinciri), `map_calibration.py` (resimdeki sari yer isaretlerini bulur, sahne konumundan resim pikseline donusumu bunlara fit eder), `hero_range.py` (oyunun menzil formulunden bonussuz hero menzili), `map_names.py` (yerellestirme tablolari)
+  - `scripts/pipeline/build-map-data.mjs` ham ciktiyi `src/data/map-data.json` haline getirir ve dogrular (7 harita, harita basina 10 yer, 42 hero resmi; sayilar `pipeline/expectations.json` icinde: `mapCount`, `placementsPerMap`, `heroArtCount`); `scripts/pipeline/publish.mjs` veri dosyalarini ve `public/game-assets/` klasorunu birlikte degistirir, bir adim basarisizsa eskileri geri koyar
+  - Resimler yalniz `public/game-assets/` altinda (webp, toplam yaklasik 1.8 MB); oyun turevidir, MIT disindadir (NOTICE)
+- Yerlesim (`src/lib/placement.ts`): her hero kopyasi, menzilinin dusman yollarinin ne kadarini kapsadigina gore 10 yerden birine yerlestirilir; hedef turu agirligi belirler (hasar hedeflerinde yer onemli, ekonomi hedeflerinde synergy uyesinin yeri daha az onemli). `src/lib/team-view.ts` motor sonucunu ekranin cizecegi sekle cevirir (pinler, takim seridi, synergy kartlari); ikisi de saf fonksiyon
+- Arayuz: `src/App.tsx` + `src/components/` (GoalPicker, MapPicker, RankPicker, RankSlider, RankNumber, MapStage, Board, TeamStrip, SynergyCards, HeroDetail, LangToggle, ErrorBoundary; `useSelection`, `useTeamView`). Saf yardimcilar: `format.ts`, `effect-text.ts`, `rank-scale.ts`, `assets.ts`. Stiller `src/styles.css` (giris) + `src/styles/*.css`; metinler `src/i18n.ts`. Bir hata ekrani bosaltmasin diye takim ekrani `ErrorBoundary` icinde; ustteki marka ikonu duz bir `img` (hata firlatamaz)
+- Gorsel dogrulama (yerel Edge, ekran goruntuleri `forensics/screenshots/team-builder-1440.png` ve `team-builder-390.png`): pinler harita yerlerinde, birbirine binmiyor, hepsi sahnenin icinde; 390 px'te yatay tasma yok (`scrollWidth` 390, her eleman gorunum alaninin icinde); konsolda hata yok
+- Testler: `npm test` 426 test, 424 gecti, 0 basarisiz, 2 atlandi (kurulu oyun testleri); yeni testler harita verisi, resim cikarma, kalibrasyon, hero menzili, yerlesim, rank olcegi, takim gorunumu ve arayuz bicimlerini kapsar
+- Sonradan eklenenler: yeni build inceleme adimlarina hero menzil formulunun elle yeniden kontrolu eklendi (`hero_range.py` icindeki `BASE_RANGE` ve `RARITY_RANGE_STEP`, README ve README.tr); harita cikarici oyunda listesinde olmayan bir harita bulursa hata verir (`require_known_maps`); harita asamasi ya da sonrasi basarisiz olursa `game:sync` fark raporunu hatalarla yeniden yazar; `tests/validate.test.mjs` yayinlanan `map-data.json` ve resimlerini oyun dosyasi olmadan dogrular; hero kafa resmi yuklenmezse silueta doner; rank kutusuna yazilan deger Enter ya da blur'da uygulanir (oklarla adim hemen uygulanir)
+- Acik noktalar (roadmap.md > Acik Noktalar): oyun Energy Super / Ultra Amount'u yuzde yaziyor ama `effect-models.ts` duz enerji sayiyor; bazi etiketler oyunun ifadesinden farkli; Vite chunk uyarisi; harita bonuslari ve perk'leri modellenmedi
+- Siradaki: Proje 2 (save / hesap durumu), Proje 3 (ekonomi formulleri), Proje 4 (upgrade rehberi)
+
+### 2026-10-27 (Proje 2-4 (upgrade rehberi v1) tamamlandi)
+- Kapsam: oyuncunun save'ini tarayicida okuyup "seni ne tutuyor, simdi ne almalisin" diyen ikinci ekran (`#upgrades`). Oneri motoruna (`team-builder.ts`, `effect-models.ts`) dokunulmadi. Save yalnizca tarayicida cozulur; hicbir yere gonderilmez, hicbir yerde saklanmaz
+- Katmanlar:
+  - Save (`src/lib/save/`): Base64 -> gzip -> JSON; girdi yapistirma, `.txt` ya da `.reg` (yalniz `NewUserData_h<rakamlar>` degeri okunur). Kisisel alanlar (`playerName`, `lastDeviceIdentifier`, `banTriggers`, `banReason`, `successfulServerBan`, `accCreationDate`) ve oyuncunun yazdigi preset adlari cozumden hemen sonra atilir. Hata mesajlari save metni tasimaz. ACTk Obscured ve BigDouble degerleri okunur; modelin okudugu bir alan yoksa acik hata. v17 oncesi save icin "oyunu guncelle" mesaji. `npm run save:decode` ayni kodla v17 save'ini `forensics/NewUserData.v17.json`'a yaziyor (registry salt okunur ya da verilen `.reg` / `.txt`)
+  - Veri hatti: `game:sync` ayni calismada `src/data/upgrade-data.json`'u (9 agac, 330 hucre) ve para birimi ikonlarini da yaziyor; sinif rolleri alan imzasiyla bulunuyor (alan tipi ve yasak alan eslesmesi eklendi); hucre sayilari `pipeline/expectations.json` > `upgradeCellCounts`; model baska bir build'e aitse upgrade verisi reddedilir
+  - Model (`pipeline/upgrade-model.json`): 60 upgrade, 9 agac, formuller, agac basina maliyet sabitleri, `paramInputs` (rune seviyeleri gibi satin alinmayan girdiler), 33 `banCap` kapisi, 75 `banRules`, `notModelled`. Her kayitta IL kaniti (`sinif::metot` + IL offset); IL'e dayali testler dokumleri yeniden okur (`forensics/research/` yoksa atlanir)
+  - Ekonomi (`src/lib/economy/`): dusman HP'si ve maliyetler oyunun formulleriyle, log10 uzerinden (altin 1e155, HP 1e300+). Gercek save'de dusman HP'si 1.4e-14 log10 icinde yeniden uretildi, 60 hucrenin maliyeti cozulmus koddan en cok 5.2e-8 log10 sapiyor. Her alimin degeri tek olcuyle: kazanilan dalga, oyuncunun en iyi dalgada hasar sinirinda oldugu varsayimiyla (+22% hasar ~ +10 dalga, x2 ~ +35, x10 ~ +117, dalga >= 3000)
+  - Oneri (`src/lib/advisor*`): para birimi basina acgozlu alim plani (dalga / maliyet sirali, satirlar upgrade basina toplanir), butce = bakiye + saatlik oran x 1 saat ya da 1 gun (oran save'de yoksa yalniz bakiye; gercek save'de yalniz enerjinin orani var), seni tutan sey karti, sonraki hedefler (en iyi dalga +100 ve sonraki 1000), modellenmeyenler ve varsayimlar
+  - Arayuz (`src/components/advisor/`): `SaveImport` (uc adim, kopyalanabilir PowerShell satiri, yapistirma kutusu), `StatusRow`, `BottleneckCard`, `Warnings`, `BuyList`, `NextGoal`, `NotModelled`; TR / EN; ekran goruntuleri `forensics/screenshots/upgrades-*.png` (1440 ve 390 px; 390 px'te yatay tasma yok)
+- Guvenlik bulgulari:
+  - Ban sinirlari: oyunun ban dedektoru hesabi bazi upgrade seviyelerinde banliyor (canli save kontrolu, lider tablosu kontrolu ve panel asim kontrolleri `triggeredBanDetector` cagrisina varir). Ornekler: weekly "Damage 1 / 2 / 3" icin 66666 / 5555 / 444 seviyesi; gems "Damage" ve gems "Kill Gold" icin `statTimePlayed` 999999'dan kucukken 888 ustu. 33 sinir upgrade'lerde `banCap` kapisi olarak duruyor; rehber o seviyeyi ve ustunu hic onermez (bir alt seviyede durur) ve arayuz "oyun N. seviyeden ban veriyor" notunu gosterir. Kilidi belirsiz upgrade onerilmez
+  - Gem harcama ban kurallari: her gem upgrade'i alimi fiyati `statGemsSpent`'e ekliyor ve `GemsUpg1-6` / `GemsSpent` kurallari bu istatistige bakiyor; gem plani aksi halde bir hesabi bu kurallarin ustune tasiyabilirdi (sentetik dilim hesaplarinda gosterildi, gercek save etkilenmiyordu). Cozum: `currencies.gems.spentField`; butce her kuralin altindaki payla sinirlanir (esigin kesinlikle altinda), pay kalmadiysa plan yok ve "limitte" uyarisi var. `statGemsSpent` modellenen alimlarin artirdigi ve ban kuralinin okudugu tek istatistik: 315 metot tarandi (cagri, override, closure ve ters yazici kontrolu), 600 rastgele dilim hesabinda 0 asim
+  - Diger 75 hesap kurali uyari olarak degerlendirilir: yalniz degerlerinin tamami save'den ya da save'den turetilmis kurallar; calisma zamani degeri isteyen 3 kural (`1Rank_99`, `GS_Adjusted`, `Time`) ve verisi sitede olmayanlar atlanir ve sayfada listelenir. "Yaklasiyor" uyarisi yalniz oyunla buyuyen degerlerde (`warnNear`)
+  - Rehberin ban guvenligi bir garanti degil, oyunun kodunun okunmasidir; README'lerde acikca yaziyor
+- Enerji bulgusu: oyun Energy Super / Ultra Amount'u yuzde olarak yaziyor, `effect-models.ts` duz sayiyor; hala acik. Ne rehber ne de takim ekrani `effect-models.ts`'in energy puanlamasini kullaniyor; o puanlama yalniz eski motorun icinde (aramanin baslangic noktalarindan biri ve `analysis:compare`); o puanlamaya guvenilmeden once dogrulanmali
+- Testler: `npm test` 682 test, 680 gecti, 0 basarisiz, 2 atlandi (kurulu oyun testleri); `npx tsc -b` ve `npm run build` temiz (yalniz chunk boyutu uyarisi: 858.64 kB / 146.42 kB gzip); `npm run check:public` 0 bulgu
+- Belgeler: README.md / README.tr.md (save'i alma, gizlilik, ban guvenligi, save scriptleri, yeni build'de ban verisini yeniden dogrulama), roadmap.md (Proje 2-4 v1 tamam, acik noktalar), yerel gelistirici belgesi (mimari, guvenlik kurallari, yeni build adimlari)
+- Acik noktalar (roadmap.md > Acik Noktalar, Proje 2-4 sonrasi): oyun ici kontroller (findings D.3), modellenmeyen sistemler, calisma zamani degeri isteyen ban kurallari, `save:heroes` / `game:sync-combat-styles` v17'ye uyarlanmadi, ana paket boyutu (model JSON dahil), Energy Super / Ultra yuzde-duz sorusu
+- Siradaki: save'den takim kurucu (sahip olunan hero'lar ve rank'ler), orani olmayan para birimleri icin iki save farkindan gelir hesabi, web sitesi ve yayin
+
+### 2026-10-27 / 2026-10-28 (Proje 5b: takim motoru)
+- Kapsam: takim kurucu artik eski motorun secimini degil, oyunun kendi formulleriyle aranan takimi gosteriyor. Eski motor (`team-builder.ts`, `effect-models.ts`) degismedi; yalniz aramanin baslangic noktalarindan biri ve `analysis:compare` icin duruyor; ekranda secimi gosterilmiyor
+- Katmanlar:
+  - `pipeline/team-model/*.json` (19 elle yazilmis tablo): combat style'lar, synergy / milestone birikimi, hero attribute'lari, 42 hero skill'i (mastery, guc, zamanlama), hedef verimleri ve oldurme kurallari, dalgalar ve dusmanlar, harita perk'leri ve yerlesim bonuslari, hedef metotlarinin okudugu her save alani. Her sabitte `evidence` (`sinif::metot` + IL offset) ve durum (`verified` / `inferred` / `modelChoice` + gerekce); TS kodunda oyun sabiti yok. IL'e dayali testler `forensics/research/2026-10-27-team-formulas/` altindaki dokumleri yeniden okur (yoksa atlanir). Bes `goals-account-*.json` tablosunun kayitlarini yerel bir script IL dokumlerinden uretir (`goals/probes/model-c/gen-account.mjs`); bugun kayitlari birebir yeniden uretiyor ama elle eklenen `purchaseScale` blogunu ve `notModelled` gerekcelerini yazmiyor, yeniden calistirilinca geri konmali
+  - Hesap (`src/lib/team-account/`): save -> `TeamAccount`; `readMapPresets`; `neutralTeamAccount` (bonussuz yeni hesap). Okunan save alanlari tablolardan turetiliyor; eksik alan acik hata
+  - Kapali form (`src/lib/team-eval/`): float32 birikimler (synergy her aktif sahip kopyasi icin carpilir, ust sinir yok; oyunun kendi kurali, `cq::bml` -> `cq::bmn`; ama takimda bir hero'dan en fazla 3 kopya olur, oyunun kart siniri: `aggregation.json` `activation.copyCap`, `cm::blv` / `cx::updPanel`; siniri asan takim hicbir hedefte verim almaz, arama boyle takim kurmaz, boyle preset `tooManyCopies` olarak isaretlenir), hero DPS, haritanin dusman yollarinda oldurme paylari (deterministik one-shot yarisi: 3 baslangic fazi, her biri 2 isinma + 6 sayilan dalga, ekstra boss dalgalari, takilan yarisi durduran olay butcesi), aura ve isaretler, proc'lar, boss ve zamanli boss odulleri, oyunun cevrimdisi gecme testi, "neden bu takim" faktorleri. Birikimi float32 sinirini asan takim hicbir hedefte verim almaz (tasma korumasi). Satin alma bayraklari en iyi dalgayla olcekleniyor (`ci::biw`, `purchaseScale`)
+  - Simulasyon (`src/lib/team-sim/`): ayni kurallar kare kare, oyunun rastgele zarlariyla, tohumlu (`src/lib/rng.ts`, mulberry32; `Math.random` yok); `simulateMean` tohumlu calistirmalarin ortalamasi
+  - Arama (`src/lib/team-search/`, `src/workers/team-search.worker.ts`): kapali form uzerinde tohumlu yerel arama (gecme testini gecen her takim verimine gore, gecemeyenlerin hepsinin onunde; gecemeyenler, kazansalar da kazanmasalar da, gecme testi paylarina gore siralanir, gecmeye en yakin once, boylece duvara yakin arama gecen takima dogru ilerler; hicbir takim gecemezse gosterilen takim gecmeye en yakin olan; tasan ya da kopya sinirini asan takim her takimin altinda; hicbir baslangic gecemezse hedef cekirdekleri hedefin skill hero'larindan degil analizin en iyi hero'larindan kurulur); simulasyonla iki asamali yeniden siralama (formulun ilk 8'i, bir hero dizilimi en fazla 2 kez, 8 tohum x 10 dalga; ilk 3'u 12 tohum x 40 dalga); yeniden siralamaya ayrilan zaman payi; `maxEvaluations` ile tekrarlanabilir; worker sozlesmesi `{ req, ctxInput }` -> `{ ok, result | error }`. Arayuz min(4, cekirdek - 1) worker calistirip `mergeResults` ile birlestiriyor; hizli arama 4 sn (cevap degisiklikten sonra 5 sn icinde), derin arama 30 sn
+  - Arayuz: hedef, harita, "Hesabimla", hero rank ve seviyesi (yeni hesap), farm dalgasi; haritada takim (style, Skill Support, menzil); YieldCard (hizli cevap gecen takim bulamadiysa ya da hicbir takim dalgaya ulasmadiysa "Derin ara"ya yonlendiren satir; derin cevapta ve ayni ayar icin derin arama calisirken yok), CompareCard (preset'ler kayitli Skill Support ve menzil ayarlariyla; gurultu bandinin altinda "aşağı yukarı aynı"), FactorCards, durustluk satiri. Save upgrade rehberinde yuklenir ve iki ekranda da gecerlidir
+- Dogrulama (yerel rapor: `forensics/research/2026-10-27-team-formulas/validation.txt`; notr hesap rank 3139, seviye 6000, dalga 5000; simulasyon 12 tohum x 40 dalga):
+  - Referans takimlar (ekran goruntusu preset'i, oyunun ornek takimlari, Barren Desert preset'leri, eski motorun secimi): notr hesapta kapali form simulasyonun 0.03 log10 icinde (18/18); gercek save'de 18'in 15'i, sapanlar oldurme rolu belirsiz takimlar (en buyuk +0.15)
+  - Aramanin en iyisi referans takimlarin cok ustunde (notr Barren exp derin 7.26 vs en iyi preset 4.29, oyunun takimlari 3.50; Lava altin 27.0 vs 10.0; Sunny enerji 3.58 vs 2.38). Fark, tek hedefin carpanlarinin ust uste yigilmasindan geliyor (tycoon / grand arcanist dokuz hero, tek bir industrialist ya da commerce baron oldurucu, cogu hero'da Skill Support, hedef synergy'lerinin sahip kopyalari); yigma kurali oyunun kendisi, ama simulasyon ayni kodu kullandigi icin buyuklugunu yalniz IL kaniti ve oyun ici test dogrular
+  - Duvara yakin top-8 (Barren exp 12124, Lava altin 11819, Snow dps 13913; iki tohum, iki derinlik): aramanin yeniden siraladigi kume icinde formulun ilk 30'unun simulasyonca en iyisi 8 calistirmanin 8'inde ilk 8'de (ekonomi hedeflerinin 6 calistirmasinin 6'si; 2 dps calistirmasi kendiliginden tutuyor, simulasyonlari formulun ayni); iki asama ona gore en fazla 0.017 kaybetti. Hero dizilimi siniri olmasa iki kez kacirilacakti. Duvara yakin aramanin en iyisi o zaman bazen gecme testini gecemiyordu; arama artik gecen her takimi gecemeyen her takimin onune koyuyor
+  - Bilinen bosluklar: duvara yakin bosluk aramanin kendi takimlarinda iki yonlu (exp ve altin ±0.3'e kadar sapiyor); ekran goruntusu takiminin 12000'deki +0.26 / +0.36'si tek yonlu durum (kapali form az oduyor), iki durumlu oldurme rolleri (notr Island forester takimi -0.11; kapali form fazla oduyor; eski ballista + 2 archer ornegi -0.22 dort ranger'la kopya sinirini asiyordu, sinir icindeki 2 archer'li takim +0.006), archer isaretleri 3 / 2 / 1 archer'la 0.02 icinde (yerine gecen hero'lar kopya siniri icinde)
+  - Uye sirasi: yaris ve simulasyon ayni anda olan olaylari takim listesi sirasinda cozuyordu; oyun Unity'nin sirasinda. Ayni hero'lar ayni yerlerde, farkli liste sirasiyla gercek bir preset'te 0.8 log10'a kadar fark (oldurme rolu el degistiriyor); aramanin kendi takimlarinda cogunlukla 0.05'in altinda. Artik kapali form, simulasyon ve preset karsilastirmasi uyeleri slot sirasina diziyor (`goals.json` `killRules.killShare.memberOrder`, `modelChoice`); oyunun kare icindeki sirasini oyun ici bir kontrol belirleyebilir
+  - Gercek save'de hizli / derin arama (Barren Desert EXP, 4 worker; diger yuk: oyun ve dev sunucusu, cekirdeklerin %33-38'i): bes hizli arama 0.57 log10 araliginda (yuk altinda arayuzde 2.1 gorulmustu), iki derin arama ayni takimi buldu ve her hizli aramanin 0.7-1.3 log10 ustunde. Guvenilecek olan derin arama
+- Oyun ici kontrol adimlari ve beklenen farklar dogrulama raporunda (5. bolum): takimi gosterildigi gibi kur (style, Skill Support, menzil; hero'lari slot sirasiyla yerlestir), farm dalgasinda 20-40 dalga oynat (exp ve dalga enerjisi yalniz yeni dalgalarda), bakiye farkini dalga sayisina bol, YieldCard ile karsilastir. Beklenen farklar: hero rank'leri (notr modda tek rank), modellenmeyen harita perk'leri, `notModelled` listeleri, oldurme rolu ve uye sirasi
+- Testler: `npm test` 1269 test, 1265 gecti, 0 basarisiz, 2 atlandi (kurulu oyun testleri), 2 todo (duvara yakin exp; notr Island forester altin takiminin iki durumlu oldurme rolu); `npx tsc -b` ve `npm run build` temiz (yalniz chunk boyutu uyarisi: ana paket 1613 kB / 290 kB gzip, arama worker'i 181 kB)
+- Belgeler: README.md / README.tr.md (takim kurucu: neyi hesapliyor, neyi hesaplamiyor, hesapla kullanim; yeni build'de `pipeline/team-model/` kontrolu), roadmap.md (Proje 5b, acik noktalar), yerel gelistirici belgesi (takim motoru mimarisi ve degismezleri, yeni build adimlari, hesap tablosu uretecinin kullanimi)
+- Acik noktalar (roadmap.md > Acik Noktalar, takim motoru sonrasi): `W` ve oldurme payinin oyun ici kontrolu, uye sirasi model secimi (slot sirasi; oyun ici kontrol), bilinen model bosluklari, "belirli bir hero'ya EXP" secenegi, ana paket boyutu (tembel yukleme planli), hizli aramanin yuke bagli dagilimi
+- Siradaki: orani olmayan para birimleri icin iki save farkindan gelir hesabi, `save:heroes` / `game:sync-combat-styles`'in v17'ye uyarlanmasi, web sitesi ve yayin
+
+### 2026-12-24 (v1.0 hazirligi: build gecis araclari, kart siniri, yayin paketi)
+- Durum: Steam'deki surum v17.1 (build `c597294a228a43e8bbde7b33d029fb64`, Steam 27529388). Arada cikan v17.03 kabul edilmedi. v17.1'e gecis suruyor: veri hatti v17.1'de "unreviewed build" duragina kadar temiz calisiyor ve diff raporunu yaziyor. Kabul ve v17.1'in model icerigi henuz yapilmadi; sitedeki veri hala v17.02
+- Kanit tasima araclari (oyun kodundaki sinif ve metot adlari her build'de degisiyor):
+  - `GameIl il-map --old <dll> --new <dll> [--methods <liste>] --out <json>`: eski build'in metotlarini govdelerine gore yeni build'e esler. Durumlar: `identical` (govde ve cagirdigi her metot ayni), `calleesChanged`, `changed` (en yakin adaylar), `ambiguous`, `missing`, `uncalled` (obfuscator'in kullanilmayan kopyasi); alanlar icin `field`, oyun disi tipler icin `external`, bilinmeyen ad icin `unknown`
+  - Okunur adli tiplerdeki obfuscated metotlari ve sira numarasi kayan derleyici tiplerini de esliyor. Yeri belirsiz obfuscated alanlari, ayni govdeli metot ciftlerinin oylariyla esliyor
+  - `il-map` cagiranlara bakmaz: govdesi ayni bir metodun yeni cagiranlari olabilir
+  - `GameIl member --assembly <dll> --name <Tip::ad>`: adin metot mu, alan mi, hicbiri mi oldugunu soyler
+  - `npm run il:evidence -- list | report | dump | remap`: tablolarin alintiladigi adlar, kisi bekleyenlerin raporu, arastirma `il/` klasorlerine yeni build dokumleri, tablolarin tek seferde yeniden yazilmasi
+  - `remap --dry-run` yazmadan listeler. `remap`, acik bir ad varken ya da bir tablo eski build'de degilken hic yazmaz. `buildGuid` alani olmayan dosyalar (`neutral-context.json`) yalniz tam kosuda isleniyor
+  - Tasima iki fazli: once her alan kendi acik adlarini onaylar (`confirmed-*.json`), sonra tek bir tam remap; offset ve anlam yeni dokumlerden ikinci fazda duzeltilir
+- Yeni build dersleri (v17.1):
+  - `GameIl index` iki rolde belirsiz kaldi. Arastirma hucresi: v17.1'de hucreleri `upgCategory` ekleyen, sahnede pasif ve hicbir dugmenin acmadigi ikinci bir arastirma paneli var. Gems hucresi: mastery hucreleri dalga sarti alanlarini kazandi. Iki rolun imzasi `Without` ile daraltildi; fixture varyantlari eklendi
+  - Unity surum kurali: type tree'ler, oyun MonoBehaviour'larini tasiyan dosyalarin tek surumu icin uretiliyor. Oyun klasorundeki baska dosyalar (Unity'nin yerlesik kaynaklari, Addressables paketleri) baska surum tasiyabilir
+  - `expectations.json` `label` oyunun kendi surum sayisi: oyun surum metnini (`Application.version`, v17.1'de "17.10") sayiya cevirip save'in `lastVersionPlayed` alanina yazar (17.1)
+  - Build'e bagli testler her build'in degerlerini yan yana tutuyor (`tests/helpers/env.mjs` `PINNED_BUILDS`); bir build'in kontrolleri o build'in snapshot'i varsa calisiyor, expectations degismeden once de sonra da gecerli
+- Eski araclar v17 save'ine uyarlandi:
+  - `save:heroes`, `save:decode` ciktisini sayfanin save koduyla okuyor; rank `listHeroDataPrefabs`'ten (sira = HeroId), kisisel alan ciktiya gecmiyor, girdi ve cikti `forensics/` altinda
+  - `game:sync-combat-styles` v17 disindaki listeyi reddediyor
+  - Combat style priors 2026-12-24 save'inden yeniden uretildi (42 hero, 420 ornek). Eski motorun kayitli onerileri bu priors'la yeniden kaydedildi (`forensics/baselines/engine-matrix.A.priors-v17.json`); eski kayit tarih olarak duruyor
+  - `locate-game.mjs` zaten `System32\reg.exe` kullaniyordu; test adi duzeltildi
+- Kart siniri: "Hesabimla" aramada bir hero, en fazla oyuncunun elindeki kart kadar noktada duruyor, yani min(copyCap, numCards). Kanit `aggregation.json` > `activation.copyCap.cards`; hesap katmaninda `HeroState.cards`. Elindeki karttan fazla kopya tutan preset `overCards` olarak isaretleniyor. Yeni hesap ve "Hesabimla" kapaliyken sinir 3
+- Takim ekrani surum notu: save takim verisinden farkli bir oyun surumundense "Hesabimla" altinda bir satir bunu soyluyor (`account.versionNote`; karsilastirma rehberin `versionCheck`'i, veri surumu `game-data.json` `source.label`)
+- Yayin paketi:
+  - Vite `base: './'` (site herhangi bir alt klasorden calisiyor). `manualChunks`: React ve oyun verisi ayri parcalar
+  - Upgrade rehberi ayri parca olarak tembel yukleniyor. Yuklenemezse sayfa yenilemeyi oneriyor (`guide-loader.ts` `withLoadFallback`, `GuideLoadFailed`)
+  - `package.json` 1.0.0
+  - `.github/workflows/ci.yml`: Windows, Node 22, .NET 8; `npm ci`, build, test, `check:public`
+  - `.github/workflows/pages.yml`: GitHub Pages; Pages acilana kadar yalniz elle calisiyor
+  - CI'da siki sure butceli dort test atlaniyor (`LOCAL_TIMING`), yerelde calisiyor
+- Belgeler: README.md / README.tr.md (kart siniri, surum notu, ban guvenligi vurgusu, CI ve Pages, yeni build adimlari, uyarlanan save scriptleri)
+- Acik: v17.1 kabulu ve model icerigi; kapsam disinda kalanlar icin bkz. roadmap.md
+
+### 2026-12-24 (v17.1 kabulu ve otomasyon artislari)
+- v17.1 kabul edildi.
+  - Yayinlanan veri v17.1 (build `c597294a228a43e8bbde7b33d029fb64`, Steam 27529388); `pipeline/expectations.json` guncellendi.
+  - `FIRST_CURRENT_VERSION` 17.1: daha eski save'ler "oyunu guncelleyip tekrar kaydet" mesaji aliyor.
+  - Veriden yeni bir save'de rehber ban sinirli upgrade'leri ve gem listesini gostermiyor.
+  - v17.1'in iki yeni upgrade'i modelde; ornek takimlar ve `gen-account` yeniden uretildi.
+- Otomasyon artislari (Task 6) takim motorunda:
+  - Kural (`cf::bba`). `isAutomationActive` acikken fonksiyonu sekiz slottan birinde takili her artis, save'deki seviyesiyle (yuklemede `ci::bje(max)` ile kisilir), float32'de:
+    - `Amount = 1 + 0.01 x L x bje`;
+    - `n = L / 3 > 0` ise `SuperAmount = 1 + 0.01 x n x bje x F` ve `SuperChance = n x bje`;
+    - `bje = atolye seviyesi x sabit` (`ci::bjc x ci::bjd`).
+  - Tablo:
+    - `goals-account-other.json` `automation` blogu. `hand-edits.json` `other.automation` icinde yaziliyor; `gen-account` onu `purchaseScale` gibi tasiyor.
+    - 20 yeni save alani `level` turuyle `deriveTeamFields`'e giriyor; eksik alan acik hata.
+  - Kod:
+    - `src/lib/team-eval/automation.ts`; `account.ts`'de `automation` op'u faktor veriyor.
+    - Altin kill basina ikinci kez carpiliyor (Amount^2, `goals.json` `automationGold`).
+    - "Neden bu takim"da `automation` faktoru (TR "Otomasyon", EN "Automation").
+  - Model secimi: seviye save'deki deger; oyun sirasinda baslangic degerinden Max'a yukselisi modellenmiyor (`notModelled` `automationRamp`).
+  - Etki (log10):
+    - notr hesapta 0;
+    - sahibin v17.1 save'inde (Barren Desert, dalga 26330, yalniz exp artisi takili, L20: x4 / x2.8 / +36) presetlerde exp +1.16 ile +1.36 arasi.
+- On incelemeler: `forensics/research/2026-12-24-v17-1/task{6,7,8}-*.md`. Suren isler:
+  - Task 7: necromancer ve warlock cooldown buff'i; on incelemede faz kilitlenmesi bulgusu.
+  - Task 8: veteran ve ballista mastery biriktiricileri.
+- Yorum denetimi: `forensics/research/2026-12-24-v17-1/comment-audit.md`. Kaynak yorumlarinda eski build adlari var; duzeltme Task 7 ve 8'den sonra.
+
+### 2026-12-24 (Task 7 ve 8: cooldown buff'i ve mastery biriktiricileri; yorum duzeltmeleri)
+- Necromancer ve warlock cooldown buff'i (Task 7):
+  - Kural (`cl::bmo`): cast, menzildeki her hero'ya (kendisi dahil) degeri ve kendi aktif suresini yazar.
+    - warlock sabit `1.5 + 0.05 x sp`; necromancer hedef basina `U(1.25, 1.5 + 0.05 x sp)`;
+    - son yazan ezer; iki farkli buff carpilir;
+    - hedefin cooldown'u yalniz kendi aktif suresi bitmisken buff'la akar.
+  - Cast'ler periyodik oldugu icin buff alan hero'nun dongusu cast eden hero'nunkine kilitlenebiliyor; buff boylece hedefin aktif suresine dusup bosa gidiyor. Kapali formulden bu yuzden vazgecildi.
+  - Kapali form olay replay'iyle oynuyor (`cooldown-replay.ts`, `cooldown-buffs.ts`; `skill-timing.json` `cooldownSpeed` `buffTiming` model secimi). Simulasyon kurali kare kare oynuyor.
+  - Etki: sahibin v17.1 save'i, Preset 2, Barren Desert, exp: kapali form +0.287 log10, simulasyon +0.292.
+  - Necromancer veya warlock'lu takimlar daha yavas degerlendiriliyor; hizli arama boyle hesaplarda daha az takim deniyor.
+- Veteran ve ballista mastery biriktiricileri (Task 8):
+  - Kural: auralarinin kapsadigi bir dusman her oldugunde (kim oldurse) tipteki her kopya adim kadar buyur; sinir float32'de 100 ya da 101 adim; kopya kendi aktif suresi bitince sifirlanir; dusman kapsayan etkin kopyalarin en buyugunu alir.
+  - Ballista kill exp'i, veteran super exp miktarini carpar; trainer'da bonusun yarisi sayilir.
+  - Kapali form zaman ortalamasi: etiketli oldurmeler Poisson akisi (`mastery-accumulator.ts`, `skill-mastery.json` `accumulator` `timeAverage` model secimi).
+  - Etki: sahibin exp preset'lerinde exp x1.4 ile x3.8 arasi. Kapali form katkiyi simulasyondan %5-10 fazla buluyor.
+- Yorum duzeltmeleri (`comment-audit.md`):
+  - `src/` yorumlarinda 134 eski build adi v17.1 adlarina cevrildi; karisik kullanilan adlarda (`ci::bfb`, `cl::blm`) yalniz eski anlamdaki yerler degisti.
+  - Uc alintinin offset'i yeniden okundu.
+  - `da::fbu` -> `da::clickedExtrasButton`.
+  - `log10.ts` yuvarlama modu `'cdk'` -> `'bigRound'`.
+  - `goals.json` arithmetic kisa adlari `cfp`, `cfm`, `cfc` oldu.
+  - Testlerdeki `cdk` anmalari `cfc` oldu.
+  - `enemy-hp.ts` yorumunda `bhc`, `ci::bhx` diye nitelendi.

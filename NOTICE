@@ -19,10 +19,14 @@ All content derived from the game, wherever it appears in this repository:
   ranks. src/data/combat-style-priors.json is derived from in-game presets
   (heuristic combat style hints, not the game's own balance data); it is
   game-derived content as well.
-- analysis/effect-amount-golden.json (effect amounts read from the game's code).
+- analysis/effect-amount-golden.json (effect amounts read from the game's code)
+  and analysis/game-recommended-teams.json (the game's own example teams).
+- pipeline/team-model/ (the game's combat style, synergy, skill, mastery and
+  reward formulas and constants, with the code locations they were read from).
 - pipeline/neutral-context.json (the game's field and method names and how its
-  code uses them) and pipeline/expectations.json (the game's build identity and
-  data counts).
+  code uses them), pipeline/expectations.json (the game's build identity and
+  data counts) and pipeline/upgrade-model.json (the game's upgrade, cost, ban
+  rule and save field data, with the code locations it was read from).
 - Facts about the game quoted in the documentation and project notes (names,
   values, unlock ranks, descriptions of the game's code and data).
 - Any image taken from the game, including everything under public/game-assets/.
@@ -58,10 +62,14 @@ içerik):
   rank'larını anlatırlar. src/data/combat-style-priors.json oyun içi
   preset'lerden türetilmiştir (sezgisel combat style ipuçları, oyunun kendi
   denge verisi değil); o da oyun türevi içeriktir.
-- analysis/effect-amount-golden.json (oyunun kodundan okunmuş effect değerleri).
+- analysis/effect-amount-golden.json (oyunun kodundan okunmuş effect değerleri)
+  ve analysis/game-recommended-teams.json (oyunun kendi örnek takımları).
+- pipeline/team-model/ (oyunun combat style, synergy, skill, mastery ve ödül
+  formülleri ile sabitleri, okundukları kod yerleriyle birlikte).
 - pipeline/neutral-context.json (oyunun alan ve metot adları, kodunun onları
-  nasıl kullandığı) ve pipeline/expectations.json (oyunun build kimliği ve veri
-  sayıları).
+  nasıl kullandığı), pipeline/expectations.json (oyunun build kimliği ve veri
+  sayıları) ve pipeline/upgrade-model.json (oyunun upgrade, maliyet, ban kuralı
+  ve save alanı verisi, okunduğu kod yerleriyle birlikte).
 - Belgelerde ve proje notlarında aktarılan oyun bilgileri (isimler, değerler,
   unlock rank'ları, oyunun kodu ve verisi hakkındaki açıklamalar).
 - Oyundan alınmış her görsel; public/game-assets/ altındakilerin tamamı dahil.
