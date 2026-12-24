@@ -200,6 +200,18 @@ test('the constants are the ones the IL loads', LOCAL, () => {
   assert.equal(numberOf(at(table.save.attempts.il.cost)), table.save.attempts.value)
 })
 
+test('the confused walk factor is one value in the IL, in this table and in skill-mastery.json; the teleport delay is the IL\'s', LOCAL, () => {
+  const at = (ref) => rowAt(ref).row
+  const { confuse, teleport } = table.movement
+  assert.equal(numberOf(at(confuse.il.perLevel)), confuse.value)
+  const mastery = readJson('pipeline', 'team-model', 'skill-mastery.json').mastery.elementalist.formula
+  const coefficient = Number(/walk back × \(1 \+ ([\d.]+)·L\)/.exec(mastery)?.[1])
+  assert.equal(coefficient, confuse.value, `skill-mastery.json elementalist: ${mastery}`)
+  assert.equal(numberOf(at(teleport.il.delay)), teleport.value)
+  assert.match(at(teleport.il.start).arg, /by::onPathNum$/)
+  assert.match(at(teleport.il.store).arg, /by::delaySpawnTimer$/)
+})
+
 test('the league and modifier rules compare the values the table names', LOCAL, () => {
   const at = (ref) => rowAt(ref).row
   const { diamond, master, skillsOnly } = table.immunity

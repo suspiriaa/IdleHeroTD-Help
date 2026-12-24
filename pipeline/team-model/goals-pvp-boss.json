@@ -200,6 +200,20 @@
       "evidence": "by::bai IL_0155-IL_0192",
       "status": "verified"
     },
+    "confuse": {
+      "rule": "while confused the boss walks back along its path at its base speed × (1 + 0.1 × the elementalist's mastery level), its slows left out: at each waypoint it turns to the one before, and below the first it heads to the second",
+      "value": 0.1,
+      "il": {"base": "by::bai IL_01A6", "perLevel": "by::bai IL_01D3", "back": "by::Update IL_1287", "clamp": "by::Update IL_12B4"},
+      "evidence": "by::bai IL_0198-IL_01F5 (confused: speed = base × (1 + 0.1 × mastery level)) by::Update IL_126B-IL_12B4 (at a waypoint: onPathNum − 1 while confused, else + 1; below 0 it becomes 1)",
+      "status": "verified"
+    },
+    "teleport": {
+      "rule": "the skymage's teleport takes the boss off the board, back to the start of its path, after a respawn delay of 0.1 s in which it cannot be hit and the attempt's seconds do not run",
+      "value": 0.1,
+      "il": {"delay": "by::zz IL_002A", "start": "by::zz IL_00A0", "store": "by::zz IL_00A7"},
+      "evidence": "by::zz IL_002A (the first delay 0.1) IL_009E-IL_00A7 (the cast target: onPathNum = 0, delaySpawnTimer) by::Update IL_0119-IL_039B (a delayed enemy waits: no walk, no seconds) by::zt IL_1303-IL_1310 (and takes no hit)",
+      "status": "verified"
+    },
     "controlImmune": {
       "rule": "slows and stuns apply in every league until the master timer runs out (league 5 and up); after that none applies",
       "il": {"check": "by::bai IL_00D4", "class": "by::zs IL_003E", "league": "by::zs IL_004C", "timer": "by::zs IL_0055"},
@@ -267,6 +281,12 @@
         "ha/<updPanel>d__122::MoveNext"
       ],
       "reason": "the game spawns the boss into the current run (ha::clickedWeeklySpawnButton) and no method of the wave flow or of targeting checks for the boss's class: probes/class11-checks.txt lists every live method comparing by::enemyClass with 11 (checks): the boss's own rules, its panels and the defeat panel. So regular waves go on in play, heroes may shoot other enemies too, and pierce, explosive and splash hits on them may reach the boss. To be checked in game."
+    },
+    {
+      "id": "controlTiming",
+      "rule": "a control of a skill lands with the skill's hit on the boss: the sorcerer's stun, the elementalist's confusion and the skymage's teleport when the cast shot lands, the chieftan's slow and stun with its slam, the champion's stun with each strike",
+      "status": "modelChoice",
+      "reason": "the game applies the controls of sorcerer, elementalist, champion and chieftan inside by::zt on the skill hit, as played; the skymage's teleport runs in its cast coroutine (cl/cj::MoveNext IL_021D, by::zz) and is played at the landing of its cast shot, at most one shot's flight later: measured on the toy of tests/pvp-boss-control.test.mjs, the cast shot lands 0.32 s after the cast (the wind-up) plus at most 0.32 s of flight at the skymage's full range of 4.75, so a teleport comes at most 0.64 s later than the cast; the toy with every control (seeds 1 to 5) gives 0 or 1 teleport per attempt of 15 to 30 s."
     }
   ],
   "notModelled": [

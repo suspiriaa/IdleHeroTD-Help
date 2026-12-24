@@ -18,7 +18,12 @@ export interface BossRules extends PvpBossTable {
     master: { league: number }
     skillsOnly: { league: number }
   }
-  movement: { speed: { value: number } }
+  movement: {
+    speed: { value: number }
+    slows: { values: { chill: number; floor: number } }
+    confuse: { value: number }
+    teleport: { value: number }
+  }
   duration: { masterTimer: { value: number; league: number } }
 }
 

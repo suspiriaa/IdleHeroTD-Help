@@ -11,7 +11,10 @@
 // scaled far above every hit, so the share-based hits of the wave simulation never spend it; each hit is read
 // back on its own scale. A cast shot (a projectile with a cast multiplier or splash radius), an area and a
 // strike are skill hits; a plain projectile is not.
-// Not played yet: slows and stuns of the boss (it walks at its speed), the bleed ticks, spells, the spawn delay.
+// The controls (control.ts) slow, stop, confuse and teleport it, each within its limit: a control lands with the
+// skill hit that carries it (goals-pvp-boss.json modelChoice controlTiming); the cast shot of a sorcerer, an
+// elementalist or a skymage is told by its cooldown starting again in the frame it is fired.
+// Not played yet: the bleed ticks, spells, the spawn delay, the reduce-enemy-speed setting.
 import { bigRoundLog10 } from '../team-eval/big'
 import { inReach } from '../team-eval/geometry'
 import { damageFactorsLog10 } from '../team-eval/team-kills'
@@ -21,10 +24,12 @@ import { startTimers, stepHero } from '../team-sim/heroes'
 import { curseFactor, enemiesInRange } from '../team-sim/hits'
 import { createRng } from '../team-sim/rng'
 import { DEFAULT_DT } from '../team-sim/simulate'
-import { ALIVE } from '../team-sim/state'
+import { ALIVE, WAITING } from '../team-sim/state'
 import type { Enemy, HitEvent, SimState } from '../team-sim/state'
 import { buildWorld } from '../team-sim/world'
 import type { SimWorld } from '../team-sim/world'
+import { applyControl, auraSlow, bossSpeed, controlSpec, newControl, roleOf, tickControl } from './control'
+import type { ControlHero, ControlSpec, ControlState } from './control'
 import { addHit, canHit, halved, hitValue, newTally, skillsOnly, TIER } from './rules'
 import type { BossEvent, Tally, Tier } from './rules'
 import { bossRules } from './table'
@@ -46,6 +51,9 @@ export interface BossWorld {
   table: BossRules
   /** The hero class of each team index (HeroClass: 0 melee, 1 mage, 2 range). */
   heroClass: number[]
+  control: ControlSpec
+  /** The control each team index brings (role, skill power, mastery level, active time). */
+  controlHeroes: ControlHero[]
 }
 
 /** The boss as an enemy kind of the world: class pvpBoss, at its speed, with hit points far above every hit. */
@@ -81,7 +89,13 @@ export function buildBossWorld(team: EvalTeam, ctx: EvalContext, dt: number = DE
     }),
     hpRatio: kinds.map((a) => kinds.map((b) => 10 ** (a.hpLog10 - b.hpLog10))),
   }
-  return { sim, bossKind: kinds.length - 1, hpLog10: boss.hpLog10, table, heroClass: base.kills.instances.map((inst) => inst.hero.heroClassIndex) }
+  const controlHeroes = base.heroes.map((hero, index): ControlHero => ({
+    role: roleOf(hero.heroId), power: base.core.heroes[index].skillPower, mastery: base.core.instances[index].state.masteryLevel, active: hero.skill.activeTime,
+  }))
+  return {
+    sim, bossKind: kinds.length - 1, hpLog10: boss.hpLog10, table, heroClass: base.kills.instances.map((inst) => inst.hero.heroClassIndex),
+    control: controlSpec(ctx.models, ctx.account, table), controlHeroes,
+  }
 }
 
 export interface BossRun {
@@ -101,6 +115,8 @@ export interface BossResult {
   crits: Tally['crits']
   killed: boolean
   ended: BossEnd
+  /** The controls that worked: stun and confusion seconds given, teleports, and the counters by kind. */
+  control: ControlState['applied'] & { counters: ControlState['counters'] }
   lane: number
   scenario: number
 }
@@ -113,6 +129,11 @@ interface Attempt {
   allowed: boolean[]
   half: boolean[]
   onlySkills: boolean
+  control: ControlState
+  /** The point of the lane the boss walks toward (by.onPathNum). */
+  target: number
+  /** The seq of the cast shots of control heroes, landed with their control. */
+  castShots: Set<number>
 }
 
 // The run's shield pair, drawn by weight (as the wave simulation draws a wave's).
@@ -149,6 +170,7 @@ function newAttempt(world: BossWorld, run: BossRun): Attempt {
     allowed: world.heroClass.map((cls) => canHit(table, run.event, cls)),
     half: world.heroClass.map((cls) => halved(table, run.event, cls)),
     onlySkills: skillsOnly(table, run.event),
+    control: newControl(), target: 1, castShots: new Set(),
   }
 }
 
@@ -179,6 +201,20 @@ function hitBoss(attempt: Attempt, hero: number, share: number, skillHit: boolea
   addHit(attempt.tally, hitValue(attempt.world.table, hitLog10, tier, attempt.half[hero]), tier)
 }
 
+/** The control a skill hit of a hero carries onto the boss; a teleport sends it back to its path's start. */
+function controlOnHit(attempt: Attempt, hero: number): void {
+  const { world, control, boss } = attempt
+  if (!attempt.allowed[hero] || boss.state !== ALIVE) return
+  if (applyControl(world.control, control, world.controlHeroes[hero]) !== 'teleport') return
+  const { points } = world.sim.lanes[boss.lane]
+  boss.arc = 0
+  boss.segment = 1
+  attempt.target = 1
+  boss.position.x = points[0].x
+  boss.position.z = points[0].z
+  boss.state = WAITING
+}
+
 function landEvent(attempt: Attempt, event: HitEvent): void {
   const { state, boss } = attempt
   const hero = state.world.heroes[event.hero]
@@ -186,17 +222,23 @@ function landEvent(attempt: Attempt, event: HitEvent): void {
   if (event.type === 'shot') {
     if (event.target !== boss) return
     hitBoss(attempt, event.hero, event.damage * event.multiplier, event.multiplier !== 1 || event.radius > 0)
+    if (attempt.castShots.delete(event.seq)) controlOnHit(attempt, event.hero)
     return
   }
   const base = state.damage[event.hero][event.fromKind] * timers.damageFactor
   if (event.type === 'area') {
-    if (inReach(hero.position, boss.position, hero.range)) hitBoss(attempt, event.hero, base * hero.skill.value, true)
+    if (!inReach(hero.position, boss.position, hero.range)) return
+    hitBoss(attempt, event.hero, base * hero.skill.value, true)
+    controlOnHit(attempt, event.hero)
     return
   }
   const targets = event.targets ?? enemiesInRange(state, event.hero)
   if (targets.length === 0) return
   const target = targets[Math.floor(state.rng() * targets.length)]
-  if (target === boss) hitBoss(attempt, event.hero, base * hero.skill.strikeValue, true)
+  if (target === boss) {
+    hitBoss(attempt, event.hero, base * hero.skill.strikeValue, true)
+    controlOnHit(attempt, event.hero)
+  }
   if (event.left > 1) state.events.push({ ...event, at: event.at + hero.skill.spread / hero.skill.value, seq: state.seq++, targets, left: event.left - 1 })
 }
 
@@ -216,49 +258,101 @@ function landDue(attempt: Attempt): void {
   }
 }
 
-/** The boss's auras (by.hdf, every auraRefresh real seconds) and its walk; true once it reaches the lane's end. */
+/** The boss's position at an arc of its lane. */
+function placeAt(attempt: Attempt): void {
+  const { boss } = attempt
+  const { points, cumulative } = attempt.world.sim.lanes[boss.lane]
+  let segment = 1
+  while (segment < points.length - 1 && cumulative[segment] < boss.arc) segment += 1
+  const start = cumulative[segment - 1]
+  const span = cumulative[segment] - start
+  const t = span > 0 ? (boss.arc - start) / span : 0
+  boss.segment = segment
+  boss.position.x = points[segment - 1].x + t * (points[segment].x - points[segment - 1].x)
+  boss.position.z = points[segment - 1].z + t * (points[segment].z - points[segment - 1].z)
+}
+
+/**
+ * One frame of the boss: its auras (every auraRefresh real seconds: the damage-taken aura and the apprentice's slow),
+ * its control timers, and its walk toward its target point at the speed the controls leave; at the point it turns to
+ * the one before while confused (below the first, to the second), else to the next. True once it reaches the end.
+ */
 function stepBoss(attempt: Attempt): boolean {
-  const { state, boss, world } = attempt
+  const { state, boss, world, control } = attempt
   const { rules, step, dt, lanes } = state.world
   boss.auraClock += dt
   if (boss.auraClock >= rules.auraRefresh) {
     boss.auraClock = 0
     boss.curse = curseFactor(state, boss)
+    const covering = world.controlHeroes.filter((_hero, index) =>
+      attempt.allowed[index] && state.heroes[index].active > 0 && inReach(state.world.heroes[index].position, boss.position, state.world.heroes[index].range))
+    control.aura = auraSlow(world.control, covering)
   }
-  const lane = lanes[boss.lane]
-  boss.arc += world.table.movement.speed.value * rules.walkFactor * step
-  if (boss.arc >= lane.length) return true
-  const { points, cumulative } = lane
-  while (boss.segment < points.length - 1 && cumulative[boss.segment] < boss.arc) boss.segment += 1
-  const start = cumulative[boss.segment - 1]
-  const span = cumulative[boss.segment] - start
-  const t = span > 0 ? (boss.arc - start) / span : 0
-  boss.position.x = points[boss.segment - 1].x + t * (points[boss.segment].x - points[boss.segment - 1].x)
-  boss.position.z = points[boss.segment - 1].z + t * (points[boss.segment].z - points[boss.segment - 1].z)
+  tickControl(control, step)
+  const { cumulative } = lanes[boss.lane]
+  let left = bossSpeed(world.control, control, world.table.movement.speed.value) * rules.walkFactor * step
+  while (left > 0) {
+    const goal = cumulative[attempt.target]
+    const gap = Math.abs(goal - boss.arc)
+    if (gap > left) {
+      boss.arc += Math.sign(goal - boss.arc) * left
+      break
+    }
+    boss.arc = goal
+    left = 0
+    if (control.confuse > 0) attempt.target = attempt.target - 1 < 0 ? 1 : attempt.target - 1
+    else attempt.target += 1
+    if (attempt.target >= cumulative.length) return true
+  }
+  placeAt(attempt)
   boss.refresh += step
   if (boss.refresh >= rules.distanceRefresh) {
     boss.refresh = 0
-    boss.distance = lane.length - boss.arc
+    boss.distance = lanes[boss.lane].length - boss.arc
   }
   return false
+}
+
+/** Steps the heroes that can hit the boss, and keeps the cast shot of each control hero that cast in this frame. */
+function stepHeroes(attempt: Attempt): void {
+  const { state, world } = attempt
+  for (const hero of state.world.heroes) {
+    if (!attempt.allowed[hero.index]) continue
+    const timers = state.heroes[hero.index]
+    const before = { cooldown: timers.cooldown, seq: state.seq }
+    stepHero(state, hero)
+    const role = world.controlHeroes[hero.index].role
+    if (timers.cooldown <= before.cooldown || (role !== 'sorcerer' && role !== 'elementalist' && role !== 'skymage')) continue
+    const shot = state.events.find((event) => event.type === 'shot' && event.hero === hero.index && event.seq >= before.seq)
+    if (shot) attempt.castShots.add(shot.seq)
+  }
 }
 
 /** Plays one attempt of the world's team in an event. */
 export function simulateBoss(world: BossWorld, run: BossRun): BossResult {
   if (!Number.isInteger(run.seed)) throw new RangeError(`seed must be a whole number, got ${run.seed}`)
   const attempt = newAttempt(world, run)
-  const { state, boss, tally, table } = { ...attempt, table: world.table }
+  const { state, boss, tally, control } = attempt
+  const { table } = world
   const timer = run.event.league >= table.duration.masterTimer.league ? table.duration.masterTimer.value : Infinity
   let seconds = 0
   let ended: BossEnd | null = null
   while (ended === null) {
     state.now += state.world.step
+    if (boss.state === WAITING) {
+      // A teleported boss waits off the board: no walk, no hit, no seconds (by::Update IL_0119-IL_039B).
+      tickControl(control, state.world.step)
+      if (control.respawn <= 0) boss.state = ALIVE
+      for (const hero of state.world.heroes) if (attempt.allowed[hero.index]) stepHero(state, hero)
+      landDue(attempt)
+      continue
+    }
     seconds += state.world.step
     if (stepBoss(attempt)) {
       ended = 'path'
       break
     }
-    for (const hero of state.world.heroes) if (attempt.allowed[hero.index]) stepHero(state, hero)
+    stepHeroes(attempt)
     boss.futureHp = 1
     landDue(attempt)
     if (tally.killed) ended = 'kill'
@@ -268,6 +362,7 @@ export function simulateBoss(world: BossWorld, run: BossRun): BossResult {
   return {
     score: tally.score, hits: tally.hits, seconds, crits: { ...tally.crits }, killed: tally.killed, ended,
     lane: boss.lane, scenario: state.world.damage.indexOf(state.damage),
+    control: { ...control.applied, counters: { ...control.counters } },
   }
 }
 
