@@ -26,7 +26,7 @@ export function critFactor(state: Pick<SimState, 'rng' | 'world'>, hero: number)
 
 const inAura = (state: SimState, index: number, enemy: Enemy): boolean => {
   const hero = state.world.heroes[index]
-  return state.heroes[index].active > 0 && inReach(hero.position, enemy.position, hero.range)
+  return state.heroes[index].active > 0 && inReach(hero.position, enemy.position, state.heroes[index].range)
 }
 
 /** skills.json duplicateRules max: the largest damage-taken factor among the active auras over the enemy now. */
@@ -99,9 +99,10 @@ export function land(state: SimState, hero: number, enemy: Enemy, damage: number
   return crit
 }
 
-/** The spawned living enemies inside a hero's range. */
+/** The spawned living enemies inside a hero's live range. */
 export function enemiesInRange(state: SimState, hero: number): Enemy[] {
-  const { position, range } = state.world.heroes[hero]
+  const { position } = state.world.heroes[hero]
+  const { range } = state.heroes[hero]
   return state.enemies.filter((enemy) => enemy.state === ALIVE && inReach(position, enemy.position, range))
 }
 

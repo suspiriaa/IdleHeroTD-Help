@@ -321,6 +321,19 @@
     "cap": {"rule": "cl::bkt multiplies the buffs (first switch) before it takes the cap 10 + ascAttSpeedMax (second switch); cl::bkr compares cl::bkt(buffs, false) with that cap and raises the hit by goals.json attackSpeedOverflow per point above it",
       "il": {"buffs": "cl::bkt IL_00FA", "cap": "cl::bkt IL_0267", "overflow": "cl::bkr IL_02D0"},
       "evidence": "cl::bkt IL_00F9 IL_00FA (no buff without the first switch) IL_0259 (ascAttSpeedMax) IL_0265 IL_0267 (the cap only with the second); cl::bkr IL_02CD-IL_02D0 (cl::bkt(buffs, false)) IL_02D6-IL_02ED (10 + ascAttSpeedMax) IL_02EE-IL_030E (× (1 + 0.1 × the excess))"},
+    "self": {
+      "rule": "a hero's own skill effects on its hit, attack speed and range (skills-damage.json, target self) act on its live stats while its own active time is above 0: the hit behind the gate of cl::bkr, the attack speed behind the gate of cl::bkt (before the team buffs and the cap), the range sum behind the gate of cl::bkw (styles.json rangeRule skillRangeHero35, the last term the evaluator adds). Its cast recomputes them and so does the end of its active time: cl::bkm for the viking, the warlord and the deadeye; cl::bkj for the warden, whose cl::bkk rebuilds its range (cl.range = cl::bkw(true) × rangeSlider) before cl::bkm.",
+      "gates": {"damage": "cl::bkr IL_0320", "attackSpeed": "cl::bkt IL_010A", "range": "cl::bkw IL_00C2"},
+      "end": "cl::Update IL_0180",
+      "heroes": [
+        {"hero": "viking", "effects": ["attackSpeed"], "recompute": {"cast": "cl::bmo IL_0341", "end": "cl::Update IL_018F"}},
+        {"hero": "warlord", "effects": ["damage", "attackSpeed"], "recompute": {"cast": "cl::bmo IL_0446", "end": "cl::Update IL_0284"}},
+        {"hero": "warden", "effects": ["damage", "attackSpeed", "range"], "recompute": {"cast": "cl::bmo IL_1418", "end": "cl::Update IL_037E"}},
+        {"hero": "deadeye", "effects": ["damage", "attackSpeed"], "recompute": {"cast": "cl::bmo IL_1464", "end": "cl::Update IL_03A1"}}
+      ],
+      "closedForm": {"status": "modelChoice", "reason": "the wave simulation plays these buffs; the closed form leaves them out, as it leaves the team buffs. With the same random draws with and without them (12 seeds x 40 waves at 1/60 s, a neutral account of rank 3139 and level 6000), they moved the simulated gold, energy and exp by at most 0.018 log10 (lava_2 gold at wave 12000, one warlord) on the reference teams, the archer mark teams of team-eval-marks-real (one and three warlords, waves 5000 and 12000: 0) and the teams the search returns for the owner's save and for neutral accounts (one viking at wave 12000: 0.006); their time average over the hero's own window in the closed form's many-hit DPS and attack rates moved its gap to the simulation by at most 0.001 (screenshot team at 12000, lava_2 at 12000)."},
+      "evidence": "cl::bkr IL_030F IL_0310 (the buff switch) IL_0316-IL_0320 (skillActiveTime > 0) IL_043C IL_0467 IL_0492 (warlord, warden, deadeye); cl::bkt IL_00F9 IL_00FA IL_0100-IL_010A IL_0119 IL_0191 IL_01B3 IL_01D5 (viking, warlord, warden, deadeye, then the wizard and necromancer buffs); cl::bkw IL_00B4 IL_00B5 IL_00B8-IL_00C2 IL_00CF (warden); cl::Update IL_014C-IL_0180 (the active time runs out and is set to 0) IL_018F IL_0284 IL_037E IL_03A1 (the recompute of each); cl::bmo IL_0341 IL_0446 IL_1418 IL_1464 (at the cast); cl::bkj IL_0038 (cl::bkk) IL_0257 (cl::bkm); cl::bkk IL_045B-IL_046D (the range)"
+    },
     "buffs": [
       {"caster": "druid", "window": {"field": "cl::druidSkillActiveTime", "write": "cl::bmo IL_071C", "clear": "cl::Update IL_093C"},
         "effects": [{"applies": "damage", "field": "cl::druidSkillDamage", "write": "cl::bmo IL_0710", "read": "cl::bkr IL_04B1", "clear": "cl::Update IL_0944"}],

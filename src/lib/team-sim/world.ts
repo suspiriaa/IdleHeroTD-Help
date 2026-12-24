@@ -14,12 +14,12 @@ import { cooldownBuffSources, valueRange } from '../team-eval/cooldown-buffs'
 import { evaluateCore } from '../team-eval/core'
 import type { CoreEvaluation } from '../team-eval/core'
 import { f32 } from '../team-eval/f32'
-import { inReach } from '../team-eval/geometry'
+import { baseRange, inReach, rangeSum } from '../team-eval/geometry'
 import { bySlot } from '../team-eval/team'
 import type { Lane } from '../team-eval/lanes'
 import { masteryOf } from '../team-eval/mastery'
 import { accumulatorSpec, accumulatorTable } from '../team-eval/mastery-accumulator'
-import { mul32 } from '../team-eval/f32'
+import { add32, mul32 } from '../team-eval/f32'
 import { effectValue } from '../team-eval/skill'
 import { goalsValue, tablesOf } from '../team-eval/tables'
 import type { SkillEffect } from '../team-eval/tables'
@@ -76,8 +76,20 @@ export interface SimHero {
   skill: SimSkill
   /** The attack speed before the cap and the cap (HeroStats): the live attack speed buffs multiply before the cap. */
   speed: { uncapped: number; cap: number }
+  /** Its own skill's buffs while its active time is above 0 (skills.json liveBuffs self); null for a hero without. */
+  self: SimSelfBuff | null
   /** The buffs its cast writes (a warlock, necromancer, druid or wizard); null for the others. */
   buffCast: SimBuffCast | null
+}
+
+/**
+ * A hero's own skill buffs (skills.json liveBuffs self): the hit and attack speed multipliers (1 for none) and the
+ * range in scene units while its skill is active (null: unchanged).
+ */
+export interface SimSelfBuff {
+  damage: number
+  attackSpeed: number
+  range: number | null
 }
 
 /** What a buff value multiplies: the live hit, the live attack speed, or the cooldown tick. */
@@ -207,19 +219,50 @@ function heroOf(world: Pick<SimWorld, 'ctx' | 'core' | 'kills' | 'rules'>, index
     critDamage: [crit.damage, crit.superDamage, crit.ultraDamage, crit.divineDamage],
     skill: skillOf(world, index, markTypes),
     speed: { uncapped: hero.attackSpeedUncapped, cap: hero.attackSpeedCap },
+    self: selfOf(world.core, world.kills, world.ctx, index),
     buffCast,
   }
 }
 
 // The cooldown buff each hero's cast writes: on the heroes of its range, itself included (the game's cl.heroesInRange;
 // the closed form leaves the caster out, cooldown-buffs.ts).
-interface LiveBuffsView { liveBuffs?: { buffs: Array<{ caster: string; effects: Array<{ applies: string }> }> } }
+interface LiveBuffsView {
+  liveBuffs?: { buffs: Array<{ caster: string; effects: Array<{ applies: string }> }>; self: { heroes: Array<{ hero: string; effects: string[] }> } }
+}
 
 /** skills.json liveBuffs: the team buffs live hits read; a table without them is an error. */
 function liveBuffsOf(ctx: EvalContext): NonNullable<LiveBuffsView['liveBuffs']>['buffs'] {
   const live = (ctx.models.skills as unknown as LiveBuffsView).liveBuffs
   if (!live) throw new Error('skills.json has no liveBuffs')
   return live.buffs
+}
+
+/**
+ * A hero's own buffs (skills.json liveBuffs self): its effects' values at its skill power (a + b*sp), the range one
+ * added to the range sum it is the last term of (styles.json rangeRule skillRangeHero35) before the base range and
+ * the range setting (cl::bkk IL_045B-IL_046D).
+ */
+function selfOf(core: CoreEvaluation, kills: TeamKills, ctx: EvalContext, index: number): SimSelfBuff | null {
+  const inst = core.instances[index]
+  const entry = (ctx.models.skills as unknown as Required<LiveBuffsView>).liveBuffs.self.heroes.find((hero) => hero.hero === inst.heroId)
+  if (!entry) return null
+  const env = kills.envs[index]
+  const spec = env.tables.skills.get(inst.heroId)
+  const effects = spec ? [spec.effect, ...(spec.effect.also ?? [])] : []
+  const valueOf = (applies: string): number | null => {
+    if (!entry.effects.includes(applies)) return null
+    const effect = effects.find((term) => term.applies === applies)
+    if (!effect) throw new Error(`skills.json liveBuffs self ${inst.heroId}: no ${applies} effect`)
+    const { lo, hi } = valueRange(effect, core.heroes[index], env)
+    if (lo !== hi) throw new Error(`skills.json liveBuffs self ${inst.heroId}: ${applies} is not one value`)
+    return lo
+  }
+  const range = valueOf('range')
+  return {
+    damage: valueOf('damage') ?? 1,
+    attackSpeed: valueOf('attackSpeed') ?? 1,
+    range: range === null ? null : mul32(mul32(baseRange(inst, ctx), add32(rangeSum(inst, core.aggregates, ctx), range)), f32(inst.rangeSlider)),
+  }
 }
 
 /**

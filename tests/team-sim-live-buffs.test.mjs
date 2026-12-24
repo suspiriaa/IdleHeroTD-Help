@@ -9,9 +9,11 @@ import { loadTsModule } from '../scripts/lib/load-engine.mjs'
 import { laneMap, STRAIGHT } from './fixtures/team-sim-fixture.mjs'
 import { context, evaluator, f, models, neutralAccount, syntheticGameData, team } from './fixtures/team-eval-fixture.mjs'
 
-const { castBuffs, liveStats, runSkillTimers, startTimers } = await loadTsModule('src/lib/team-sim/heroes.ts')
+const await_heroes = await loadTsModule('src/lib/team-sim/heroes.ts')
+const { castBuffs, liveStats, runSkillTimers, startTimers } = await_heroes
 const { buildWorld, simulateWaves } = await loadTsModule('src/lib/team-sim/index.ts')
 const { createRng } = await loadTsModule('src/lib/rng.ts')
+const { ALIVE } = await loadTsModule('src/lib/team-sim/state.ts')
 const { goalsValue, tablesOf } = await loadTsModule('src/lib/team-eval/tables.ts')
 
 const DT = 1 / 60
@@ -109,10 +111,86 @@ test('a buffed hero fires more often while the wizard window is open', () => {
   assert.ok(min(gaps(inside)) < min(gaps((at) => !inside(at))) - 1e-9, 'shorter gaps inside')
 })
 
+const team2 = () => team(['warlord', 0], ['warden', 1], ['deadeye', 2], ['viking', 3])
+
 test('the damage goal and the clear test do not read the live buffs', () => {
-  const ctx = ctxOf(['druid', 'wizard', 'necromancer', 'archer'])
-  const members = team(['druid', 0], ['wizard', 1], ['necromancer', 2], ['archer', 3])
-  const plain = { ...ctx, models: { ...ctx.models, skills: { ...ctx.models.skills, liveBuffs: { ...ctx.models.skills.liveBuffs, buffs: [] } } } }
-  const [a, b] = [ctx, plain].map((c) => evaluator.evaluateTeam(members, 'dps', c, { factors: false }).yield)
-  assert.deepEqual([a.valueLog10, a.clears, a.clearRatioLog10], [b.valueLog10, b.clears, b.clearRatioLog10])
+  const ctx = ctxOf(['druid', 'wizard', 'necromancer', 'viking', 'warlord', 'warden', 'deadeye'])
+  const members = team(['druid', 0], ['wizard', 1], ['necromancer', 2], ['viking', 3])
+  const plain = { ...ctx, models: { ...ctx.models, skills: { ...ctx.models.skills, liveBuffs: { ...ctx.models.skills.liveBuffs, buffs: [], self: { ...ctx.models.skills.liveBuffs.self, heroes: [] } } } } }
+  for (const team of [members, team2()]) {
+    const [a, b] = [ctx, plain].map((c) => evaluator.evaluateTeam(team, 'dps', c, { factors: false }).yield)
+    assert.deepEqual([a.valueLog10, a.clears, a.clearRatioLog10], [b.valueLog10, b.clears, b.clearRatioLog10])
+  }
+})
+
+// ---- the heroes' own buffs while their own skill is active (skills.json liveBuffs self) ----
+const selfWorld = (heroIds, members) => buildWorld(team(...members), ctxOf(heroIds), DT, 1)
+
+test('a viking holds its attack speed buff while its own skill is active, recomputed at its cast and at the end', () => {
+  const world = selfWorld(['viking'], [['viking', 0]])
+  const [viking] = world.heroes
+  const value = f(2 + f(0.1 * world.core.heroes[0].skillPower))
+  assert.deepEqual(viking.self, { damage: 1, attackSpeed: value, range: null })
+  const state = stateOf(world)
+  const timers = state.heroes[0]
+  timers.active = 5
+  liveStats(world, viking, timers)
+  assert.equal(timers.interval, f(1 / Math.min(f(viking.speed.uncapped * value), viking.speed.cap)))
+  timers.active = world.step / 2
+  runSkillTimers(state, viking, timers)
+  assert.deepEqual([timers.active, timers.interval, timers.damageFactor], [0, viking.interval, 1], 'back at the end of the active time')
+})
+
+test('a warlord multiplies its own hit and attack speed first, then the team buffs it holds', () => {
+  const world = selfWorld(['warlord', 'wizard', 'druid'], [['warlord', 0], ['wizard', 1], ['druid', 2]])
+  const [warlord, wizard, druid] = world.heroes
+  const sp = world.core.heroes[0].skillPower
+  assert.deepEqual(warlord.self, { damage: f(2 + f(0.1 * sp)), attackSpeed: f(1.5 + f(0.05 * sp)), range: null })
+  const state = stateOf(world)
+  for (const index of [1, 2]) state.heroes[index].active = 10
+  castBuffs(state, wizard)
+  castBuffs(state, druid)
+  const timers = state.heroes[0]
+  timers.active = 5
+  liveStats(world, warlord, timers)
+  const wizardValue = wizard.buffCast.values[0].lo
+  const druidValue = druid.buffCast.values[0].lo
+  const speed = f(f(warlord.speed.uncapped * warlord.self.attackSpeed) * wizardValue)
+  const { cap } = warlord.speed
+  const over = (value) => (value > cap ? f(1 + f(f(value - cap) * OVERFLOW)) : 1)
+  assert.equal(timers.interval, f(1 / Math.min(speed, cap)))
+  assert.equal(timers.damageFactor, (warlord.self.damage * druidValue * over(speed)) / over(warlord.speed.uncapped))
+})
+
+test('a warden reaches further while its own skill is active: the range buff joins its range sum', () => {
+  const world = selfWorld(['warden'], [['warden', 0]])
+  const [warden] = world.heroes
+  const { range } = warden.self
+  assert.ok(range > warden.range, `${range} > ${warden.range}`)
+  const state = stateOf(world)
+  const timers = state.heroes[0]
+  timers.active = 5
+  liveStats(world, warden, timers)
+  assert.equal(timers.range, range)
+  const reach = (live) => ({ ...timers, range: live, cooldown: 1 })
+  const enemy = { state: ALIVE, position: { x: warden.position.x + (range + warden.range) / 2, z: warden.position.z }, marks: [], futureHp: 1 }
+  const { eligible } = await_heroes
+  assert.equal(eligible(warden, reach(warden.range), enemy), false, 'out of the plain range')
+  assert.equal(eligible(warden, reach(timers.range), enemy), true, 'inside the buffed range')
+  timers.active = world.step / 2
+  runSkillTimers(state, warden, timers)
+  assert.equal(timers.range, warden.range)
+})
+
+test('a hero that starts inside its own active time holds its own buffs from the first frame', () => {
+  const world = selfWorld(['deadeye'], [['deadeye', 0]])
+  const [deadeye] = world.heroes
+  const state = { world, rng: () => 0, heroes: [] }
+  const [timers] = startTimers(state)
+  assert.ok(timers.active > 0)
+  const speed = f(deadeye.speed.uncapped * deadeye.self.attackSpeed)
+  const { cap } = deadeye.speed
+  const over = (value) => (value > cap ? f(1 + f(f(value - cap) * OVERFLOW)) : 1)
+  assert.equal(timers.damageFactor, (deadeye.self.damage * over(speed)) / over(deadeye.speed.uncapped))
+  assert.equal(timers.interval, f(1 / Math.min(speed, cap)))
 })

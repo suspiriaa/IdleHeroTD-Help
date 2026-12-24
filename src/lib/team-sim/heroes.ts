@@ -7,7 +7,8 @@
 //   window counts down after the tick and clears its buff at 0); a druid, wizard or necromancer cast also writes its
 //   live hit and attack speed buffs (skills.json liveBuffs), and the hero's live hit and attack interval are
 //   recomputed at the write and when the window ends (cl::bkm), the attack speed before its cap, the excess raising
-//   the hit (cap);
+//   the hit (cap); a viking, warlord, warden or deadeye adds its own hit, attack speed and range buffs while its own
+//   skill is active (skills.json liveBuffs self), recomputed at its cast and at the end of its active time;
 // - targeting (goals-waves.json enemy.targeting): the retarget timer runs to gameSpeedEffect, and a
 //   hero also retargets when its target is gone; it takes the eligible enemy with the smallest
 //   distanceToTower (the leading one, first spawned on a tie). Eligible (cl::bml): alive, spawned, in
@@ -31,16 +32,21 @@ import { ALIVE, spent } from './state'
 import type { Enemy, HeroTimers, SimState } from './state'
 import type { SimHero, SimWorld } from './world'
 
-/** The starting skill state: a uniform point of the cycle active time + cooldown (the steady state), no buff held. */
+/**
+ * The starting skill state: a uniform point of the cycle active time + cooldown (the steady state), no buff held; a
+ * hero that starts inside its own active time holds its own buffs.
+ */
 export function startTimers(state: SimState): HeroTimers[] {
   return state.world.heroes.map((hero) => {
     const { activeTime, cooldown } = hero.skill
     const at = state.rng() * (activeTime + cooldown)
     const active = at < activeTime ? activeTime - at : 0
-    return {
+    const timers: HeroTimers = {
       attack: 0, retarget: 0, target: null, active, cooldown: at < activeTime ? cooldown : activeTime + cooldown - at, accumulator: 0,
-      buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], damageFactor: 1, interval: hero.interval,
+      buffValue: [], buffLeft: [], buffInstant: [], buffDamage: [], buffSpeed: [], damageFactor: 1, interval: hero.interval, range: hero.range,
     }
+    if (hero.self && active > 0) liveStats(state.world, hero, timers)
+    return timers
   })
 }
 
@@ -66,15 +72,18 @@ function holdBuffs(timers: HeroTimers, fields: number): void {
 }
 
 /**
- * cl::bkm: the live hit over the hit without buffs and the attack interval, from the live buffs the hero holds (each
- * while above 0, in field order: the order of their reads in cl::bkr and cl::bkt). The attack speed buffs multiply
- * before the cap; the hit grows by the overflow step per point above it (cl::bkr IL_02CD-IL_030E), the hit without
- * buffs carrying the overflow of the speed without them.
+ * cl::bkm (cl::bkj for a range): the live hit over the hit without buffs, the attack interval and the range, from the
+ * hero's own buffs while its own active time is above 0 (first, as the gates of cl::bkr and cl::bkt come first) and
+ * the team buffs it holds (each while above 0, in field order: the order of their reads in cl::bkr and cl::bkt). The
+ * attack speed buffs multiply before the cap; the hit grows by the overflow step per point above it (cl::bkr
+ * IL_02CD-IL_030E), the hit without buffs carrying the overflow of the speed without them.
  */
-export function liveStats(world: Pick<SimWorld, 'overflowStep'>, hero: Pick<SimHero, 'speed' | 'interval'>, timers: HeroTimers): void {
-  let damage = 1
-  let speed = hero.speed.uncapped
-  let buffed = false
+export function liveStats(world: Pick<SimWorld, 'overflowStep'>, hero: Pick<SimHero, 'speed' | 'interval' | 'range' | 'self'>, timers: HeroTimers): void {
+  const own = hero.self && timers.active > 0 ? hero.self : null
+  let damage = own ? own.damage : 1
+  let speed = own ? mul32(hero.speed.uncapped, own.attackSpeed) : hero.speed.uncapped
+  let buffed = own !== null
+  timers.range = own?.range ?? hero.range
   for (let field = 0; field < timers.buffDamage.length; field += 1) {
     if (timers.buffDamage[field] > 0) {
       damage *= timers.buffDamage[field]
@@ -155,6 +164,8 @@ export function runSkillTimers(state: SimState, hero: SimHero, timers: HeroTimer
     timers.active -= step
     if (timers.active <= 0) {
       timers.active = 0
+      // cl::Update IL_018F, IL_0284, IL_037E, IL_03A1: the end of the active time recomputes the hero's own buffs.
+      if (hero.self) liveStats(state.world, hero, timers)
       // cl::Update: the mastery accumulator is reset when the copy's own active time ends.
       timers.accumulator = 0
       const chance = timers.buffInstant.length > 0 ? hero.skill.instant + heldChance(timers) : hero.skill.instant
@@ -199,7 +210,7 @@ const marked = (hero: SimHero, enemy: Enemy): boolean => hero.skill.markGroup >=
 
 /** cl::bml: the enemy can be this hero's target. */
 export function eligible(hero: SimHero, timers: HeroTimers, enemy: Enemy): boolean {
-  if (enemy.state !== ALIVE || !inReach(hero.position, enemy.position, hero.range)) return false
+  if (enemy.state !== ALIVE || !inReach(hero.position, enemy.position, timers.range)) return false
   if (hero.skillHero && timers.cooldown <= 0) {
     if (marked(hero, enemy) && spent(enemy)) return false
   } else if (spent(enemy)) return false
@@ -248,6 +259,8 @@ function attack(state: SimState, hero: SimHero, timers: HeroTimers, target: Enem
     timers.active = skill.activeTime
     timers.cooldown = skill.cooldown
     castBuffs(state, hero)
+    // cl::bmo IL_0341, IL_0446, IL_1418, IL_1464: the cast recomputes the hero's own buffs.
+    if (hero.self) liveStats(state.world, hero, timers)
     state.trace?.casts.push({ index: hero.index, at: state.now, enemy: target.id })
     if (skill.mode === 'mark') mark(state, hero, target)
     if (skill.mode === 'area' || skill.mode === 'strikes') return castInstead(state, hero, target, damage)

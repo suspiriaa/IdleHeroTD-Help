@@ -34,5 +34,14 @@ export function toyData(heroIds, plain = heroIds, extra = {}) {
 /** The context of a toy map with a neutral account at the reference wave. */
 export const toyContext = (gameData, map, wave = 1) => context(gameData, map, { ...neutralAccount(gameData), referenceWave: wave, bestWave: wave }, 0)
 
+/**
+ * The context without the heroes' own skill buffs (skills.json liveBuffs self): a toy that uses a viking as a plain
+ * attacker keeps its attack timing (tests/team-sim-live-buffs.test.mjs plays the buffs).
+ */
+export const withoutSelfBuffs = (ctx) => ({
+  ...ctx,
+  models: { ...ctx.models, skills: { ...ctx.models.skills, liveBuffs: { ...ctx.models.skills.liveBuffs, self: { ...ctx.models.skills.liveBuffs.self, heroes: [] } } } },
+})
+
 /** One straight lane from (0, 0) to (20, 0). */
 export const STRAIGHT = [[0, 0], [20, 0]]

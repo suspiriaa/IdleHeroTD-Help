@@ -63,9 +63,10 @@ export interface HeroTimers {
    */
   buffDamage: number[]
   buffSpeed: number[]
-  /** The live hit over the hit without buffs, and the attack interval, as cl::bkm last recomputed them. */
+  /** The live hit over the hit without buffs, the attack interval and the range, as cl::bkm and cl::bkj last recomputed them. */
   damageFactor: number
   interval: number
+  range: number
 }
 
 export type HitEvent =

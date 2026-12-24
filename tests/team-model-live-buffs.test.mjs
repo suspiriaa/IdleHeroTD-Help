@@ -13,7 +13,7 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const MODEL_DIR = path.join(ROOT, 'pipeline', 'team-model')
 const SHARED = readJson(path.join(MODEL_DIR, 'skills.json'))
 const SKILLS = Object.assign({}, ...['skills-damage', 'skills-economy', 'skills-support'].map((name) => readJson(path.join(MODEL_DIR, `${name}.json`)).skills))
-const IL_DIRS = ['skills', 'goals'].map((part) => path.join(ROOT, 'forensics', 'research', '2026-10-27-team-formulas', part, 'il'))
+const IL_DIRS = ['skills', 'goals', 'styles'].map((part) => path.join(ROOT, 'forensics', 'research', '2026-10-27-team-formulas', part, 'il'))
 const LOCAL = { ...skipUnless(IL_DIRS.every((dir) => fs.existsSync(path.join(dir, 'BUILD'))), 'requires the local IL dumps in forensics/') }
 const IL_REF = /^[\w.]+::[\w.]+ IL_[0-9A-F]{4}$/
 const { liveBuffs } = SHARED
@@ -34,6 +34,21 @@ test('each live buff names a team skill effect of its caster, its window, and th
     }
   }
   for (const ref of [liveBuffs.recompute.damage, liveBuffs.recompute.attackSpeed, liveBuffs.recompute.interval, ...Object.values(liveBuffs.cap.il)]) assert.match(ref, IL_REF)
+})
+
+test('each self buff names a self effect of its hero, the gates and the recompute at its cast and at the end of its active time', () => {
+  const { self } = liveBuffs
+  assert.deepEqual(self.heroes.map((entry) => entry.hero), ['viking', 'warlord', 'warden', 'deadeye'])
+  assert.equal(self.closedForm?.status, 'modelChoice', 'the closed form leaves them to the simulation')
+  for (const ref of [...Object.values(self.gates), self.end]) assert.match(ref, IL_REF)
+  for (const entry of self.heroes) {
+    for (const applies of entry.effects) {
+      const effect = effectsOf(entry.hero).find((term) => term.applies === applies)
+      assert.ok(effect && effect.target === 'self', `${entry.hero}: a self ${applies} effect`)
+      assert.ok(self.gates[applies], `${entry.hero}: a gate for ${applies}`)
+    }
+    for (const ref of Object.values(entry.recompute)) assert.match(ref, IL_REF, entry.hero)
+  }
 })
 
 // ---- the IL dumps (forensics/, not in git) ----
@@ -120,4 +135,46 @@ test('the recompute reads the stat methods with the buffs; the attack speed buff
   }
   const overflow = at(liveBuffs.cap.il.overflow)
   assert.ok(calls(overflow.row, 'cl::bkt') && overflow.rows[overflow.i - 1].op === 'ldc.i4.0' && overflow.rows[overflow.i - 2].op === 'ldarg.2', 'cl::bkt(buffs, false)')
+})
+
+/** The HeroId test of the branch an instruction stands in (cl::bmo, cl::Update): the last heroId == n before it. */
+const branchOf = (rows, i) => branchHero(rows, i)
+
+test('a self effect sits behind its stat method\'s active-time gate; the cast and the end of the active time recompute it', LOCAL, () => {
+  const { self } = liveBuffs
+  const gateSpans = {}
+  for (const [applies, ref] of Object.entries(self.gates)) {
+    const gate = at(ref)
+    assert.match(gate.row.op, /^ble/, `${ref}: the gate`)
+    assert.ok(field(gate.rows[gate.i - 2]) === 'cl::skillActiveTime' && isZero(gate.rows[gate.i - 1]), `${ref}: skillActiveTime > 0`)
+    const to = parseInt(/IL_([0-9A-F]{4})/.exec(gate.row.arg)[1], 16)
+    gateSpans[applies] = { method: ref.split(' IL_')[0], from: parseInt(gate.row.off, 16), to }
+  }
+  const end = at(self.end)
+  assert.ok(end.row.op === 'stfld' && field(end.row) === 'cl::skillActiveTime' && isZero(end.rows[end.i - 1]), `${self.end}: the active time set to 0`)
+  for (const entry of self.heroes) {
+    const enumValue = SKILLS[entry.hero].enumValue
+    for (const applies of entry.effects) {
+      const effect = effectsOf(entry.hero).find((term) => term.applies === applies)
+      const span = gateSpans[applies]
+      const [method, off] = effect.il.split(' IL_')
+      const offset = parseInt(off, 16)
+      assert.ok(method === span.method && offset > span.from && offset < span.to, `${entry.hero} ${applies} ${effect.il}: behind the gate`)
+    }
+    const expected = entry.effects.includes('range') ? 'cl::bkj' : 'cl::bkm'
+    for (const [when, ref] of Object.entries(entry.recompute)) {
+      const { rows, i, row } = at(ref)
+      assert.ok(calls(row, expected), `${entry.hero} ${when}: ${expected}`)
+      assert.equal(branchOf(rows, i), enumValue, `${entry.hero} ${when}: in its branch`)
+      if (when === 'end') assert.ok(i > end.i, `${entry.hero}: after the active time ran out`)
+    }
+  }
+  // cl::bkj rebuilds the range (cl::bkk: cl.range = cl::bkw(true) × rangeSlider) and then calls cl::bkm.
+  const bkj = rowsOf('cl::bkj')
+  const bkk = bkj.findIndex((row) => calls(row, 'cl::bkk'))
+  const bkm = bkj.findIndex((row) => calls(row, 'cl::bkm'))
+  assert.ok(bkk >= 0 && bkm > bkk, 'cl::bkj: cl::bkk, then cl::bkm')
+  const range = rowsOf('cl::bkk')
+  const store = range.findIndex((row) => row.op === 'stfld' && field(row) === 'cl::range')
+  assert.ok(store > 0 && range.slice(store - 8, store).some((row, k, list) => calls(row, 'cl::bkw') && list[k - 1]?.op === 'ldc.i4.1'), 'cl::bkk: cl.range from cl::bkw(true)')
 })

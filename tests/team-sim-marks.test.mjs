@@ -69,8 +69,9 @@ test('cl::blj decides every case: the overkill guard, the exemption of a ready s
   // ready: its cooldown is spent; marked: the enemy carries the mark of its type; spent: futureHp at most 0.
   const hero = ({ skillHero = false, support = false, mark = false } = {}) => ({ position: { x: 0, z: 0 }, range: 5, skillHero, support, skill: { markGroup: mark ? 0 : -1 } })
   const enemy = ({ marked = false, spent = false, state = ALIVE, x = 1 } = {}) => ({ state, position: { x, z: 0 }, marks: [marked ? 0 : -1], futureHp: spent ? 0 : 0.5 })
-  const ready = { cooldown: 0 }
-  const cooling = { cooldown: 3 }
+  // The live range of the timers is the hero's (no range buff here).
+  const ready = { cooldown: 0, range: 5 }
+  const cooling = { cooldown: 3, range: 5 }
   const cases = [
     ['a plain hero, a live enemy', hero(), ready, enemy(), true],
     ['a plain hero, a spent enemy (by::zj)', hero(), ready, enemy({ spent: true }), false],

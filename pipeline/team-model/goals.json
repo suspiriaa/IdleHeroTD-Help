@@ -638,7 +638,7 @@
   "notModelled": [
     {
       "id": "temporaryBuffs",
-      "reason": "Skill, spell and ad buffs inside cl::bkr and cl::bkt (only when their buff flag is set) are run-time states; skills-damage.json and skill-timing.json cover the skill ones, spells and ads are out of scope. The team buffs of the druid, the wizard and the necromancer are played by the wave simulation (skills.json liveBuffs, its closedForm model choice); the self buffs and the crit, splash and per-hit skills are not yet (roadmap.md)."
+      "reason": "Skill, spell and ad buffs inside cl::bkr and cl::bkt (only when their buff flag is set) are run-time states; skills-damage.json and skill-timing.json cover the skill ones, spells and ads are out of scope. The team buffs of the druid, the wizard and the necromancer and the own hit, attack speed and range buffs of the viking, the warlord, the warden and the deadeye are played by the wave simulation (skills.json liveBuffs and liveBuffs.self, each with its closedForm model choice); the crit, splash and per-hit skills are not yet (roadmap.md)."
     },
     {
       "id": "spellsAdsEvents",
