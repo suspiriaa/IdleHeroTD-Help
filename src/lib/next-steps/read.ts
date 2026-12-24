@@ -6,6 +6,8 @@ import { parseList } from '../save/heroes'
 import { readInteger } from '../save/obscured'
 import { SaveFieldError } from '../save/types'
 import type { RawSave } from '../save/types'
+import { readTimeSave } from '../time/read'
+import type { TimeModel, TimeSave } from '../time/types'
 import type { ProgressModel, ProgressSave, WeeklyTask } from './types'
 
 /** The hero list whose index is the HeroId (team-account and save readers alike). */
@@ -78,8 +80,19 @@ function highestRanks(raw: RawSave, model: ProgressModel, gameData: HeroIds): Re
   }))
 }
 
-/** The progress part of a decoded save. */
-export function readProgressSave(raw: RawSave, model: ProgressModel, gameData: HeroIds): ProgressSave {
+// The time part, or null when the save lacks one of its fields: the section then shows no times.
+function timeOf(raw: RawSave, timeModel: TimeModel | undefined): TimeSave | null {
+  if (!timeModel) return null
+  try {
+    return readTimeSave(raw, timeModel)
+  } catch (error) {
+    if (error instanceof SaveFieldError) return null
+    throw error
+  }
+}
+
+/** The progress part of a decoded save; with the time model also its time part (pipeline/time-model.json). */
+export function readProgressSave(raw: RawSave, model: ProgressModel, gameData: HeroIds, timeModel?: TimeModel): ProgressSave {
   const missing = requiredFields(model).filter((field) => !Object.hasOwn(raw, field))
   if (missing.length > 0) throw new SaveFieldError('missing-fields', missing, 'the save lacks fields the next steps read')
   const { panel, limit } = model.ascension
@@ -93,5 +106,6 @@ export function readProgressSave(raw: RawSave, model: ProgressModel, gameData: H
       highestRankBeforeAscension: highestRanks(raw, model, gameData),
     },
     weekly: readWeekly(raw, model),
+    time: timeOf(raw, timeModel),
   }
 }

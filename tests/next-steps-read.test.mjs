@@ -77,3 +77,24 @@ test('the owner save reads ten weekly tasks of known members and seven default p
   assert.equal(save.defaultPresets.length, 7)
   assert.ok(save.mapIndex >= 0 && save.mapIndex < 7)
 })
+
+test('with the time model the time part is read too; a save without one of its fields keeps the rest and has no times', () => {
+  const TIME_MODEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline', 'time-model.json'), 'utf8'))
+  const prefabs = toySave().listHeroDataPrefabs.map((text) => JSON.stringify({ ...JSON.parse(text), ascensionLevel: obscured(0), rankExp: 0 }))
+  const timeFields = {
+    gameSpeedNormal: 4, runeMasterGameSpeed: 0, wavePerkGameSpeed: 0, spellGameSpeed: 0,
+    researchGameSpeed: 1, prestigeGameSpeed: 0, techGameSpeed: 0, gemsGameSpeed: 1,
+    trackedTime: 2400, trackedWaveGains: 300, trackedGoldGains_big: { mantissa: 1, exponent: 30 }, trackedEnergyGains: 10, trackedExpGains: 20,
+    currWavesPerHour: 450, bestGoldPerHour_big: { mantissa: 1, exponent: 31 }, bestEnergyPerHour: 30, bestExpPerHour: 40,
+    iapOfflinePerk: false, gemsOfflineRewards: 0, functionUnlockedPrestige: false, statCurrRunHighestWave: 7000,
+    listHeroDataPrefabs: prefabs,
+  }
+  const save = readProgressSave(toySave(timeFields), MODEL, GAME_DATA, TIME_MODEL)
+  assert.equal(save.time.runHighestWave, 7000)
+  assert.equal(save.time.tracked.seconds, 2400)
+  assert.equal(save.time.heroes.length, GAME_DATA.heroes.length)
+  assert.deepEqual(save.weekly, readProgressSave(toySave(), MODEL, GAME_DATA).weekly, 'the rest is read as before')
+  const { trackedTime, ...withoutOne } = timeFields
+  assert.equal(readProgressSave(toySave(withoutOne), MODEL, GAME_DATA, TIME_MODEL).time, null)
+  assert.equal(readProgressSave(toySave(timeFields), MODEL, GAME_DATA).time, null, 'without the time model: no times')
+})

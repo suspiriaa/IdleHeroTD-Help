@@ -28,6 +28,11 @@ export interface StepGains {
   gains: StepGain[]
   /** The share of the team's kills at the reference wave that take many hits (0 to 1); 0 for the damage goal. */
   manyHitsShare: number
+  /**
+   * By hero id: the hero type's part of the team's kill exp at the reference wave (0 to 1, summing to 1), from the
+   * exp yield whatever the goal; empty when the calculation cannot value the exp. A rank's time uses it.
+   */
+  expShares: Record<string, number>
 }
 
 const HERO_FIELDS = ['level', 'levelDpsLog10', 'rank', 'masteryLevel'] as const
@@ -69,6 +74,17 @@ function manyHitsShareOf(kills: TeamKills | null): number {
   return all > 0 ? many / all : 0
 }
 
+/** Each hero type's part of a yield's per-member contributions (kill exp credited to the killer's hero type). */
+function sharesOf(value: GoalYield): Record<string, number> {
+  if (!isValid(value)) return {}
+  const top = Math.max(...value.perHero.map((hero) => hero.contributionLog10))
+  if (!Number.isFinite(top)) return {}
+  const parts: Record<string, number> = {}
+  for (const hero of value.perHero) parts[hero.heroId] = (parts[hero.heroId] ?? 0) + 10 ** (hero.contributionLog10 - top)
+  const total = Object.values(parts).reduce((sum, part) => sum + part, 0)
+  return Object.fromEntries(Object.entries(parts).map(([heroId, part]) => [heroId, part / total]))
+}
+
 /** The map's default preset when it can be read, else the preset with the highest yield; null without a preset. */
 export function pickTeam(presets: ReadonlyArray<PresetTeam>, defaultPreset: number, goal: Goal, ctx: EvalContext): ChosenTeam | null {
   const chosen = presets.find((entry) => entry.preset === defaultPreset)
@@ -104,6 +120,7 @@ export function stepGains(req: { goal: Goal; team: ReadonlyArray<EvalMember>; st
     }
     return best ?? UNMEASURABLE
   })
+  const expShares = sharesOf(req.goal === 'exp' ? base : yieldOf(req.team, 'exp', ctx).yield)
   // The damage goal reads no kills (and is the closed form by construction): its share stays 0.
-  return { base: { valueLog10: base.valueLog10, clears: base.clears, valid }, gains, manyHitsShare: manyHitsShareOf(isDps ? null : baseResult.kills) }
+  return { base: { valueLog10: base.valueLog10, clears: base.clears, valid }, gains, manyHitsShare: manyHitsShareOf(isDps ? null : baseResult.kills), expShares }
 }

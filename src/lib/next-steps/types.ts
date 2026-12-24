@@ -1,5 +1,6 @@
 // The shapes of the "what to do now" section: pipeline/progress-model.json as the code reads it, the part of
 // a save it keeps (read once at decode time, like the team part), and the steps it lists.
+import type { TimeSave } from '../time/types'
 /** pipeline/progress-model.json. */
 export interface ProgressModel {
   buildGuid: string
@@ -46,6 +47,8 @@ export interface ProgressSave {
     highestRankBeforeAscension: Record<string, number>
   }
   weekly: WeeklyTask[]
+  /** The time part (lib/time/read.ts), or null when the save lacks one of its fields or no time model was given. */
+  time: TimeSave | null
 }
 
 /** One gate of an ascension, with where the account stands. */

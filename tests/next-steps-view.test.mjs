@@ -70,3 +70,37 @@ test('the owner save: the default preset of the map in play, its steps by gain, 
   assert.equal((html.match(/class="next-weekly( is-done)?"/g) ?? []).length, progress.weekly.length)
   assert.match(html, /estimate at wave [\d,]+/)
 })
+
+test('each step shows its time; a note says when the rates have not settled; times never reorder the steps', () => {
+  const steps = [
+    { kind: 'milestone', heroId: 'archer', from: 100, to: 200, goldLog10: 15, milestoneEffect: 'damage', patches: [[]] },
+    { kind: 'rank', heroId: 'archer', from: 3, to: 4, unlocksTier: true, patches: [[]] },
+  ]
+  const result = {
+    goal: 'dps', team: { preset: 3, source: 'default', members: [{ heroId: 'archer', slot: 0, style: 'balanced' }] }, steps,
+    gains: [{ gainLog10: 0.01 }, { gainLog10: 0.5 }], base: { valueLog10: 1, clears: true, valid: true }, manyHitsShare: 0, expShares: { archer: 1 },
+  }
+  const heroCount = 42
+  const heroes = Array.from({ length: heroCount }, () => ({ rank: 1, ascension: 0, rankExp: 0 }))
+  heroes[0] = { rank: 3, ascension: 0, rankExp: 9300 }
+  const time = {
+    speed: { setting: 6, runeMaster: 0, wavePerk: 0, spellLevel: 0, upgradeLevels: [1, 1, 1, 1] },
+    tracked: { seconds: 3600, waves: 1, goldLog10: 1, energy: 1, exp: 1 }, best: { goldLog10: 14, energy: 1, exp: 1 }, wavesPerHour: 1000,
+    offline: { hasPerk: false, gemsLevel: 0, prestigeUnlocked: true, totalAscensions: 0 }, runHighestWave: 99, heroes,
+  }
+  const account = { progress: { mapIndex: 2, wave: 100 }, currencies: { gold: { log10: 12 } }, rates: { gold: { currentLog10: 13, bestLog10: 14 }, exp: { currentLog10: 6, bestLog10: 6 } } }
+  const input = { ...INPUT, account: { heroes: { archer: { rank: 3 } }, referenceWave: 100 } }
+  const html = render({ account, progress: { ...PROGRESS, time }, input, state: { kind: 'done', result } })
+  assert.match(html, /≈ 4 d 3 h at your gold rate/, '(1e15 − 1e12) gold at 1e13 an hour: 99.9 hours')
+  assert.match(html, /at your exp rate/)
+  assert.ok(html.indexOf('Rank 3 → 4') < html.indexOf('Level 100 → 200'), 'the larger gain stays first')
+  assert.doesNotMatch(html, /have not settled/)
+  const early = render({ account, progress: { ...PROGRESS, time: { ...time, tracked: { ...time.tracked, seconds: 300 } } }, input, state: { kind: 'done', result } })
+  assert.match(early, /Your rates have not settled yet: this run started 5 min ago/)
+  assert.match(early, /at your best gold rate/)
+  const farming = render({ account: { ...account, progress: { mapIndex: 2, wave: 90 } }, progress: { ...PROGRESS, time }, input, state: { kind: 'done', result } })
+  assert.match(farming, /Rank exp comes only on new waves of the run/)
+  assert.doesNotMatch(farming, /at your exp rate/)
+  const noTime = render({ account, progress: { ...PROGRESS, time: null }, input, state: { kind: 'done', result } })
+  assert.doesNotMatch(noTime, /≈ /)
+})

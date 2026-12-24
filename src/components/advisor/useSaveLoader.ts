@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { gameData, mapData, progressModel, teamModels, upgradeModel } from '../../app-data'
+import { gameData, mapData, progressModel, teamModels, timeModel, upgradeModel } from '../../app-data'
 import type { MessageKey } from '../../i18n'
 import { readProgressSave } from '../../lib/next-steps/read'
 import type { ProgressSave } from '../../lib/next-steps/types'
@@ -28,7 +28,7 @@ export type LoadState =
 // with a fixed line, and the rest of the guide and the team screen work as before.
 function progressOf(raw: RawSave): ProgressSave | null {
   try {
-    return readProgressSave(raw, progressModel, gameData)
+    return readProgressSave(raw, progressModel, gameData, timeModel)
   } catch {
     return null
   }

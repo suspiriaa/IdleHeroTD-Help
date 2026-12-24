@@ -62,6 +62,7 @@ export interface TimeModel {
     ascended: { start: number; perAscension: number; divisor: number; power: number; ownStep: Step }
     highSteps: readonly Step[]
     rounding: { digits: number }
+    newWave: { saveField: string; runWaveField: string }
   }
 }
 
@@ -83,6 +84,8 @@ export interface TimeSave {
   best: { goldLog10: number; energy: number; exp: number }
   wavesPerHour: number
   offline: { hasPerk: boolean; gemsLevel: number; prestigeUnlocked: boolean; totalAscensions: number }
+  /** The run's highest wave: kill exp is paid only on a run wave above it. */
+  runHighestWave: number
   /** By HeroId: rank, ascension level and the exp gathered since the last ascension. */
   heroes: Array<{ rank: number; ascension: number; rankExp: number }>
 }

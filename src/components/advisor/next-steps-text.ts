@@ -3,6 +3,7 @@
 // (advisor-text.ts).
 import { t } from '../../i18n'
 import type { Lang } from '../../i18n'
+import type { StepTime } from '../../lib/next-steps/times'
 import type { AscensionGate, Step, StepGain, WeeklyTask } from '../../lib/next-steps/types'
 import { humanizeStyle } from '../format'
 import { formatAmountLog10, formatCount, formatFactorLog10 } from './advisor-text'
@@ -52,6 +53,38 @@ export function costText(step: Step, goldBalanceLog10: number, lang: Lang): stri
   if (step.kind !== 'milestone') return t(lang, 'next.noCost')
   if (step.goldLog10 === null) return t(lang, 'next.notPlaced')
   return t(lang, 'next.cost', { cost: formatAmountLog10(step.goldLog10, lang), balance: formatAmountLog10(goldBalanceLog10, lang) })
+}
+
+const MINUTES_PER_HOUR = 60
+const HOURS_PER_DAY = 24
+/** Past this a time reads "> 1 year": the rates it rests on change long before (gold per kill grows with the wave). */
+const MAX_SHOWN_HOURS = 365 * HOURS_PER_DAY
+
+/**
+ * A duration in hours: "45 min", "2 h 10 min", "3 d 4 h" (whole minutes, whole hours past a day); "< 1 min" below a
+ * minute, "> 1 year" past a year.
+ */
+export function durationText(hours: number, lang: Lang): string {
+  if (hours * MINUTES_PER_HOUR < 1) return t(lang, 'time.lessThanMinute')
+  if (hours > MAX_SHOWN_HOURS) return t(lang, 'time.overYear')
+  const minutes = Math.round(hours * MINUTES_PER_HOUR)
+  if (minutes < MINUTES_PER_HOUR) return t(lang, 'time.minutes', { m: formatCount(minutes, lang) })
+  const wholeHours = Math.floor(minutes / MINUTES_PER_HOUR)
+  if (wholeHours < HOURS_PER_DAY) return t(lang, 'time.hoursMinutes', { h: formatCount(wholeHours, lang), m: formatCount(minutes % MINUTES_PER_HOUR, lang) })
+  return t(lang, 'time.daysHours', { d: formatCount(Math.floor(wholeHours / HOURS_PER_DAY), lang), h: formatCount(wholeHours % HOURS_PER_DAY, lang) })
+}
+
+/** The time line of a step: how long it takes at the rate it names, or why there is no time. */
+export function stepTimeText(time: StepTime, lang: Lang): string {
+  if (time.kind === 'now') return t(lang, 'next.time.now')
+  if (time.kind === 'newWavesOnly') return t(lang, 'next.time.newWavesOnly')
+  if (time.kind === 'noKills') return t(lang, 'next.time.noKills')
+  if (time.kind === 'noRate') return t(lang, `next.time.noRate.${time.rate}`)
+  const key = `next.time.${time.rate}${time.basis === 'current' ? 'Current' : 'Best'}` as const
+  const duration = durationText(time.hours, lang)
+  // "≈" only before a counted time, not before the bounds "< 1 min" and "> 1 year".
+  const counted = time.hours * MINUTES_PER_HOUR >= 1 && time.hours <= MAX_SHOWN_HOURS
+  return t(lang, key, { time: counted ? `≈ ${duration}` : duration })
 }
 
 /** One ascension gate with where the account stands. */

@@ -131,6 +131,7 @@ const saveWith = (extra = {}) => ({
   trackedTime: 1800.5, trackedWaveGains: 900, trackedGoldGains_big: bigDouble(2.5, 40), trackedEnergyGains: 5e6, trackedExpGains: 2e5,
   currWavesPerHour: 1700, bestGoldPerHour_big: bigDouble(1, 41), bestEnergyPerHour: 1.2e7, bestExpPerHour: 4e5,
   iapOfflinePerk: false, gemsOfflineRewards: 2, functionUnlockedPrestige: true, statTotalAscensions: 0, lastTimePlayed: '12/24/2026 8:00:00 PM',
+  statCurrRunHighestWave: 4120,
   listHeroDataPrefabs: [JSON.stringify({ rank: obscuredInt(3), ascensionLevel: obscuredInt(0), rankExp: 9300 }), JSON.stringify({ rank: obscuredInt(1), ascensionLevel: obscuredInt(1), rankExp: 0 })],
   ...extra,
 })
@@ -149,6 +150,7 @@ test('the save fields the time model reads, and what readTimeSave makes of them'
   assert.deepEqual([save.best.energy, save.best.exp, save.wavesPerHour], [1.2e7, 4e5, 1700])
   assert.deepEqual(save.offline, { hasPerk: false, gemsLevel: 2, prestigeUnlocked: true, totalAscensions: 0 })
   assert.deepEqual(save.heroes, [{ rank: 3, ascension: 0, rankExp: 9300 }, { rank: 1, ascension: 1, rankExp: 0 }])
+  assert.equal(save.runHighestWave, 4120)
 })
 
 test('a missing save field is an explicit error naming it', () => {

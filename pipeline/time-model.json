@@ -134,6 +134,14 @@
     ],
     "rounding": {"digits": 0, "il": {"digits": "ci::bcb IL_042E", "call": "ci::bcb IL_042F"}, "evidence": "ci::bcb IL_042D-IL_0434 (Math.Round(value, 0): half to even)", "status": "verified"},
     "credit": "team-model/goals.json exp.expCredit (kill exp to the killer's hero type, only on a wave new in the run)",
+    "newWave": {
+      "rule": "kill exp, and so rank exp, is paid only while the run wave is above the run's highest wave (statCurrRunHighestWave): a player pushing new waves gains it, one farming waves the run has passed gains none",
+      "saveField": "statCurrRunHighestWave",
+      "runWaveField": "onWaveNum",
+      "il": {"read": "by::zt IL_3D46", "runWave": "by::zt IL_3D3B", "compare": "by::zt IL_3D4B"},
+      "evidence": "by::zt IL_3D3A-IL_3D4B (onWaveNum <= statCurrRunHighestWave skips the kill exp to IL_3FAB); the same gate as team-model/goals.json exp.gate newWaveGate",
+      "status": "verified"
+    },
     "status": "verified"
   }
 }

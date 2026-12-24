@@ -86,3 +86,18 @@ test('a team the calculation cannot value (no yield, over the copy cap) gives no
   const valid = stepGains({ goal: 'exp', team: TEAM, steps: [] }, ctx)
   assert.equal(valid.base.valid, true)
 })
+
+test('the exp shares: each hero type of the team gets its part of the kill exp, summing to 1, whatever the goal', () => {
+  const result = stepGains({ goal: 'dps', team: TEAM, steps: [] }, ctx)
+  const ids = [...new Set(TEAM.map((member) => member.heroId))].sort()
+  assert.deepEqual(Object.keys(result.expShares).sort(), ids)
+  const total = Object.values(result.expShares).reduce((sum, share) => sum + share, 0)
+  assert.ok(Math.abs(total - 1) < 1e-9, `${total}`)
+  for (const share of Object.values(result.expShares)) assert.ok(share >= 0 && share <= 1)
+  // The shares are the exp yield's own: the members of one hero type add up.
+  const perHero = evaluator.teamResult(TEAM, 'exp', ctx, { info: false }).yield.perHero
+  const archers = perHero.filter((hero) => hero.heroId === 'archer').reduce((sum, hero) => sum + 10 ** hero.contributionLog10, 0)
+  const all = perHero.reduce((sum, hero) => sum + 10 ** hero.contributionLog10, 0)
+  assert.ok(Math.abs(result.expShares.archer - archers / all) < 1e-9)
+  assert.deepEqual(stepGains({ goal: 'exp', team: TEAM, steps: [] }, ctx).expShares, result.expShares)
+})

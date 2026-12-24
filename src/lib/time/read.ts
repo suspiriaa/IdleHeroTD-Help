@@ -28,6 +28,7 @@ export function timeSaveFields(model: TimeModel): string[] {
     offline.exp.saveField,
     offline.exp.ascensionsField,
     rankExp.saveFields.list,
+    rankExp.newWave.saveField,
   ]
   return [...new Set(fields)].sort()
 }
@@ -86,6 +87,7 @@ export function readTimeSave(raw: RawSave, model: TimeModel): TimeSave {
       prestigeUnlocked: readBoolean(raw[offline.stuckFactor.saveField], offline.stuckFactor.saveField),
       totalAscensions: integer(offline.exp.ascensionsField),
     },
+    runHighestWave: integer(model.rankExp.newWave.saveField),
     heroes: readHeroes(raw, model),
   }
 }

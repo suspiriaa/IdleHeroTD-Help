@@ -45,7 +45,7 @@ test('the step titles and details name levels, ranks, styles and the rank a mast
 test('a milestone costs its gold against the balance; the other steps name why they have no cost', () => {
   assert.equal(text.costText(milestone, 169.88, 'en'), '1.3e215 gold (you have 7.6e169)')
   assert.equal(text.costText({ ...milestone, goldLog10: null }, 169.88, 'en'), 'Not placed in this run: no gold cost')
-  assert.equal(text.costText(rank, 169.88, 'tr'), "Hero EXP'siyle gelir; sayfa bunu saymıyor")
+  assert.equal(text.costText(rank, 169.88, 'tr'), "Hero EXP'siyle gelir")
 })
 
 test('an ascension gate shows where the account stands', () => {
@@ -92,4 +92,32 @@ test('an unmeasurable gain says so; a step the player cannot take yet is blocked
   assert.equal(text.isBlocked(milestone, 0, 216), false)
   assert.equal(text.isBlocked({ ...milestone, goldLog10: null }, 0, 0), false)
   assert.equal(text.isBlocked(rank, 40, 0), false)
+})
+
+test('a duration reads in minutes, hours and minutes, or days and hours', () => {
+  const { durationText } = text
+  assert.equal(durationText(0.5 / 60, 'en'), '< 1 min')
+  assert.equal(durationText(45 / 60, 'en'), '45 min')
+  assert.equal(durationText(2 + 10 / 60, 'en'), '2 h 10 min')
+  assert.equal(durationText(2 + 10 / 60, 'tr'), '2 sa 10 dk')
+  assert.equal(durationText(3 * 24 + 4.2, 'en'), '3 d 4 h')
+  assert.equal(durationText(3 * 24 + 4.2, 'tr'), '3 g 4 sa')
+  assert.equal(durationText(59.9 / 60, 'en'), '1 h 0 min', 'whole minutes, rounded')
+  assert.equal(durationText(365 * 24, 'en'), '365 d 0 h')
+  assert.equal(durationText(365 * 24 + 1, 'en'), '> 1 year', 'past a year no count: a rate changes long before')
+  assert.equal(durationText(1e60, 'tr'), '> 1 yıl')
+})
+
+test('the time of a step names the rate it used; no rate, new waves only and no kills each say so', () => {
+  const { stepTimeText } = text
+  assert.equal(stepTimeText({ kind: 'now' }, 'en'), 'Ready now')
+  assert.equal(stepTimeText({ kind: 'hours', hours: 2.5, rate: 'gold', basis: 'current' }, 'en'), '≈ 2 h 30 min at your gold rate')
+  assert.equal(stepTimeText({ kind: 'hours', hours: 2.5, rate: 'gold', basis: 'best' }, 'en'), '≈ 2 h 30 min at your best gold rate')
+  assert.equal(stepTimeText({ kind: 'hours', hours: 0.5, rate: 'exp', basis: 'current' }, 'tr'), '≈ 30 dk, exp hızınla')
+  assert.equal(stepTimeText({ kind: 'hours', hours: 1e9, rate: 'gold', basis: 'current' }, 'en'), '> 1 year at your gold rate', 'no ≈ before a bound')
+  assert.equal(stepTimeText({ kind: 'hours', hours: 0.001, rate: 'exp', basis: 'best' }, 'tr'), '< 1 dk, en iyi exp hızınla')
+  assert.equal(stepTimeText({ kind: 'noRate', rate: 'gold' }, 'en'), 'No gold rate in the save yet')
+  assert.equal(stepTimeText({ kind: 'newWavesOnly' }, 'en'), 'Rank exp comes only on new waves of the run')
+  assert.equal(stepTimeText({ kind: 'newWavesOnly' }, 'tr'), 'Rank exp yalnızca koşunun yeni dalgalarında gelir')
+  assert.equal(stepTimeText({ kind: 'noKills' }, 'en'), 'By the calculation this hero lands no kills at the run wave, so no rank exp')
 })
