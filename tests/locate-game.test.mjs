@@ -207,3 +207,11 @@ test('defaultSteamRoots includes the default Steam folder once', () => {
   assert.ok(keys.includes(path.resolve('C:\\Program Files (x86)\\Steam').toLowerCase()))
   assert.equal(new Set(keys).size, keys.length)
 })
+
+test('locate-game queries the registry with the full reg.exe path', () => {
+  const source = fs.readFileSync(new URL('../scripts/pipeline/locate-game.mjs', import.meta.url), 'utf8')
+  assert.match(source, /import \{ REG_EXE \} from '\.\.\/lib\/reg-exe\.mjs'/)
+  const calls = [...source.matchAll(/execFile\w*\(\s*([^,]+),\s*\[\s*'(\w+)'/g)].map((match) => [match[1], match[2]])
+  assert.deepEqual(calls, [['REG_EXE', 'query']])
+  assert.ok(!/execFile\w*\(\s*['"]/.test(source), 'no program is started by a bare name')
+})

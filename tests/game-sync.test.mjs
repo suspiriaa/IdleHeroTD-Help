@@ -9,12 +9,17 @@
 //   snapshot under forensics/snapshots/).
 // - fixture tests run the orchestrator in legacy mode on the synthetic GameIl.Fixtures assembly, so
 //   the atomic write and failure paths are covered without any game files.
+// - map data, upgrade data and pictures (mapOutFile / upgradeOutFile / assetsOut) go to temp folders
+//   too; the shipped src/data/map-data.json, src/data/upgrade-data.json and public/game-assets/ are
+//   never touched.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { after } from 'node:test'
 import { defaultOptions, labelFor, runGameSync } from '../scripts/game-sync.mjs'
+import { referencedAssets, validateMapData } from '../scripts/pipeline/build-map-data.mjs'
+import { referencedUpgradeAssets, validateUpgradeData } from '../scripts/pipeline/build-upgrade-data.mjs'
 import { GameNotFoundError, findGameDataDir, readBuildIdentity } from '../scripts/pipeline/locate-game.mjs'
 import { buildFixtures } from '../scripts/pipeline/tools.mjs'
 import { validateGameData } from '../scripts/pipeline/validate.mjs'
@@ -23,6 +28,10 @@ import { NO_REVIEWED_SNAPSHOT, ROOT, legacyAssemblyPath, legacyMasterPath, revie
 const NEUTRAL = path.join(ROOT, 'pipeline', 'neutral-context.json')
 const EXPECTATIONS = path.join(ROOT, 'pipeline', 'expectations.json')
 const SHIPPED_DATA = path.join(ROOT, 'src', 'data', 'game-data.json')
+const SHIPPED_MAP_DATA = path.join(ROOT, 'src', 'data', 'map-data.json')
+const SHIPPED_UPGRADE_DATA = path.join(ROOT, 'src', 'data', 'upgrade-data.json')
+const UPGRADE_MODEL = path.join(ROOT, 'pipeline', 'upgrade-model.json')
+const SHIPPED_ASSETS = path.join(ROOT, 'public', 'game-assets')
 const LEGACY_UNLOCKS = path.join(ROOT, 'forensics', 'combat-style-unlocks.json')
 const SNAPSHOTS_ROOT = path.join(ROOT, 'forensics', 'snapshots')
 const FIXTURE_NEUTRAL = path.join(import.meta.dirname, 'fixtures', 'fixture-neutral.json')
@@ -93,7 +102,62 @@ function withExpectations(expectations) {
   return file
 }
 
-// ---- the reviewed build (v17.02), from the local snapshot ----
+// runOptions plus the map data file, the upgrade data file and the pictures folder, all in the run's
+// temp folder.
+function mapRunOptions(overrides = {}) {
+  const options = runOptions(overrides)
+  const dir = path.dirname(options.outFile)
+  return {
+    mapOutFile: path.join(dir, 'map-data.json'),
+    upgradeOutFile: path.join(dir, 'upgrade-data.json'),
+    upgradeModelPath: UPGRADE_MODEL,
+    assetsOut: path.join(dir, 'game-assets'),
+    ...options,
+  }
+}
+
+// Every file below dir as { 'relative/path': 'text' }.
+function readTree(dir) {
+  const tree = {}
+  const visit = (current) => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name)
+      if (entry.isDirectory()) visit(full)
+      else tree[path.relative(dir, full).split(path.sep).join('/')] = fs.readFileSync(full, 'utf8')
+    }
+  }
+  visit(dir)
+  return tree
+}
+
+// Existing map data, upgrade data and pictures that a failing run must leave alone.
+function seedMapOutputs(options) {
+  fs.writeFileSync(options.mapOutFile, 'old map data')
+  fs.writeFileSync(options.upgradeOutFile, 'old upgrade data')
+  fs.mkdirSync(options.assetsOut)
+  fs.writeFileSync(path.join(options.assetsOut, 'old.txt'), 'old picture')
+  fs.writeFileSync(path.join(options.assetsOut, '.gitkeep'), '')
+  return {
+    mapData: fs.readFileSync(options.mapOutFile),
+    upgradeData: fs.readFileSync(options.upgradeOutFile),
+    assets: readTree(options.assetsOut),
+  }
+}
+
+// No temp file or folder, and no kept copy of an old folder, next to the outputs.
+function assertNoLeftovers(dir) {
+  const leftovers = fs.readdirSync(dir).filter((name) => /\.(tmp|old)-/.test(name))
+  assert.deepEqual(leftovers, [], 'a temp file or folder was left behind')
+}
+
+function assertMapOutputsUntouched(options, before) {
+  assert.ok(fs.readFileSync(options.mapOutFile).equals(before.mapData), 'map data changed')
+  assert.ok(fs.readFileSync(options.upgradeOutFile).equals(before.upgradeData), 'upgrade data changed')
+  assert.deepEqual(readTree(options.assetsOut), before.assets, 'the pictures folder changed')
+  assertNoLeftovers(path.dirname(options.assetsOut))
+}
+
+// ---- the reviewed build (pipeline/expectations.json), from the local snapshot ----
 
 const snapshotDir = reviewedSnapshotDir()
 const noSnapshot = NO_REVIEWED_SNAPSHOT
@@ -149,6 +213,132 @@ test(
     assert.match(result.errors.join('\n'), /masterySynergy12Bonus/)
     assertUntouched(options, before)
     assert.equal(result.reportFile, null, 'no payload was built, so there is nothing to diff')
+  },
+)
+
+test(
+  'writes map data and pictures together with the game data',
+  { ...skipUnless(snapshotDir, noSnapshot), timeout: FULL_RUN_TIMEOUT_MS },
+  async (t) => {
+    const options = mapRunOptions({ snapshotDir })
+    seedOutFile(options)
+    seedMapOutputs(options)
+
+    const startedAt = Date.now()
+    const result = await runGameSync(options)
+    t.diagnostic(`full ${reviewed.label} run with maps: ${Date.now() - startedAt} ms`)
+
+    assert.deepEqual(result.errors, [])
+    assert.equal(result.status, 'written')
+    assert.equal(result.mapOutFile, options.mapOutFile)
+    assert.equal(result.assetsOut, options.assetsOut)
+    assert.deepEqual(result.warnings, [])
+    const payload = readJson(options.outFile)
+    const mapData = readJson(options.mapOutFile)
+    assert.deepEqual(validateMapData(mapData, reviewed), [])
+    assert.deepEqual(mapData.source, payload.source, 'map data carries the source of the same run')
+    assert.deepEqual(Object.keys(mapData.heroes), payload.heroes.map((hero) => hero.id))
+    assert.ok(fs.existsSync(path.join(options.assetsOut, 'maps', '0.webp')))
+    for (const relative of referencedAssets(mapData)) {
+      assert.ok(fs.existsSync(path.join(options.assetsOut, relative)), `${relative} is missing`)
+    }
+    assert.ok(fs.existsSync(path.join(options.assetsOut, '.gitkeep')), 'the folder keeps its .gitkeep')
+    assert.equal(fs.existsSync(path.join(options.assetsOut, 'old.txt')), false, 'the old pictures are replaced')
+    assert.equal(result.upgradeOutFile, options.upgradeOutFile)
+    const upgradeData = readJson(options.upgradeOutFile)
+    assert.deepEqual(validateUpgradeData(upgradeData, readJson(UPGRADE_MODEL), reviewed), [])
+    assert.deepEqual(upgradeData.source, payload.source, 'upgrade data carries the source of the same run')
+    for (const relative of referencedUpgradeAssets(upgradeData)) {
+      assert.ok(fs.existsSync(path.join(options.assetsOut, relative)), `${relative} is missing`)
+    }
+    assertNoLeftovers(path.dirname(options.outFile))
+  },
+)
+
+test(
+  'an upgrade cell count mismatch stops and keeps every output, and the report lists it',
+  { ...skipUnless(snapshotDir, noSnapshot), timeout: FULL_RUN_TIMEOUT_MS },
+  async () => {
+    const counts = { ...reviewed.upgradeCellCounts, research: reviewed.upgradeCellCounts.research + 1 }
+    const options = mapRunOptions({ snapshotDir, expectationsPath: withExpectations({ ...reviewed, upgradeCellCounts: counts }) })
+    const before = seedOutFile(options)
+    const beforeMaps = seedMapOutputs(options)
+    const mismatch = `upgradeCellCounts.research: expected ${counts.research}, got ${reviewed.upgradeCellCounts.research}`
+
+    const result = await runGameSync(options)
+
+    assert.equal(result.status, 'failed')
+    assert.deepEqual(result.errors, [mismatch])
+    assertUntouched(options, before)
+    assertMapOutputsUntouched(options, beforeMaps)
+    assert.ok(fs.existsSync(path.join(options.workDir, 'raw-upgrades.json')), 'the upgrade extractor ran')
+    assert.ok(fs.readFileSync(result.reportFile, 'utf8').endsWith(`## Validation errors (1)\n\n- ${mismatch}\n`))
+  },
+)
+
+test(
+  'a map expectation mismatch stops and keeps game data, map data and pictures',
+  { ...skipUnless(snapshotDir, noSnapshot), timeout: FULL_RUN_TIMEOUT_MS },
+  async () => {
+    const options = mapRunOptions({ snapshotDir, expectationsPath: withExpectations({ ...reviewed, mapCount: 8 }) })
+    const before = seedOutFile(options)
+    const beforeMaps = seedMapOutputs(options)
+
+    const result = await runGameSync(options)
+
+    assert.equal(result.status, 'failed')
+    assert.ok(result.errors.includes('mapCount: expected 8, got 7'), result.errors.join('\n'))
+    assertUntouched(options, before)
+    assertMapOutputsUntouched(options, beforeMaps)
+    // The report is first written before the map step, which is where this error is found.
+    assert.equal(result.reportFile, path.join(options.reportsDir, `game-data-diff-${reviewed.buildGuid}.md`))
+    assert.match(fs.readFileSync(result.reportFile, 'utf8'), /## Validation errors \(1\)\n\n- mapCount: expected 8, got 7\n$/)
+  },
+)
+
+test(
+  'a failure while publishing is listed in the diff report and restores the pictures',
+  { ...skipUnless(snapshotDir, noSnapshot), timeout: FULL_RUN_TIMEOUT_MS },
+  async () => {
+    const options = mapRunOptions({ snapshotDir })
+    const before = seedOutFile(options)
+    const { assets: beforePictures, upgradeData: beforeUpgrades } = seedMapOutputs(options)
+    // A folder where the map data file belongs: the file cannot be written, after the pictures were
+    // swapped and the upgrade data was written.
+    fs.rmSync(options.mapOutFile)
+    fs.mkdirSync(options.mapOutFile)
+
+    const result = await runGameSync(options)
+
+    assert.equal(result.status, 'failed')
+    assert.equal(result.errors.length, 1, result.errors.join('\n'))
+    assertUntouched(options, before)
+    assert.deepEqual(readTree(options.assetsOut), beforePictures, 'the old pictures are back')
+    assert.ok(fs.readFileSync(options.upgradeOutFile).equals(beforeUpgrades), 'the old upgrade data is back')
+    assertNoLeftovers(path.dirname(options.assetsOut))
+    const report = fs.readFileSync(result.reportFile, 'utf8')
+    assert.ok(report.includes(`## Validation errors (1)\n\n- ${result.errors[0]}\n`), report)
+  },
+)
+
+test(
+  'an unreviewed build stops before map data or pictures are produced',
+  { ...skipUnless(snapshotDir, noSnapshot), timeout: FULL_RUN_TIMEOUT_MS },
+  async () => {
+    const unreviewed = { ...reviewed, buildGuid: 'f'.repeat(32), label: 'next build' }
+    const options = mapRunOptions({ snapshotDir, expectationsPath: withExpectations(unreviewed) })
+    const before = seedOutFile(options)
+    const beforeMaps = seedMapOutputs(options)
+
+    const result = await runGameSync(options)
+
+    assert.equal(result.status, 'failed')
+    assert.match(result.errors.join('\n'), /unreviewed build/)
+    assertUntouched(options, before)
+    assertMapOutputsUntouched(options, beforeMaps)
+    assert.equal(fs.existsSync(path.join(options.workDir, 'raw-maps.json')), false, 'the extractor did not run')
+    assert.equal(fs.existsSync(path.join(options.workDir, 'assets')), false, 'no pictures were extracted')
+    assert.equal(fs.existsSync(path.join(options.workDir, 'raw-upgrades.json')), false, 'the upgrade extractor did not run')
   },
 )
 
@@ -349,6 +539,25 @@ test('fixture: an existing file that is not valid JSON stops the run and is kept
   assertUntouched(options, before)
 })
 
+test('fixture: legacy mode skips the map data, upgrade data and picture step', async () => {
+  const dir = newDir()
+  const mapOutFile = path.join(dir, 'map-data.json')
+  const upgradeOutFile = path.join(dir, 'upgrade-data.json')
+  const assetsOut = path.join(dir, 'game-assets')
+  const options = await fixtureOptions({ mapOutFile, upgradeOutFile, upgradeModelPath: UPGRADE_MODEL, assetsOut })
+
+  const result = await runGameSync(options)
+
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.status, 'written')
+  assert.equal(result.mapOutFile, null)
+  assert.equal(result.upgradeOutFile, null)
+  assert.equal(result.assetsOut, null)
+  assert.equal(fs.existsSync(mapOutFile), false)
+  assert.equal(fs.existsSync(upgradeOutFile), false)
+  assert.equal(fs.existsSync(assetsOut), false)
+})
+
 // ---- no game or tools needed ----
 
 test('a snapshot folder without a manifest stops the run and keeps the existing file', async () => {
@@ -373,6 +582,48 @@ test('an unreadable expectations file stops the run before any tool starts', asy
   assert.equal(fs.existsSync(options.outFile), false)
 })
 
+test('map data and pictures are given together or not at all', async () => {
+  for (const left of ['mapOutFile', 'assetsOut']) {
+    const { [left]: _omitted, ...options } = mapRunOptions({ snapshotDir: newDir() })
+    const before = seedOutFile(options)
+
+    const result = await runGameSync(options)
+
+    assert.equal(result.status, 'failed', left)
+    assert.match(result.errors.join('\n'), /mapOutFile and assetsOut/, left)
+    assertUntouched(options, before)
+  }
+})
+
+test('upgrade data needs the map data, the pictures folder and the upgrade model', async () => {
+  const options = mapRunOptions({ snapshotDir: newDir() })
+  const { mapOutFile: _map, assetsOut: _assets, ...withoutMaps } = options
+  const { upgradeModelPath: _model, ...withoutModel } = options
+
+  for (const [label, given, message] of [
+    ['without map outputs', withoutMaps, /upgradeOutFile needs mapOutFile and assetsOut/],
+    ['without the model', withoutModel, /upgradeOutFile needs upgradeModelPath/],
+  ]) {
+    const before = seedOutFile(given)
+    const result = await runGameSync(given)
+    assert.equal(result.status, 'failed', label)
+    assert.match(result.errors.join('\n'), message, label)
+    assertUntouched(given, before)
+  }
+})
+
+test('an unreadable upgrade model stops the run before any tool starts', async () => {
+  const options = mapRunOptions({ snapshotDir: newDir(), upgradeModelPath: path.join(newDir(), 'missing.json') })
+  const before = seedOutFile(options)
+
+  const result = await runGameSync(options)
+
+  assert.equal(result.status, 'failed')
+  assert.match(result.errors.join('\n'), /upgrade model/)
+  assertUntouched(options, before)
+  assert.equal(result.reportFile, null)
+})
+
 test('the expectations label is stamped only on the reviewed build', () => {
   const expectations = { buildGuid: 'a'.repeat(32), label: 'v1.0' }
 
@@ -390,6 +641,10 @@ test('CLI defaults: normal mode targets the app data, legacy mode dataset B', ()
   assert.equal(normal.snapshotsRoot, SNAPSHOTS_ROOT)
   assert.equal(normal.neutralContextPath, NEUTRAL)
   assert.equal(normal.expectationsPath, EXPECTATIONS)
+  assert.equal(normal.mapOutFile, SHIPPED_MAP_DATA)
+  assert.equal(normal.upgradeOutFile, SHIPPED_UPGRADE_DATA)
+  assert.equal(normal.upgradeModelPath, UPGRADE_MODEL)
+  assert.equal(normal.assetsOut, SHIPPED_ASSETS)
   assert.equal(normal.envDir, 'D:\\Games\\Idle Hero TD')
   assert.equal(normal.legacy, undefined)
   assert.equal(normal.workDir, undefined, 'the work folder depends on the build guid')
@@ -397,6 +652,9 @@ test('CLI defaults: normal mode targets the app data, legacy mode dataset B', ()
   const legacy = defaultOptions({ legacy: true, env: {} })
   assert.equal(legacy.outFile, path.join(ROOT, 'forensics', 'baselines', 'game-data.B.json'))
   assert.equal(legacy.expectationsPath, null)
+  assert.equal(legacy.mapOutFile, undefined)
+  assert.equal(legacy.upgradeOutFile, undefined)
+  assert.equal(legacy.assetsOut, undefined)
   assert.equal(legacy.envDir, undefined)
   assert.deepEqual(legacy.legacy, {
     assembly: path.join(ROOT, 'forensics', 'Assembly-CSharp.dll'),

@@ -44,7 +44,9 @@ test('builds payload with amounts taken verbatim', () => {
 test('keeps the hero and synergy shape of the current data', () => {
   const payload = build()
 
-  assert.deepEqual(Object.keys(payload), ['source', 'rankOptions', 'milestoneLevels', 'combatStyleUnlockRanks', 'heroes', 'synergies'])
+  assert.deepEqual(Object.keys(payload), [
+    'source', 'rankOptions', 'milestoneLevels', 'combatStyleUnlockRanks', 'heroes', 'synergies', 'ownedSynergies',
+  ])
   assert.deepEqual(payload.rankOptions, [1, 15, 50])
   assert.deepEqual(payload.milestoneLevels, [25, 75])
 

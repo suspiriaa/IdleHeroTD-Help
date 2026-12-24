@@ -1,9 +1,10 @@
 // GameIl `amounts`: runs the game's real synergy and milestone amount methods for every cell the
 // master data uses, in the neutral context (pipeline/neutral-context.json), and checks the result
 // against values read by hand from the IL (analysis/effect-amount-golden.json). The master data
-// is the legacy forensics/master-game-data.json for both builds (hero, synergy and milestone data
-// did not change in v17.02). The v17.02 assertions run on the reviewed build's snapshot (the build
-// in pipeline/expectations.json) and skip without one, so a newer unreviewed snapshot never fails them.
+// is the legacy forensics/master-game-data.json for every build, with heroes added for the golden
+// cells it lacks (v17.1's milestones 17-19). Each Steam build's assertions run on the snapshot of
+// that build (tests/helpers/env.mjs PINNED_BUILDS) and skip without it, so they hold before and after
+// a build is accepted.
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -12,11 +13,11 @@ import path from 'node:path'
 import test, { after } from 'node:test'
 import { ToolError, buildFixtures, runGameIl } from '../scripts/pipeline/tools.mjs'
 import {
-  NO_REVIEWED_SNAPSHOT,
   ROOT,
   legacyAssemblyPath,
   legacyMasterPath,
-  reviewedSnapshotDir,
+  PINNED_BUILDS,
+  pinnedSnapshotDir,
   skipUnless,
   snapshotAssemblyPath,
 } from './helpers/env.mjs'
@@ -27,9 +28,12 @@ const FIXTURE_NEUTRAL = path.join(import.meta.dirname, 'fixtures', 'fixture-neut
 const FIXTURE_MASTER = path.join(import.meta.dirname, 'fixtures', 'fixture-master.json')
 const KINDS = ['synergy', 'milestone']
 
-const reviewedAssembly = () => snapshotAssemblyPath(reviewedSnapshotDir())
-
-const ASSEMBLIES = { legacy: legacyAssemblyPath, 'v17.02': reviewedAssembly }
+// The Steam builds with a golden section are the pinned builds of tests/helpers/env.mjs.
+const STEAM_BUILDS = Object.keys(PINNED_BUILDS)
+const ASSEMBLIES = {
+  legacy: legacyAssemblyPath,
+  ...Object.fromEntries(STEAM_BUILDS.map((label) => [label, () => snapshotAssemblyPath(pinnedSnapshotDir(label))])),
+}
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'idlehero-amounts-'))
 after(() => fs.rmSync(tempDir, { recursive: true, force: true }))
@@ -147,12 +151,14 @@ async function expectFailure(options) {
 }
 
 const hasLegacy = legacyAssemblyPath() && legacyMasterPath()
-const hasV17 = reviewedAssembly() && legacyMasterPath()
-const NO_V17 = `${NO_REVIEWED_SNAPSHOT} (or no legacy master data)`
-const NO_BOTH_BUILDS = 'requires the legacy files and a snapshot of the reviewed build'
+const hasBuild = (label) => Boolean(ASSEMBLIES[label]() && legacyMasterPath())
+const hasV17 = STEAM_BUILDS.some(hasBuild)
+const noSnapshot = (label) => `no snapshot of ${label} (${PINNED_BUILDS[label]}), or no legacy master data`
+const NO_BOTH_BUILDS = 'requires the legacy files and a snapshot of a Steam build'
 
-for (const [build, available, reason] of [['legacy', hasLegacy, undefined], ['v17.02', hasV17, NO_V17]]) {
-  test(`${build} amounts match golden`, { ...skipUnless(available, reason) }, async () => {
+for (const build of Object.keys(GOLDEN)) {
+  const available = build === 'legacy' ? hasLegacy : hasBuild(build)
+  test(`${build} amounts match golden`, { ...skipUnless(available, build === 'legacy' ? undefined : noSnapshot(build)) }, async () => {
     const amounts = await realAmounts(build, masterWithGoldenCells(GOLDEN[build]))
     assert.deepEqual(pickCells(amounts, GOLDEN[build]), GOLDEN[build])
   })
@@ -192,9 +198,9 @@ function assertDependenciesIncomplete(amounts) {
 const synergyDependencies = (amounts) => Object.values(amounts.dependencies.synergy).flatMap((slots) => Object.values(slots))
 const availableBuilds = () => Object.keys(ASSEMBLIES).filter((name) => ASSEMBLIES[name]())
 
-test('every used cell resolves on both builds', { ...skipUnless(hasLegacy && hasV17, NO_BOTH_BUILDS) }, async () => {
+test('every used cell resolves on every build', { ...skipUnless(hasLegacy && hasV17, NO_BOTH_BUILDS) }, async () => {
   const cells = usedCells(legacyMasterPath())
-  for (const build of Object.keys(ASSEMBLIES)) {
+  for (const build of availableBuilds()) {
     const amounts = await realAmounts(build)
     for (const [kind, effect, slot] of cells) {
       const value = amounts[kind]?.[effect]?.[slot]
@@ -232,14 +238,16 @@ test('reads list gated and rounding-hidden inputs', { ...skipUnless(hasLegacy ||
   }
 })
 
-test('v17.02: skillPower_personal#1 reads the multipliers rounding hides', { ...skipUnless(hasV17, NO_V17) }, async () => {
-  // 2 * 1.1 (synergizer) and 2 * 1.05 (font colour challenge) both round back to 2.
-  const { changes, reads } = (await realAmounts('v17.02')).dependencies.synergy.skillPower_personal['1']
-  for (const input of ['heroData.combatStyle', 'dataManager.fontColorChallengeCompleted', 'dataManager.fontStyleChallengeCompleted']) {
-    assert.ok(reads.includes(input), `reads lacks ${input}`)
-  }
-  assert.ok(!changes.includes('heroData.combatStyle'), 'combatStyle unexpectedly changes the rounded amount')
-})
+for (const build of STEAM_BUILDS) {
+  test(`${build}: skillPower_personal#1 reads the multipliers rounding hides`, { ...skipUnless(hasBuild(build), noSnapshot(build)) }, async () => {
+    // 2 * 1.1 (synergizer) and 2 * 1.05 (font colour challenge) both round back to 2.
+    const { changes, reads } = (await realAmounts(build)).dependencies.synergy.skillPower_personal['1']
+    for (const input of ['heroData.combatStyle', 'dataManager.fontColorChallengeCompleted', 'dataManager.fontStyleChallengeCompleted']) {
+      assert.ok(reads.includes(input), `reads lacks ${input}`)
+    }
+    assert.ok(!changes.includes('heroData.combatStyle'), 'combatStyle unexpectedly changes the rounded amount')
+  })
+}
 
 test('missing neutral entry stops the tool', { ...skipUnless(hasLegacy) }, async () => {
   const stderr = await expectFailure({

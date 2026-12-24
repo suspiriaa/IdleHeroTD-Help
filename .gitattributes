@@ -1,2 +1,3 @@
 pipeline/*.json text eol=lf
 analysis/*.json text eol=lf
+pipeline/team-model/*.json text eol=lf

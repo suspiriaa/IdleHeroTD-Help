@@ -1,0 +1,1235 @@
+{
+  "source": {
+    "buildGuid": "c597294a228a43e8bbde7b33d029fb64",
+    "label": "v17.1"
+  },
+  "teams": [
+    {
+      "key": "forest_1",
+      "sourceKey": "pushTeam_first",
+      "titleKey": "'First_Push_Team'",
+      "goal": "push",
+      "map": "islandHideout",
+      "primaryAttacker": "scout",
+      "heroes": [
+        {
+          "heroId": "militia",
+          "count": 3
+        },
+        {
+          "heroId": "apprentice",
+          "count": 1
+        },
+        {
+          "heroId": "druid",
+          "count": 1
+        },
+        {
+          "heroId": "scout",
+          "count": 2
+        },
+        {
+          "heroId": "hunter",
+          "count": 3
+        }
+      ],
+      "styles": {
+        "militia": {
+          "longshot": 3
+        },
+        "apprentice": {
+          "longshot": 1
+        },
+        "druid": {
+          "balanced": 1
+        },
+        "scout": {
+          "balanced": 2
+        },
+        "hunter": {
+          "balanced": 2,
+          "longshot": 1
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "hunter",
+          "style": "balanced",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "hunter",
+          "style": "balanced",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "scout",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "hunter",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "scout",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "apprentice",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "druid",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "snow_1",
+      "sourceKey": "pushTeam_rank1",
+      "titleKey": "'Rank_1_Push_Team'",
+      "goal": "push",
+      "rank": 1,
+      "map": "snowFort",
+      "primaryAttacker": "scout",
+      "heroes": [
+        {
+          "heroId": "militia",
+          "count": 3
+        },
+        {
+          "heroId": "apprentice",
+          "count": 2
+        },
+        {
+          "heroId": "druid",
+          "count": 1
+        },
+        {
+          "heroId": "scout",
+          "count": 1
+        },
+        {
+          "heroId": "hunter",
+          "count": 3
+        }
+      ],
+      "styles": {
+        "militia": {
+          "longshot": 3
+        },
+        "apprentice": {
+          "balanced": 1,
+          "longshot": 1
+        },
+        "druid": {
+          "longshot": 1
+        },
+        "scout": {
+          "balanced": 1
+        },
+        "hunter": {
+          "longshot": 3
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "hunter",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "hunter",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "apprentice",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "hunter",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "scout",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "druid",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "apprentice",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "snow_2",
+      "sourceKey": "'Rank_15_Push_Team'",
+      "titleKey": "'Rank_15_Push_Team'",
+      "goal": "push",
+      "rank": 15,
+      "map": "snowFort",
+      "heroes": [
+        {
+          "heroId": "militia",
+          "count": 3
+        },
+        {
+          "heroId": "druid",
+          "count": 3
+        },
+        {
+          "heroId": "battlemage",
+          "count": 1
+        },
+        {
+          "heroId": "arbalest",
+          "count": 3
+        }
+      ],
+      "styles": {
+        "militia": {
+          "longshot": 3
+        },
+        "druid": {
+          "longshot": 3
+        },
+        "battlemage": {
+          "longshot": 1
+        },
+        "arbalest": {
+          "balanced": 1,
+          "longshot": 2
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "druid",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "arbalest",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "druid",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "arbalest",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "battlemage",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "arbalest",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "militia",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "druid",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "desert_1",
+      "sourceKey": "expTeam_first",
+      "titleKey": "'First_EXP_Team'",
+      "goal": "exp",
+      "map": "barrenDesert",
+      "heroes": [
+        {
+          "heroId": "assassin",
+          "count": 1
+        },
+        {
+          "heroId": "wizard",
+          "count": 3
+        },
+        {
+          "heroId": "elementalist",
+          "count": 1
+        },
+        {
+          "heroId": "forester",
+          "count": 1
+        },
+        {
+          "heroId": "archer",
+          "count": 3
+        }
+      ],
+      "styles": {
+        "assassin": {
+          "balanced": 1
+        },
+        "wizard": {
+          "balanced": 2,
+          "longshot": 1
+        },
+        "elementalist": {
+          "balanced": 1
+        },
+        "forester": {
+          "balanced": 1
+        },
+        "archer": {
+          "longshot": 3
+        }
+      },
+      "placements": [
+        {
+          "placement": 1,
+          "heroId": "archer",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "assassin",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "forester",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "wizard",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "elementalist",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "archer",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "archer",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "wizard",
+          "style": "longshot",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "wizard",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "desert_2",
+      "sourceKey": "expTeam_rank50",
+      "titleKey": "'Rank_50_Exp_Farm'",
+      "goal": "exp",
+      "rank": 50,
+      "map": "barrenDesert",
+      "heroes": [
+        {
+          "heroId": "ninja",
+          "count": 1
+        },
+        {
+          "heroId": "scout",
+          "count": 1
+        },
+        {
+          "heroId": "archer",
+          "count": 3
+        },
+        {
+          "heroId": "rogue",
+          "count": 3
+        },
+        {
+          "heroId": "ballista",
+          "count": 1
+        }
+      ],
+      "styles": {
+        "ninja": {
+          "balanced": 1
+        },
+        "scout": {
+          "balanced": 1
+        },
+        "archer": {
+          "magus": 3
+        },
+        "rogue": {
+          "balanced": 3
+        },
+        "ballista": {
+          "magus": 1
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "archer",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "archer",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "ballista",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "rogue",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "rogue",
+          "style": "balanced",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "scout",
+          "style": "balanced",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "archer",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "rogue",
+          "style": "balanced",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "ninja",
+          "style": "balanced",
+          "target": "support",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "cemetery_1",
+      "sourceKey": "'Rank_1500_Battlepass_Farm'",
+      "titleKey": "'Rank_1500_Battlepass_Farm'",
+      "goal": "battlepass",
+      "rank": 1500,
+      "map": "hauntedCemetery",
+      "heroes": [
+        {
+          "heroId": "peacekeeper",
+          "count": 3
+        },
+        {
+          "heroId": "templar",
+          "count": 2
+        },
+        {
+          "heroId": "scout",
+          "count": 3
+        },
+        {
+          "heroId": "sniper",
+          "count": 1
+        },
+        {
+          "heroId": "captain",
+          "count": 1
+        }
+      ],
+      "styles": {
+        "peacekeeper": {
+          "terminator": 1,
+          "tycoon": 2
+        },
+        "templar": {
+          "tycoon": 2
+        },
+        "scout": {
+          "synergizer": 2,
+          "tycoon": 1
+        },
+        "sniper": {
+          "tycoon": 1
+        },
+        "captain": {
+          "tycoon": 1
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "peacekeeper",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "peacekeeper",
+          "style": "terminator",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "peacekeeper",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "captain",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "scout",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "scout",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "templar",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "sniper",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "templar",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "scout",
+          "style": "tycoon",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "lava_1",
+      "sourceKey": "pushTeam_rank100",
+      "titleKey": "'Rank_100_Push_Team'",
+      "goal": "push",
+      "rank": 100,
+      "map": "lavaDungeon",
+      "primaryAttacker": "warlord",
+      "heroes": [
+        {
+          "heroId": "warlord",
+          "count": 1
+        },
+        {
+          "heroId": "apprentice",
+          "count": 2
+        },
+        {
+          "heroId": "witch",
+          "count": 3
+        },
+        {
+          "heroId": "wizard",
+          "count": 2
+        },
+        {
+          "heroId": "skymage",
+          "count": 1
+        },
+        {
+          "heroId": "scout",
+          "count": 1
+        }
+      ],
+      "styles": {
+        "warlord": {
+          "kingSlayer": 1
+        },
+        "apprentice": {
+          "longshot": 2
+        },
+        "witch": {
+          "magus": 3
+        },
+        "wizard": {
+          "magus": 2
+        },
+        "skymage": {
+          "magus": 1
+        },
+        "scout": {
+          "synergizer": 1
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "apprentice",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "scout",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "witch",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "warlord",
+          "style": "kingSlayer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "apprentice",
+          "style": "longshot",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "wizard",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "witch",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "wizard",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "witch",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "skymage",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 0.395
+        }
+      ]
+    },
+    {
+      "key": "lava_2",
+      "sourceKey": "goldFarm_rank100",
+      "titleKey": "'Rank_100_Gold_Farm'",
+      "goal": "gold",
+      "rank": 100,
+      "map": "lavaDungeon",
+      "primaryAttacker": "arbalest",
+      "heroes": [
+        {
+          "heroId": "berserker",
+          "count": 1
+        },
+        {
+          "heroId": "warlord",
+          "count": 1
+        },
+        {
+          "heroId": "scout",
+          "count": 3
+        },
+        {
+          "heroId": "hunter",
+          "count": 1
+        },
+        {
+          "heroId": "arbalest",
+          "count": 1
+        },
+        {
+          "heroId": "rogue",
+          "count": 1
+        },
+        {
+          "heroId": "captain",
+          "count": 2
+        }
+      ],
+      "styles": {
+        "berserker": {
+          "synergizer": 1
+        },
+        "warlord": {
+          "goldProducer": 1
+        },
+        "scout": {
+          "synergizer": 3
+        },
+        "hunter": {
+          "magus": 1
+        },
+        "arbalest": {
+          "goldProducer": 1
+        },
+        "rogue": {
+          "magus": 1
+        },
+        "captain": {
+          "synergizer": 2
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "rogue",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "arbalest",
+          "style": "goldProducer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "hunter",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "warlord",
+          "style": "goldProducer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "scout",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "captain",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "captain",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "berserker",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "scout",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "scout",
+          "style": "synergizer",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "sunny_1",
+      "sourceKey": "energyFarmDesc_rank100",
+      "titleKey": "'Rank_100_Energy_Farm'",
+      "goal": "energy",
+      "rank": 100,
+      "map": "sunnyFarm",
+      "primaryAttacker": "captain",
+      "heroes": [
+        {
+          "heroId": "assassin",
+          "count": 3
+        },
+        {
+          "heroId": "berserker",
+          "count": 1
+        },
+        {
+          "heroId": "sorcerer",
+          "count": 1
+        },
+        {
+          "heroId": "warlock",
+          "count": 1
+        },
+        {
+          "heroId": "arbalest",
+          "count": 3
+        },
+        {
+          "heroId": "captain",
+          "count": 1
+        }
+      ],
+      "styles": {
+        "assassin": {
+          "synergizer": 3
+        },
+        "berserker": {
+          "synergizer": 1
+        },
+        "sorcerer": {
+          "synergizer": 1
+        },
+        "warlock": {
+          "magus": 1
+        },
+        "arbalest": {
+          "magus": 3
+        },
+        "captain": {
+          "magus": 1
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "arbalest",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "arbalest",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "warlock",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "captain",
+          "style": "magus",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "arbalest",
+          "style": "magus",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "assassin",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "berserker",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "assassin",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "sorcerer",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "assassin",
+          "style": "synergizer",
+          "target": "support",
+          "rangeSlider": 1.0
+        }
+      ]
+    },
+    {
+      "key": "sunny_2",
+      "sourceKey": "energyFarmDesc_rank250",
+      "titleKey": "'Rank_250_Energy_Farm'",
+      "goal": "energy",
+      "rank": 250,
+      "map": "sunnyFarm",
+      "primaryAttacker": "captain",
+      "heroes": [
+        {
+          "heroId": "arbalest",
+          "count": 3
+        },
+        {
+          "heroId": "rogue",
+          "count": 3
+        },
+        {
+          "heroId": "captain",
+          "count": 3
+        },
+        {
+          "heroId": "veteran",
+          "count": 1
+        }
+      ],
+      "styles": {
+        "arbalest": {
+          "archmage": 3
+        },
+        "rogue": {
+          "capitalist": 3
+        },
+        "captain": {
+          "archmage": 1,
+          "capitalist": 2
+        },
+        "veteran": {
+          "capitalist": 1
+        }
+      },
+      "placements": [
+        {
+          "placement": 0,
+          "heroId": "captain",
+          "style": "capitalist",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 1,
+          "heroId": "arbalest",
+          "style": "archmage",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 2,
+          "heroId": "arbalest",
+          "style": "archmage",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 3,
+          "heroId": "arbalest",
+          "style": "archmage",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 4,
+          "heroId": "rogue",
+          "style": "capitalist",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 5,
+          "heroId": "rogue",
+          "style": "capitalist",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 6,
+          "heroId": "captain",
+          "style": "capitalist",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 7,
+          "heroId": "veteran",
+          "style": "capitalist",
+          "target": "support",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 8,
+          "heroId": "captain",
+          "style": "archmage",
+          "target": "attacking",
+          "rangeSlider": 1.0
+        },
+        {
+          "placement": 9,
+          "heroId": "rogue",
+          "style": "capitalist",
+          "target": "support",
+          "rangeSlider": 1.0
+        }
+      ]
+    }
+  ],
+  "unparsed": [
+    {
+      "key": "snow_2",
+      "sourceKey": "'Rank_15_Push_Team'",
+      "field": "primaryAttacker",
+      "reason": "the text names no single primary attacker"
+    },
+    {
+      "key": "desert_1",
+      "sourceKey": "expTeam_first",
+      "field": "primaryAttacker",
+      "reason": "the text names no single primary attacker"
+    },
+    {
+      "key": "desert_2",
+      "sourceKey": "expTeam_rank50",
+      "field": "primaryAttacker",
+      "reason": "the text names no single primary attacker"
+    },
+    {
+      "key": "cemetery_1",
+      "sourceKey": "'Rank_1500_Battlepass_Farm'",
+      "field": "primaryAttacker",
+      "reason": "the text names no single primary attacker"
+    }
+  ]
+}

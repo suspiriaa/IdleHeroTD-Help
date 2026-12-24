@@ -1,11 +1,15 @@
 // validateGameData checks a built payload structurally and against the reviewed build's expectations.
-// The last tests check the shipped src/data/game-data.json and pipeline/expectations.json; they
-// need no game files, so every contributor runs them.
+// The last tests check the shipped src/data/game-data.json, src/data/map-data.json,
+// src/data/upgrade-data.json, the pictures under public/game-assets/ and pipeline/expectations.json;
+// they need no game files, so every contributor runs them.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { buildGameData } from '../scripts/pipeline/build-game-data.mjs'
+import { referencedAssets, validateMapData } from '../scripts/pipeline/build-map-data.mjs'
+import { referencedUpgradeAssets, validateUpgradeData } from '../scripts/pipeline/build-upgrade-data.mjs'
+import { findMissingFiles } from '../scripts/pipeline/publish.mjs'
 import { validateGameData } from '../scripts/pipeline/validate.mjs'
 import { ROOT } from './helpers/env.mjs'
 
@@ -174,11 +178,12 @@ test('every counted expectation is checked', () => {
   const errors = validateGameData(validPayload(), {
     ...EXPECTATIONS,
     synergyCount: 3,
+    ownedSynergyCount: 4,
     milestoneLevelCount: 17,
     combatStyleCellCount: 28,
   })
 
-  for (const name of ['synergyCount', 'milestoneLevelCount', 'combatStyleCellCount']) {
+  for (const name of ['synergyCount', 'ownedSynergyCount', 'milestoneLevelCount', 'combatStyleCellCount']) {
     assert.ok(errors.some((error) => error.includes(name)), `${name} is not reported`)
   }
 })
@@ -194,29 +199,84 @@ test('expectations are optional per field', () => {
   assert.deepEqual(validateGameData(validPayload(), { heroCount: 2 }), [])
 })
 
+test('the map expectations are left to the map data check', () => {
+  const mapExpectations = { mapCount: 8, placementsPerMap: 11, heroArtCount: 43 }
+
+  assert.deepEqual(validateGameData(validPayload(), { ...EXPECTATIONS, ...mapExpectations }), [])
+})
+
 // ---- the shipped files (no game files needed) ----
 
 const SHIPPED_EXPECTATIONS = readJson(path.join(ROOT, 'pipeline', 'expectations.json'))
 const SHIPPED_DATA = readJson(path.join(ROOT, 'src', 'data', 'game-data.json'))
+const SHIPPED_MAP_DATA = readJson(path.join(ROOT, 'src', 'data', 'map-data.json'))
+const SHIPPED_UPGRADE_DATA = readJson(path.join(ROOT, 'src', 'data', 'upgrade-data.json'))
+const UPGRADE_MODEL = readJson(path.join(ROOT, 'pipeline', 'upgrade-model.json'))
+const SHIPPED_ASSETS = path.join(ROOT, 'public', 'game-assets')
 
 // Shape only: the values change with every reviewed build (see the README, "new game build").
 test('pipeline/expectations.json has the expected shape', () => {
-  const { buildGuid, steamBuildId, label, unityVersion, heroCount, synergyCount, milestoneLevelCount, combatStyleCellCount } =
-    SHIPPED_EXPECTATIONS
+  const {
+    buildGuid, steamBuildId, label, unityVersion, heroCount, synergyCount, ownedSynergyCount, milestoneLevelCount,
+    combatStyleCellCount, mapCount, placementsPerMap, heroArtCount, upgradeCellCounts,
+  } = SHIPPED_EXPECTATIONS
 
   assert.deepEqual(Object.keys(SHIPPED_EXPECTATIONS).sort(), [
-    'buildGuid', 'combatStyleCellCount', 'heroCount', 'label', 'milestoneLevelCount', 'steamBuildId', 'synergyCount', 'unityVersion',
+    'buildGuid', 'combatStyleCellCount', 'heroArtCount', 'heroCount', 'label', 'mapCount', 'milestoneLevelCount',
+    'ownedSynergyCount', 'placementsPerMap', 'steamBuildId', 'synergyCount', 'unityVersion', 'upgradeCellCounts',
   ])
   assert.match(buildGuid, /^[0-9a-f]{32}$/, 'buildGuid is a 32-digit hex GUID')
   assert.ok(steamBuildId === null || /^\d+$/.test(steamBuildId), 'steamBuildId is null or a numeric string')
   assert.ok(typeof label === 'string' && label.trim() !== '', 'label is a non-empty string')
   assert.match(unityVersion, /^\d+\.\d+\.\d+[a-z]\d+$/)
-  for (const [name, count] of Object.entries({ heroCount, synergyCount, milestoneLevelCount, combatStyleCellCount })) {
+  const counts = {
+    heroCount, synergyCount, ownedSynergyCount, milestoneLevelCount, combatStyleCellCount, mapCount, placementsPerMap, heroArtCount,
+  }
+  for (const [name, count] of Object.entries(counts)) {
     assert.ok(Number.isInteger(count) && count > 0, `${name} is a positive integer`)
+  }
+  assert.equal(heroArtCount, heroCount, 'every hero has a picture')
+  assert.deepEqual(Object.keys(upgradeCellCounts), Object.keys(UPGRADE_MODEL.trees), 'one cell count per upgrade tree')
+  for (const [tree, count] of Object.entries(upgradeCellCounts)) {
+    assert.ok(Number.isInteger(count) && count > 0, `upgradeCellCounts.${tree} is a positive integer`)
   }
 })
 
 test('the shipped src/data/game-data.json passes validation against pipeline/expectations.json', () => {
   assert.deepEqual(validateGameData(SHIPPED_DATA, SHIPPED_EXPECTATIONS), [])
   assert.equal(SHIPPED_DATA.source.label, SHIPPED_EXPECTATIONS.label, 'the shipped data carries the reviewed build label')
+})
+
+test('the shipped src/data/map-data.json passes validation against pipeline/expectations.json', () => {
+  assert.deepEqual(validateMapData(SHIPPED_MAP_DATA, SHIPPED_EXPECTATIONS), [])
+})
+
+test('the shipped map data carries the source of the shipped game data', () => {
+  assert.deepEqual(SHIPPED_MAP_DATA.source, SHIPPED_DATA.source)
+})
+
+test('the shipped map data describes the heroes of the shipped game data', () => {
+  assert.deepEqual(Object.keys(SHIPPED_MAP_DATA.heroes), SHIPPED_DATA.heroes.map((hero) => hero.id))
+})
+
+test('every picture the shipped map data refers to exists under public/game-assets/', () => {
+  const pictures = referencedAssets(SHIPPED_MAP_DATA)
+
+  assert.ok(pictures.length > 0, 'the map data refers to no picture at all')
+  assert.deepEqual(findMissingFiles(SHIPPED_ASSETS, pictures), [])
+})
+
+test('the shipped src/data/upgrade-data.json passes validation against the upgrade model and the expectations', () => {
+  assert.deepEqual(validateUpgradeData(SHIPPED_UPGRADE_DATA, UPGRADE_MODEL, SHIPPED_EXPECTATIONS), [])
+})
+
+test('the shipped upgrade data carries the source of the shipped game data', () => {
+  assert.deepEqual(SHIPPED_UPGRADE_DATA.source, SHIPPED_DATA.source)
+})
+
+test('every currency icon the shipped upgrade data refers to exists under public/game-assets/', () => {
+  const icons = referencedUpgradeAssets(SHIPPED_UPGRADE_DATA)
+
+  assert.ok(icons.length > 0, 'the upgrade data refers to no icon at all')
+  assert.deepEqual(findMissingFiles(SHIPPED_ASSETS, icons), [])
 })

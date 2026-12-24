@@ -15,8 +15,34 @@ const BASELINE_ROLES = {
   dataManager: 'FxDataManager',
   combatStyleCell: 'FxStyleCell',
   synergyCell: 'FxSynergyCell',
+  mapIconList: 'FxMapIconList',
+  enemyManager: 'FxEnemyManager',
+  researchCell: 'FxResearchCell',
+  prestigeCell: 'FxPrestigeCell',
+  techCell: 'FxTechCell',
+  tournamentCell: 'FxTournamentCell',
+  weeklyCell: 'FxWeeklyCell',
+  ultimusCell: 'FxUltimusCell',
+  gemsCell: 'FxGemsCell',
+  masteryCell: 'FxMasteryCell',
 }
 const FAILURE_EXIT_CODE = 1
+
+// The upgrade tree cell roles, the tree that names their variants (Ambiguous<Tree>Cell adds a twin of
+// the cell class, No<Tree>Cell drops it) and the signature the messages show. Research is told apart
+// from the look-alike cells by the type of baseCost; tournament, weekly and gems by a field they lack.
+const CELL_ROLE_CASES = [
+  { role: 'researchCell', tree: 'Research', signature: 'upgradeNum, waveReq, baseCost:System.Single; without upgCategory' },
+  { role: 'prestigeCell', tree: 'Prestige', signature: 'upgradeNum, baseCost, overrideFormulaEndGameUpgrade' },
+  { role: 'techCell', tree: 'Tech', signature: 'upgradeNum, isSupremeCell, prevReqCell1, prevReqLevel1' },
+  { role: 'tournamentCell', tree: 'Tournament', signature: 'upgradeNum, waveReq, baseCost, multCost:System.Int32; without tokenColor' },
+  { role: 'weeklyCell', tree: 'Weekly', signature: 'upgradeNum, waveReq, baseCost; without multCost' },
+  { role: 'ultimusCell', tree: 'Ultimus', signature: 'upgradeNum, tokenColor, baseCost, multCost' },
+  { role: 'gemsCell', tree: 'Gems', signature: 'upgrade, baseCost, waveReq, maxCover; without upgradeNum, stopCostIncreaseAtLevel' },
+  { role: 'masteryCell', tree: 'Mastery', signature: 'upgrade, baseCost, stopCostIncreaseAtLevel' },
+]
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 function makeIndexPath(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idlehero-gameil-'))
@@ -66,6 +92,62 @@ test('a non-hero role matched by two classes is an error too', async (t) => {
   assert.match(stderr, /error: Role 'synergyCell' is ambiguous: 2 classes declare the fields \(synergyNum, rankReq\)/)
   assert.match(stderr, /\bFxSynergyCell\b/)
   assert.match(stderr, /\bFxSynergyCellTwin\b/)
+})
+
+test('the map icon list role matched by two classes is an error', async (t) => {
+  const stderr = await indexRefusal(t, 'AmbiguousMapIconList')
+  assert.match(stderr, /error: Role 'mapIconList' is ambiguous: 2 classes declare the fields \(mapIcon0, mapIcon6, listMapIcons\)/)
+  assert.match(stderr, /\bFxMapIconList\b/)
+  assert.match(stderr, /\bFxMapIconListTwin\b/)
+})
+
+test('without a map icon list class the role is null, with a note on stderr', async (t) => {
+  const { index, stderr } = await indexVariant(t, 'NoMapIconList')
+  assert.deepEqual(index.roles, { ...BASELINE_ROLES, mapIconList: null })
+  assert.match(stderr, /^note: role 'mapIconList' matches no class \(fields: mapIcon0, mapIcon6, listMapIcons\); written as null\.$/m)
+})
+
+for (const { role, tree, signature } of CELL_ROLE_CASES) {
+  test(`the ${role} role matched by two classes is an error`, async (t) => {
+    const stderr = await indexRefusal(t, `Ambiguous${tree}Cell`)
+    const twin = `${BASELINE_ROLES[role]}Twin`
+    assert.match(stderr, new RegExp(`error: Role '${role}' is ambiguous: 2 classes declare the fields \\(${escapeRegExp(signature)}\\)`))
+    assert.match(stderr, new RegExp(`\\b${BASELINE_ROLES[role]}\\b`))
+    assert.match(stderr, new RegExp(`\\b${twin}\\b`))
+  })
+
+  // Without its class the role is null, and no look-alike cell class takes its place.
+  test(`without a ${role} class the role is null, with a note, and the other roles still resolve`, async (t) => {
+    const { index, stderr } = await indexVariant(t, `No${tree}Cell`)
+    assert.deepEqual(index.roles, { ...BASELINE_ROLES, [role]: null })
+    assert.equal(stderr.trim(), `note: role '${role}' matches no class (fields: ${signature}); written as null.`)
+  })
+}
+
+// v17.1 ships a second research panel that no button opens; its cells have the research fields and a
+// category. The research role stays with the cells of the panel the game opens.
+test('a research-like cell with an upgCategory field does not take the research role, and the index names it', async (t) => {
+  const { index, stderr } = await indexVariant(t, 'ResearchCellRedesign')
+  assert.deepEqual(index.roles, BASELINE_ROLES)
+  assert.equal(stderr, '')
+  // the class a Without field kept out of the role, for the extractor to check that it lies dormant
+  assert.deepEqual(index.excludedSiblings.researchCell, ['FxResearchCellRedesign'])
+})
+
+test('the index lists, for each role with Without fields, the classes those fields kept out', async (t) => {
+  const { index } = await indexVariant(t, 'Baseline')
+  assert.deepEqual(Object.keys(index.excludedSiblings).sort(), ['gemsCell', 'researchCell', 'tournamentCell', 'weeklyCell'])
+  assert.deepEqual(index.excludedSiblings.researchCell, [])
+  // a sibling may itself hold another role: the tournament cell's sibling is the ultimus cell
+  assert.ok(index.excludedSiblings.tournamentCell.includes(index.roles.ultimusCell), JSON.stringify(index.excludedSiblings))
+})
+
+// v17.1 gives the mastery cells a wave requirement and a max cover, the gems cell fields; the gems
+// cells are still the ones without the mastery cells' stopCostIncreaseAtLevel.
+test('mastery cells with a wave requirement do not take the gems role', async (t) => {
+  const { index, stderr } = await indexVariant(t, 'MasteryCellWaveReq')
+  assert.deepEqual(index.roles, BASELINE_ROLES)
+  assert.equal(stderr, '')
 })
 
 test('hero role matched by no class: error', async (t) => {

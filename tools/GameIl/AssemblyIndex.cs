@@ -21,10 +21,12 @@ public sealed class AssemblyIndex
         IReadOnlyDictionary<string, TypeDefinition?> roles,
         IReadOnlyDictionary<string, TypeDefinition> enums,
         IReadOnlyDictionary<string, AmountMethod> amountMethods,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> excludedSiblings,
         IReadOnlyList<string> notes)
     {
         this.assembly = assembly;
         Roles = roles;
+        ExcludedSiblings = excludedSiblings;
         Enums = enums;
         AmountMethods = amountMethods;
         Notes = notes;
@@ -32,6 +34,9 @@ public sealed class AssemblyIndex
 
     /// <summary>Role name to class; <c>null</c> for a role that is not required and was not found.</summary>
     public IReadOnlyDictionary<string, TypeDefinition?> Roles { get; }
+
+    /// <summary>Per role with Without fields, the classes those fields kept out (<see cref="RoleResolver.ExcludedSiblings"/>).</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> ExcludedSiblings { get; }
 
     /// <summary>Enum key (<c>heroId</c>, <c>combatStyle</c>, <c>heroUpgrade</c>) to enum type.</summary>
     public IReadOnlyDictionary<string, TypeDefinition> Enums { get; }
@@ -60,14 +65,15 @@ public sealed class AssemblyIndex
         };
 
         var amountMethods = AmountMethodResolver.Resolve(assembly, hero, enums[HeroUpgradeEnum]);
-        return new AssemblyIndex(assembly, roles, enums, amountMethods, notes);
+        return new AssemblyIndex(assembly, roles, enums, amountMethods, RoleResolver.ExcludedSiblings(assembly), notes);
     }
 
     public IndexDocument ToDocument() => new(
         assembly.ComputeSha256(),
         Roles.ToDictionary(role => role.Key, role => role.Value?.FullName),
         Enums.ToDictionary(entry => entry.Key, entry => ToEntry(entry.Value)),
-        AmountMethods.ToDictionary(entry => entry.Key, entry => ToEntry(entry.Value)));
+        AmountMethods.ToDictionary(entry => entry.Key, entry => ToEntry(entry.Value)),
+        ExcludedSiblings);
 
     private static EnumEntry ToEntry(TypeDefinition enumType) => new(
         enumType.FullName,

@@ -8,7 +8,8 @@ public sealed record IndexDocument(
     string AssemblySha256,
     IReadOnlyDictionary<string, string?> Roles,
     IReadOnlyDictionary<string, EnumEntry> Enums,
-    IReadOnlyDictionary<string, AmountMethodEntry> AmountMethods)
+    IReadOnlyDictionary<string, AmountMethodEntry> AmountMethods,
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? ExcludedSiblings = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

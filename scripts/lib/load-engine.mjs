@@ -1,6 +1,6 @@
-// Lets Node scripts and tests run the TypeScript recommendation engine (src/lib/team-builder.ts)
-// without a second implementation: it is bundled with esbuild into forensics/.cache/engine.mjs
-// (git-ignored) and imported from there.
+// Lets Node scripts and tests run the TypeScript modules under src/lib/ (the recommendation engine,
+// the placement engine) without a second implementation: each one is bundled with esbuild into
+// forensics/.cache/ (git-ignored) and imported from there.
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -33,29 +33,52 @@ export function pickRecommendation(recommendation) {
   }
 }
 
-/**
- * Bundles src/lib/team-builder.ts and imports it.
- * @returns {Promise<{ selectBestRecommendation: Function, analyzePreset: Function }>}
- */
-export async function loadEngine() {
+// Bundles a TypeScript entry with esbuild, writes it to bundleFile and imports it.
+async function bundleAndImport(entry, bundleFile) {
   const result = await build({
     absWorkingDir: ROOT,
-    entryPoints: [ENGINE_ENTRY],
+    entryPoints: [entry],
     bundle: true,
     platform: 'node',
     format: 'esm',
     write: false,
     logLevel: 'silent',
-    outfile: ENGINE_BUNDLE,
+    outfile: bundleFile,
   })
   const code = result.outputFiles[0].text
 
   // Rewrite only when the bundle changed, so parallel test processes do not rewrite a file another one is importing.
   fs.mkdirSync(CACHE_DIR, { recursive: true })
-  const current = fs.existsSync(ENGINE_BUNDLE) ? fs.readFileSync(ENGINE_BUNDLE, 'utf8') : null
-  if (current !== code) fs.writeFileSync(ENGINE_BUNDLE, code)
+  const current = fs.existsSync(bundleFile) ? fs.readFileSync(bundleFile, 'utf8') : null
+  if (current !== code) fs.writeFileSync(bundleFile, code)
 
-  // The content hash keeps a second loadEngine() call in the same process from getting a stale module.
+  // The content hash keeps a second import in the same process from getting a stale module.
   const version = createHash('sha1').update(code).digest('hex').slice(0, 12)
-  return import(`${pathToFileURL(ENGINE_BUNDLE).href}?v=${version}`)
+  return import(`${pathToFileURL(bundleFile).href}?v=${version}`)
+}
+
+/**
+ * Bundles src/lib/team-builder.ts and imports it.
+ * @returns {Promise<{ selectBestRecommendation: Function, analyzePreset: Function }>}
+ */
+export function loadEngine() {
+  return bundleAndImport(ENGINE_ENTRY, ENGINE_BUNDLE)
+}
+
+/**
+ * Bundles any TypeScript module of the repo (for example 'src/lib/placement.ts') and imports it.
+ * The bundle is cached as forensics/.cache/<path with dashes>.mjs.
+ * @param {string} relPath module path relative to the repository root
+ * @returns {Promise<Record<string, any>>}
+ */
+export function loadTsModule(relPath) {
+  const entry = path.resolve(ROOT, relPath)
+  const relative = path.relative(ROOT, entry)
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+    throw new Error(`loadTsModule: ${relPath} is outside the repository`)
+  }
+  if (!fs.existsSync(entry)) throw new Error(`loadTsModule: ${relPath} does not exist`)
+
+  const bundleName = relative.replace(/\.[^./\\]+$/, '').split(/[\\/]/).join('-')
+  return bundleAndImport(entry, path.join(CACHE_DIR, `${bundleName}.mjs`))
 }

@@ -9,6 +9,8 @@ namespace GameIl;
 //   GameIl eval    --assembly <dll> --index <index.json> --neutral <neutral.json>
 //                  (--method synergy|milestone | --method-name <Type::name|name>) --effect <enumMemberName> --slot <n>
 //   GameIl amounts --assembly <dll> --index <index.json> --master <master.json> --neutral <neutral.json> --out <amounts.json>
+//   GameIl il-map  --old <dll> --new <dll> [--methods <list.txt>] --out <map.json>
+//   GameIl member  --assembly <dll> --name <Type::name>
 public static class Program
 {
     private const string Usage =
@@ -17,7 +19,9 @@ public static class Program
         + "  GameIl dump-il --assembly <dll> (--index <index.json> --method synergy|milestone | --method-name <Type::name|name>) [--out <txt>]\n"
         + "  GameIl eval    --assembly <dll> --index <index.json> --neutral <neutral.json>\n"
         + "                 (--method synergy|milestone | --method-name <Type::name|name>) --effect <enumMemberName> --slot <n>\n"
-        + "  GameIl amounts --assembly <dll> --index <index.json> --master <master.json> --neutral <neutral.json> --out <amounts.json>";
+        + "  GameIl amounts --assembly <dll> --index <index.json> --master <master.json> --neutral <neutral.json> --out <amounts.json>\n"
+        + "  GameIl il-map  --old <dll> --new <dll> [--methods <list.txt>] --out <map.json>\n"
+        + "  GameIl member  --assembly <dll> --name <Type::name>";
 
     private const int UnexpectedErrorExitCode = 70;
 
@@ -59,6 +63,8 @@ public static class Program
             "dump-il" => DumpIlCommand.Run(commandArgs),
             "eval" => EvalCommand.Run(commandArgs),
             "amounts" => AmountsCommand.Run(commandArgs),
+            "il-map" => IlMapCommand.Run(commandArgs),
+            "member" => MemberCommand.Run(commandArgs),
             _ => throw GameIlException.Usage($"Unknown command '{args[0]}'."),
         };
     }

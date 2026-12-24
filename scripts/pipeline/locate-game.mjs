@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { REG_EXE } from '../lib/reg-exe.mjs'
 
 export const STEAM_APP_ID = '2897580'
 export const DATA_DIR_NAME = 'IdleHeroTD_Data'
@@ -107,7 +108,7 @@ function readSteamPathFromRegistry() {
   if (process.platform !== 'win32') return null
   let output
   try {
-    output = execFileSync('reg', ['query', STEAM_REGISTRY_KEY, '/v', 'SteamPath'], {
+    output = execFileSync(REG_EXE, ['query', STEAM_REGISTRY_KEY, '/v', 'SteamPath'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       windowsHide: true,

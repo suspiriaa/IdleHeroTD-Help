@@ -63,7 +63,28 @@ export function snapshotAssemblyPath(snapshotDir) {
   return fs.existsSync(dll) ? dll : null
 }
 
+// The tight wall-clock budgets (about twice the measured time) check the code on this machine: shared CI
+// runners vary in speed and load, so those tests run locally only. GitHub Actions sets CI=true.
+export const LOCAL_TIMING = process.env.CI ? { skip: 'wall-clock budget: shared CI runners vary in speed' } : {}
+
 // Spread into a test's options: test('name', { ...skipUnless(legacyAssemblyPath()) }, () => { ... })
 export function skipUnless(value, reason = 'requires local game files') {
   return { skip: value ? false : reason }
 }
+
+// The Steam builds whose values tests pin, by label: the reviewed build and the one under review. A
+// test runs a build's assertions when that build's snapshot is present, so the tests hold before and
+// after pipeline/expectations.json moves to the newer build.
+export const PINNED_BUILDS = {
+  'v17.02': '19a1cc8d410a425f8187e49b6ec86038',
+  'v17.1': 'c597294a228a43e8bbde7b33d029fb64',
+}
+
+// The snapshot folder of a pinned build (by its manifest's buildGuid), or null without one.
+export function pinnedSnapshotDir(label, root = ROOT) {
+  const guid = PINNED_BUILDS[label]
+  if (!guid) throw new Error(`unknown pinned build ${label}`)
+  return snapshotDirsNewestFirst(root).find((dir) => readJsonIfExists(path.join(dir, 'manifest.json'))?.buildGuid === guid) ?? null
+}
+
+export const noPinnedSnapshot = (label) => `no snapshot of ${label} (${PINNED_BUILDS[label]})`

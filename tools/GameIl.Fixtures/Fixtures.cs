@@ -104,6 +104,123 @@ public class FxSynergyCell
     public int rankReq;
 }
 
+public class FxSprite
+{
+}
+
+public class FxTransform
+{
+}
+
+// Stands in for the enemy manager, which lists the path points of every map.
+public class FxEnemyManager
+{
+    public List<FxTransform> pathForest = new();
+    public List<FxTransform> pathSnow = new();
+    public List<FxTransform> pathAstral = new();
+}
+
+// Stands in for the UI class that holds one picture per map.
+public class FxMapIconList
+{
+    public FxSprite? mapIcon0;
+    public FxSprite? mapIcon6;
+    public List<FxSprite> listMapIcons = new();
+}
+
+// --- Upgrade tree cells ------------------------------------------------------------------------
+// Like the game's cell classes they repeat each other's fields: research and tournament differ
+// only in the type of baseCost, ultimus adds tokenColor to the tournament fields, weekly drops
+// multCost, gems drops upgradeNum. Only the fields that make up the signatures are kept.
+
+// Stands in for the upgrade type object a cell points to.
+public class FxUpgradeType
+{
+}
+
+public class FxResearchCell
+{
+    public int waveReq;
+    public FxUpgradeType? upgrade;
+    public int upgradeNum;
+    public int statAmt;
+    public float baseCost;
+    public float multCost;
+    public FxButton? maxCover;
+}
+
+public class FxPrestigeCell
+{
+    public int waveReq;
+    public FxUpgradeType? upgrade;
+    public int upgradeNum;
+    public double baseCost;
+    public float multCost;
+    public bool overrideFormulaEndGameUpgrade;
+    public FxButton? maxCover;
+}
+
+public class FxTechCell
+{
+    public FxUpgradeType? upgrade;
+    public int upgradeNum;
+    public int baseCost;
+    public int multCost;
+    public FxTechCell? prevReqCell1;
+    public int prevReqLevel1;
+    public int waveRequired;
+    public bool isSupremeCell;
+}
+
+public class FxTournamentCell
+{
+    public FxUpgradeType? upgrade;
+    public int upgradeNum;
+    public int baseCost;
+    public int multCost;
+    public int waveReq;
+    public FxButton? maxCover;
+}
+
+public class FxWeeklyCell
+{
+    public FxUpgradeType? upgrade;
+    public int upgradeNum;
+    public int baseCost;
+    public int waveReq;
+    public FxButton? maxCover;
+}
+
+public class FxUltimusCell
+{
+    // Nested, like the game's own token colour enum.
+    public enum TokenColor { Blue, Red, Green, Supreme }
+
+    public TokenColor tokenColor;
+    public FxUpgradeType? upgrade;
+    public int upgradeNum;
+    public int baseCost;
+    public int multCost;
+    public int waveReq;
+    public FxButton? maxCover;
+}
+
+public class FxGemsCell
+{
+    public FxUpgradeType? upgrade;
+    public int baseCost;
+    public int waveReq;
+    public FxButton? maxCover;
+}
+
+public class FxMasteryCell
+{
+    public FxUpgradeType? upgrade;
+    public int baseCost;
+    public int stopCostIncreaseAtLevel;
+    public FxButton? maxCover;
+}
+
 // --- Amount methods --------------------------------------------------------------------------
 
 public static class FxAmounts

@@ -22,6 +22,22 @@
  * @property {Array<{ id: string, milestones: Array<{ level: number, effectName: string, baseAmount: number | null }> }>} heroes
  *   (plus the hero's name, text and numeric stats; see buildHero)
  * @property {Array<{ id: string, effectName: string, slot: number, requiredRank: number, baseAmount: number | null, memberIds: string[] }>} synergies
+ *   merged: one record per (effect, member set), whoever owns it (the current recommendation engine reads these)
+ * @property {OwnedSynergy[]} ownedSynergies one record per (owner, slot), in hero order then slot order
+ */
+
+/**
+ * A synergy as the game holds it: in one slot of its owner hero, activated once per owner instance.
+ * @typedef {object} OwnedSynergy
+ * @property {string} id `<ownerHeroId>:<slot>:<effectName>`
+ * @property {string} ownerHeroId the hero whose slot lists the synergy
+ * @property {string[]} memberHeroIds the owner, then the partners in the slot's field order (a hero can repeat)
+ * @property {number} slot
+ * @property {number} requiredRank the rank tier of the slot (0 for the first tier); each member's own rank must reach it
+ * @property {string} effectName
+ * @property {'global' | 'personal'} scope from the effect name's suffix, as for the merged records (every
+ *   HeroUpgrade member the game has carries one; only synthetic test names without a suffix give 'special')
+ * @property {number} amount base amount of the (effect, slot) cell, the same value as the merged baseAmount
  */
 
 const effectTokenLabels = {
@@ -332,6 +348,24 @@ function buildSynergies(heroes, amountFor) {
   })
 }
 
+// The master data lists each synergy under the hero whose slot holds it, so that hero is the owner.
+// Members and rank come over unchanged: memberIds are the owner and the partners its slot points to,
+// requiredRank is the tier of the slot read from the synergy cells (0 stays 0 here).
+function buildOwnedSynergies(heroes, amountFor) {
+  return heroes.flatMap((hero) =>
+    hero.synergies.map((synergy) => ({
+      id: `${hero.id}:${synergy.slot}:${synergy.upgradeName}`,
+      ownerHeroId: hero.id,
+      memberHeroIds: [...synergy.memberIds],
+      slot: synergy.slot,
+      requiredRank: synergy.requiredRank,
+      effectName: synergy.upgradeName,
+      scope: getScope(synergy.upgradeName),
+      amount: amountFor('synergy', synergy.upgradeName, synergy.slot),
+    })),
+  )
+}
+
 /**
  * @param {object} input
  * @param {object} input.master master.json (see scripts/extract-master-data.py), with combatStyleUnlocks
@@ -358,11 +392,13 @@ export function buildGameData({ master, amounts, source }) {
 
   const heroes = master.heroes.map((hero) => buildHero(hero, milestoneLevels, amountFor))
   const synergies = buildSynergies(master.heroes, amountFor)
+  const ownedSynergies = buildOwnedSynergies(master.heroes, amountFor)
 
   if (missingCells.size > 0) {
     throw new MissingAmountError([...missingCells].sort())
   }
 
+  // ownedSynergies goes last, so the fields before it are written exactly as they were without it.
   return {
     source: payloadSource,
     rankOptions: [...master.rankOptions],
@@ -370,5 +406,6 @@ export function buildGameData({ master, amounts, source }) {
     combatStyleUnlockRanks,
     heroes,
     synergies,
+    ownedSynergies,
   }
 }

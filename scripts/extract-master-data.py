@@ -16,6 +16,7 @@ guessed.
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
 import re
@@ -24,6 +25,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path, PurePosixPath
+from types import ModuleType
 from typing import Any, NamedTuple
 
 import UnityPy
@@ -84,8 +86,28 @@ OBSCURED_TRUST_FLAGS = ("fakeValueActive", "inited")
 ObjectKey = tuple[str, int]
 
 
-class ExtractionError(Exception):
-    """The snapshot, the index or the asset is missing something or is ambiguous."""
+def load_sibling_module(name: str) -> ModuleType:
+    """Loads scripts/<name>.py by path; isolated mode (-I) keeps this folder off sys.path."""
+    path = Path(__file__).with_name(f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path.name}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    # A cached .pyc would sit next to the script and embed the absolute path of the checkout.
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
+    return module
+
+
+unity_snapshot = load_sibling_module("unity_snapshot")
+
+# The snapshot, the index or the asset is missing something or is ambiguous.
+ExtractionError = unity_snapshot.ExtractionError
 
 
 @dataclass(frozen=True)
@@ -216,12 +238,12 @@ def pointer_key(owner: SerializedFile, pointer: Any, context: str) -> ObjectKey 
 
 def scan_objects(env: Environment) -> LoadedAsset:
     """One pass: Unity versions, Assembly-CSharp MonoScripts, MonoBehaviours by their script."""
-    versions: set[str] = set()
+    file_versions: dict[str, str] = {}
     script_classes: dict[ObjectKey, str] = {}
     behaviours: dict[ObjectKey, list[ObjectReader]] = defaultdict(list)
 
     for obj in env.objects:
-        versions.add(str(obj.assets_file.unity_version))
+        file_versions[obj.assets_file.name] = str(obj.assets_file.unity_version)
         type_name = obj.type.name
         if type_name == "MonoScript":
             script = obj.read()
@@ -233,9 +255,8 @@ def scan_objects(env: Environment) -> LoadedAsset:
             script_file = external_file_name(obj.assets_file, script_pointer.m_FileID)
             behaviours[(script_file, script_pointer.m_PathID)].append(obj)
 
-    if len(versions) != 1:
-        raise ExtractionError(f"expected one Unity version in the asset, found {sorted(versions)}")
-    return LoadedAsset(env, versions.pop(), script_classes, behaviours)
+    read_files = unity_snapshot.game_behaviour_files(script_classes, behaviours)
+    return LoadedAsset(env, unity_snapshot.typetree_version(file_versions, read_files), script_classes, behaviours)
 
 
 def load_asset(data_path: Path, managed_path: Path) -> LoadedAsset:
@@ -477,8 +498,11 @@ def hero_synergies(
         partners = []
         for field in fields:
             key = pointer_key(hero.owner, hero.data[field], f"{context} field {field}")
+            # The synergy belongs to this hero (its owner) and needs every partner its slot points
+            # to; the game reads each partner's hero id without a null check. A slot with a missing
+            # partner would be a different synergy, so it stops the run instead of being shortened.
             if key is None:
-                continue
+                raise ExtractionError(f"{context} field {field}: partner pointer is null")
             if key not in records_by_key:
                 raise ExtractionError(f"{context} field {field}: pointer does not reach a hero")
             partners.append(records_by_key[key])

@@ -10,6 +10,7 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..')
 const GAME_IL_PROJECT = path.join(ROOT, 'tools', 'GameIl', 'GameIl.csproj')
 const FIXTURES_PROJECT = path.join(ROOT, 'tools', 'GameIl.Fixtures', 'GameIl.Fixtures.csproj')
 const VARIANTS_PROJECT = path.join(ROOT, 'tools', 'GameIl.Fixtures.Variants', 'GameIl.Fixtures.Variants.csproj')
+const MAP_FIXTURE_PROJECT = path.join(ROOT, 'tools', 'GameIl.Fixtures.Map', 'GameIl.Fixtures.Map.csproj')
 const PYTHON_PATH = path.join(ROOT, '.venv', 'Scripts', 'python.exe')
 
 const BUILD_OUTPUT_DIR = path.join('bin', 'Release', 'net8.0')
@@ -151,6 +152,18 @@ export function buildFixtureVariant(variant) {
 }
 
 /**
+ * Builds one build of the il-map fixture (see tools/GameIl.Fixtures.Map/Map.cs) once per process;
+ * resolves to its DLL path. 'Generic' is the Old build plus a generic class.
+ * @param {'Old' | 'New' | 'Generic'} variant
+ * @returns {Promise<string>}
+ */
+export function buildMapFixture(variant) {
+  if (!['Old', 'New', 'Generic'].includes(variant)) throw new TypeError(`Invalid map fixture variant: ${variant}`)
+  const outputDll = path.join(path.dirname(MAP_FIXTURE_PROJECT), 'bin', variant, 'net8.0', 'GameIl.Fixtures.Map.dll')
+  return buildOnce(MAP_FIXTURE_PROJECT, outputDll, [`Variant=${variant}`])
+}
+
+/**
  * Runs `dotnet GameIl.dll ...args` (building GameIl first if needed).
  * @param {string[]} args
  * @returns {Promise<{ stdout: string, stderr: string }>}
@@ -161,11 +174,12 @@ export async function runGameIl(args) {
 }
 
 /**
- * Runs a script with the project's virtual-environment Python in isolated mode (`-I`).
+ * Runs a script with the project's virtual-environment Python in isolated mode (`-I`), writing no
+ * bytecode files (`-B`).
  * @param {string} scriptPath
  * @param {string[]} args
  * @returns {Promise<{ stdout: string, stderr: string }>}
  */
 export function runPython(scriptPath, args) {
-  return runProcess(PYTHON_PATH, ['-I', scriptPath, ...args], { label: `python ${path.basename(scriptPath)}` })
+  return runProcess(PYTHON_PATH, ['-I', '-B', scriptPath, ...args], { label: `python ${path.basename(scriptPath)}` })
 }

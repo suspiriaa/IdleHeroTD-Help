@@ -5,10 +5,45 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { ToolError, buildFixtures, runGameIl } from '../scripts/pipeline/tools.mjs'
-import { NO_REVIEWED_SNAPSHOT, legacyAssemblyPath, reviewedSnapshotDir, skipUnless, snapshotAssemblyPath } from './helpers/env.mjs'
+import { legacyAssemblyPath, noPinnedSnapshot, pinnedSnapshotDir, skipUnless, snapshotAssemblyPath } from './helpers/env.mjs'
 
-// The assembly of the reviewed build (pipeline/expectations.json); the v17.02 names below pin it.
-const reviewedAssembly = snapshotAssemblyPath(reviewedSnapshotDir())
+// The roles, enum sizes and amount methods of each pinned build (tests/helpers/env.mjs PINNED_BUILDS).
+const PINNED_INDEX = {
+  'v17.02': {
+    roles: {
+      hero: 'cl', heroData: 'cp', heroManager: 'cq', dataManager: 'bt', combatStyleCell: 'dg', synergyCell: 'db',
+      mapIconList: 'gj', enemyManager: 'bz', researchCell: 'if', prestigeCell: 'ib', techCell: 'io', tournamentCell: 'ir',
+      weeklyCell: 'ix', ultimusCell: 'iu', gemsCell: 'hu', masteryCell: 'hx',
+    },
+    heroUpgradeCount: 64,
+    synergy: ['ci', 'bcq'],
+    milestone: ['ci', 'bco'],
+  },
+  // v17.1 also has an unreleased second research panel (ij) and mastery cells with a waveReq; the
+  // narrowed research and gems signatures keep the cells of the panels the game opens.
+  'v17.1': {
+    roles: {
+      hero: 'cl', heroData: 'cp', heroManager: 'cq', dataManager: 'bt', combatStyleCell: 'df', synergyCell: 'db',
+      mapIconList: 'gi', enemyManager: 'bz', researchCell: 'ii', prestigeCell: 'if', techCell: 'iv', tournamentCell: 'ix',
+      weeklyCell: 'jd', ultimusCell: 'ja', gemsCell: 'hx', masteryCell: 'ia',
+    },
+    heroUpgradeCount: 74,
+    synergy: ['ci', 'bcz'],
+    milestone: ['ci', 'bcx'],
+  },
+}
+
+// The upgrade tree cells of the fixture assembly, one class per role.
+const FIXTURE_CELL_ROLES = {
+  researchCell: 'FxResearchCell',
+  prestigeCell: 'FxPrestigeCell',
+  techCell: 'FxTechCell',
+  tournamentCell: 'FxTournamentCell',
+  weeklyCell: 'FxWeeklyCell',
+  ultimusCell: 'FxUltimusCell',
+  gemsCell: 'FxGemsCell',
+  masteryCell: 'FxMasteryCell',
+}
 
 function makeTempDir(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idlehero-gameil-'))
@@ -37,6 +72,9 @@ test('fixture: resolves roles, enums and the called amount methods, ignores the 
     dataManager: 'FxDataManager',
     combatStyleCell: 'FxStyleCell',
     synergyCell: 'FxSynergyCell',
+    mapIconList: 'FxMapIconList',
+    enemyManager: 'FxEnemyManager',
+    ...FIXTURE_CELL_ROLES,
   })
   assert.equal(idx.enums.heroId.type, 'FxHeroId')
   assert.equal(idx.enums.heroId.members.length, 3)
@@ -62,30 +100,35 @@ test('fixture: assemblySha256 is the SHA-256 of the assembly file', async (t) =>
   assert.equal(idx.assemblySha256, crypto.createHash('sha256').update(fs.readFileSync(dll)).digest('hex'))
 })
 
-test('v17.02: roles, enums and amount methods', { ...skipUnless(reviewedAssembly, NO_REVIEWED_SNAPSHOT) }, async (t) => {
-  const idx = await indexOf(t, reviewedAssembly)
-  assert.deepEqual(idx.roles, {
-    hero: 'cl',
-    heroData: 'cp',
-    heroManager: 'cq',
-    dataManager: 'bt',
-    combatStyleCell: 'dg',
-    synergyCell: 'db',
+for (const [build, expected] of Object.entries(PINNED_INDEX)) {
+  const assembly = snapshotAssemblyPath(pinnedSnapshotDir(build))
+  test(`${build}: roles, enums and amount methods`, { ...skipUnless(assembly, noPinnedSnapshot(build)) }, async (t) => {
+    const idx = await indexOf(t, assembly)
+    assert.deepEqual(idx.roles, expected.roles)
+    assert.equal(idx.enums.heroId.members.length, 42)
+    assert.equal(idx.enums.combatStyle.members.length, 29)
+    assert.equal(idx.enums.heroUpgrade.members.length, expected.heroUpgradeCount)
+    assert.equal(idx.enums.heroUpgrade.members[40].name, 'energyIncome_global')
+    assert.deepEqual([idx.amountMethods.synergy.declaringType, idx.amountMethods.synergy.name], expected.synergy)
+    assert.deepEqual([idx.amountMethods.milestone.declaringType, idx.amountMethods.milestone.name], expected.milestone)
+    assert.ok(idx.amountMethods.synergy.callSites >= 1)
+    assert.ok(idx.amountMethods.milestone.callSites >= 1)
   })
-  assert.equal(idx.enums.heroId.members.length, 42)
-  assert.equal(idx.enums.combatStyle.members.length, 29)
-  assert.equal(idx.enums.heroUpgrade.members.length, 64)
-  assert.equal(idx.enums.heroUpgrade.members[40].name, 'energyIncome_global')
-  assert.deepEqual([idx.amountMethods.synergy.declaringType, idx.amountMethods.synergy.name], ['ci', 'bcq'])
-  assert.deepEqual([idx.amountMethods.milestone.declaringType, idx.amountMethods.milestone.name], ['ci', 'bco'])
-  assert.ok(idx.amountMethods.synergy.callSites >= 1)
-  assert.ok(idx.amountMethods.milestone.callSites >= 1)
-})
+}
 
 test('legacy build: same enum member names, readable roles', { ...skipUnless(legacyAssemblyPath()) }, async (t) => {
   const idx = await indexOf(t, legacyAssemblyPath())
   assert.equal(idx.roles.hero, 'Hero')
   assert.equal(idx.roles.heroData, 'HeroData')
+  // The legacy build kept readable class names: the cell signatures pick the upgrade panels' cells.
+  assert.deepEqual(
+    [idx.roles.researchCell, idx.roles.prestigeCell, idx.roles.techCell, idx.roles.tournamentCell],
+    ['UpgradesResearchCell', 'UpgradesPowerUpsCell', 'UpgradesTechCell', 'UpgradesTournamentCell'],
+  )
+  assert.deepEqual(
+    [idx.roles.weeklyCell, idx.roles.ultimusCell, idx.roles.gemsCell, idx.roles.masteryCell],
+    ['UpgradesWeeklyCell', 'UpgradesUltimusCell', 'UpgradesGemsCell', 'UpgradesMasteryCell'],
+  )
   assert.equal(idx.enums.heroUpgrade.type, 'GAONBCBNHEF')
   assert.equal(idx.amountMethods.synergy.name, 'JGMGIHLJBFI')
   assert.equal(idx.amountMethods.milestone.name, 'DAJHKHHJAGK')

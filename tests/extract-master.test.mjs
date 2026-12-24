@@ -1,17 +1,18 @@
 // Master data extractor (scripts/extract-master-data.py): reads heroes, synergies, milestone levels
-// and combat style unlocks from the integrity-checked snapshot of the reviewed build (v17.02, the
-// build in pipeline/expectations.json; the snapshot tests skip without it). Class identities and
-// enum names come from the index.json written by `GameIl index`; everything else is read from the
+// and combat style unlocks from the integrity-checked snapshot of each pinned build
+// (tests/helpers/env.mjs PINNED_BUILDS; a build's tests skip without its snapshot). Class identities
+// and enum names come from the index.json written by `GameIl index`; everything else is read from the
 // asset. Hero, synergy and milestone master data did not change between the legacy asset and
-// v17.02, so the output is compared with the legacy forensics/master-game-data.json. The checks on
-// synthetic inputs need only the Python venv.
+// v17.02, so the output is compared with the legacy forensics/master-game-data.json; v17.1 adds the
+// 15000, 20000 and 25000 milestones to every hero and changes nothing else. The checks on synthetic
+// inputs need only the Python venv.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { after } from 'node:test'
 import { ToolError, runGameIl, runPython } from '../scripts/pipeline/tools.mjs'
-import { NO_REVIEWED_SNAPSHOT, ROOT, legacyMasterPath, reviewedSnapshotDir, skipUnless } from './helpers/env.mjs'
+import { PINNED_BUILDS, ROOT, legacyMasterPath, noPinnedSnapshot, pinnedSnapshotDir, skipUnless } from './helpers/env.mjs'
 
 const EXTRACTOR = path.join(ROOT, 'scripts', 'extract-master-data.py')
 const LEGACY_STYLE_UNLOCKS = path.join(ROOT, 'forensics', 'combat-style-unlocks.json')
@@ -35,9 +36,14 @@ const EXPECTED_RANK_BY_SLOT = {
   16: 1500,
 }
 
-const snapshotDir = reviewedSnapshotDir()
-const requirements = () => (snapshotDir && legacyMasterPath() ? true : null)
-const NO_INPUTS = `${NO_REVIEWED_SNAPSHOT} (or no legacy master data)`
+// The milestone levels each pinned build adds after the legacy ones.
+const ADDED_MILESTONE_LEVELS = { 'v17.02': [], 'v17.1': [15000, 20000, 25000] }
+
+const BUILDS = Object.keys(PINNED_BUILDS)
+const requirements = (build) => (pinnedSnapshotDir(build) && legacyMasterPath() ? true : null)
+const noInputs = (build) => `${noPinnedSnapshot(build)} (or no legacy master data)`
+// The checks of the tool itself run on one build: the first pinned build with a snapshot.
+const ANY_BUILD = BUILDS.find(requirements)
 const hasVenv = fs.existsSync(path.join(ROOT, '.venv', 'Scripts', 'python.exe'))
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'idlehero-master-'))
@@ -51,52 +57,65 @@ function newDir() {
   return dir
 }
 
-let indexPromise = null
-// Indexes the snapshot's Assembly-CSharp.dll once per test process; resolves to the index.json path.
-function snapshotIndex() {
-  if (!indexPromise) {
-    const dll = path.join(snapshotDir, 'IdleHeroTD_Data', 'Managed', 'Assembly-CSharp.dll')
+const indexPromises = new Map()
+// Indexes a build's Assembly-CSharp.dll once per test process; resolves to the index.json path.
+function snapshotIndex(build) {
+  if (!indexPromises.has(build)) {
+    const dll = path.join(pinnedSnapshotDir(build), 'IdleHeroTD_Data', 'Managed', 'Assembly-CSharp.dll')
     const out = path.join(newDir(), 'index.json')
-    indexPromise = runGameIl(['index', '--assembly', dll, '--out', out]).then(() => out)
+    indexPromises.set(build, runGameIl(['index', '--assembly', dll, '--out', out]).then(() => out))
   }
-  return indexPromise
+  return indexPromises.get(build)
 }
 
-let extractionPromise = null
-// Runs the extractor once per test process (reading the asset takes minutes); resolves to { text, master }.
-function extraction() {
-  if (!extractionPromise) {
-    extractionPromise = (async () => {
+const extractionPromises = new Map()
+// Runs the extractor once per build and test process; resolves to { text, master }.
+function extraction(build) {
+  if (!extractionPromises.has(build)) {
+    extractionPromises.set(build, (async () => {
       const out = path.join(newDir(), 'master.json')
-      await runPython(EXTRACTOR, ['--snapshot', snapshotDir, '--index', await snapshotIndex(), '--out', out])
+      await runPython(EXTRACTOR, ['--snapshot', pinnedSnapshotDir(build), '--index', await snapshotIndex(build), '--out', out])
       const text = fs.readFileSync(out, 'utf8')
       return { text, master: JSON.parse(text) }
-    })()
+    })())
   }
-  return extractionPromise
+  return extractionPromises.get(build)
 }
 
 const withoutComponentPathId = (heroes) => heroes.map(({ componentPathId, ...rest }) => rest)
 
-test(
-  'v17.02 heroes, synergies and milestone levels equal the legacy extraction',
-  { ...skipUnless(requirements(), NO_INPUTS) },
-  async () => {
-    const { master } = await extraction()
-    const legacy = JSON.parse(fs.readFileSync(legacyMasterPath(), 'utf8'))
-    assert.equal(master.heroes.length, 42)
-    assert.deepEqual(withoutComponentPathId(master.heroes), withoutComponentPathId(legacy.heroes))
-    assert.deepEqual(master.milestoneRequiredLevels, legacy.milestoneRequiredLevels)
-    assert.deepEqual(Object.keys(master.source), ['unityVersion'])
-    assert.match(master.source.unityVersion, /^\d+\.\d+\.\d+[a-z]\d+$/)
-  },
-)
+// A build's heroes with only the legacy milestones, and the milestones past them.
+function splitMilestones(heroes, legacyCount) {
+  return {
+    legacyPart: heroes.map((hero) => ({ ...hero, milestoneUpgrades: hero.milestoneUpgrades.slice(0, legacyCount) })),
+    added: heroes.map((hero) => hero.milestoneUpgrades.slice(legacyCount)),
+  }
+}
+
+for (const build of BUILDS) {
+  test(
+    `${build} heroes, synergies and milestone levels equal the legacy extraction plus the build's new milestones`,
+    { ...skipUnless(requirements(build), noInputs(build)) },
+    async () => {
+      const { master } = await extraction(build)
+      const legacy = JSON.parse(fs.readFileSync(legacyMasterPath(), 'utf8'))
+      const added = ADDED_MILESTONE_LEVELS[build]
+      assert.equal(master.heroes.length, 42)
+      assert.deepEqual(master.milestoneRequiredLevels, [...legacy.milestoneRequiredLevels, ...added])
+      const { legacyPart, added: newMilestones } = splitMilestones(master.heroes, legacy.milestoneRequiredLevels.length)
+      assert.deepEqual(withoutComponentPathId(legacyPart), withoutComponentPathId(legacy.heroes))
+      for (const milestones of newMilestones) assert.equal(milestones.length, added.length)
+      assert.deepEqual(Object.keys(master.source), ['unityVersion'])
+      assert.match(master.source.unityVersion, /^\d+\.\d+\.\d+[a-z]\d+$/)
+    },
+  )
+}
 
 test(
   'synergy ranks come from HeroManager and agree with synergy cells',
-  { ...skipUnless(requirements(), NO_INPUTS) },
+  { ...skipUnless(ANY_BUILD ? true : null, 'no snapshot of a pinned build (or no legacy master data)') },
   async () => {
-    const { master } = await extraction()
+    const { master } = await extraction(ANY_BUILD)
     assert.deepEqual(master.synergyRequiredRankBySlot, EXPECTED_RANK_BY_SLOT)
     for (const hero of master.heroes) {
       for (const synergy of hero.synergies) {
@@ -106,16 +125,16 @@ test(
   },
 )
 
-test('rankOptions derived', { ...skipUnless(requirements(), NO_INPUTS) }, async () => {
-  const { master } = await extraction()
+test('rankOptions derived', { ...skipUnless(ANY_BUILD ? true : null, 'no snapshot of a pinned build (or no legacy master data)') }, async () => {
+  const { master } = await extraction(ANY_BUILD)
   assert.deepEqual(master.rankOptions, [1, 15, 50, 100, 150, 250, 500, 1000, 1500])
 })
 
 test(
   'combat style unlocks match the legacy asset table',
-  { ...skipUnless(requirements() && fs.existsSync(LEGACY_STYLE_UNLOCKS) ? true : null, NO_INPUTS) },
+  { ...skipUnless(ANY_BUILD && fs.existsSync(LEGACY_STYLE_UNLOCKS) ? true : null, 'no snapshot of a pinned build (or no legacy master data)') },
   async () => {
-    const { master } = await extraction()
+    const { master } = await extraction(ANY_BUILD)
     const legacy = JSON.parse(fs.readFileSync(LEGACY_STYLE_UNLOCKS, 'utf8')).unlocks
     const byStyleIndex = (a, b) => a.styleIndex - b.styleIndex
     assert.equal(master.combatStyleUnlocks.length, 28)
@@ -126,10 +145,10 @@ test(
   },
 )
 
-test('no absolute local path in output', { ...skipUnless(requirements(), NO_INPUTS) }, async () => {
-  const { text } = await extraction()
+test('no absolute local path in output', { ...skipUnless(ANY_BUILD ? true : null, 'no snapshot of a pinned build (or no legacy master data)') }, async () => {
+  const { text } = await extraction(ANY_BUILD)
   const jsonEscaped = (value) => JSON.stringify(value).slice(1, -1)
-  const forbidden = [':\\Users\\', '\\Users\\', ':\\\\Users\\\\', '\\\\Users\\\\', jsonEscaped(ROOT), jsonEscaped(snapshotDir)]
+  const forbidden = [':\\Users\\', '\\Users\\', ':\\\\Users\\\\', '\\\\Users\\\\', jsonEscaped(ROOT), jsonEscaped(pinnedSnapshotDir(ANY_BUILD))]
   for (const fragment of forbidden) {
     assert.equal(text.includes(fragment), false, `output contains ${fragment}`)
   }
@@ -137,12 +156,12 @@ test('no absolute local path in output', { ...skipUnless(requirements(), NO_INPU
 
 // Runs the extractor with an index changed by `mutate`; resolves to the settled run (result or ToolError).
 async function extractWithIndex(mutate) {
-  const index = JSON.parse(fs.readFileSync(await snapshotIndex(), 'utf8'))
+  const index = JSON.parse(fs.readFileSync(await snapshotIndex(ANY_BUILD), 'utf8'))
   const dir = newDir()
   const changedIndex = path.join(dir, 'index.json')
   const out = path.join(dir, 'master.json')
   fs.writeFileSync(changedIndex, JSON.stringify(mutate(index)))
-  const run = await runPython(EXTRACTOR, ['--snapshot', snapshotDir, '--index', changedIndex, '--out', out]).then(
+  const run = await runPython(EXTRACTOR, ['--snapshot', pinnedSnapshotDir(ANY_BUILD), '--index', changedIndex, '--out', out]).then(
     (result) => result,
     (error) => error,
   )
@@ -151,7 +170,7 @@ async function extractWithIndex(mutate) {
 
 test(
   'a null role the extractor needs is an error that names the role',
-  { ...skipUnless(requirements(), NO_INPUTS) },
+  { ...skipUnless(ANY_BUILD ? true : null, 'no snapshot of a pinned build (or no legacy master data)') },
   async () => {
     const { run, out } = await extractWithIndex((index) => ({
       ...index,
@@ -163,7 +182,7 @@ test(
   },
 )
 
-test('an index built from another assembly is rejected', { ...skipUnless(requirements(), NO_INPUTS) }, async () => {
+test('an index built from another assembly is rejected', { ...skipUnless(ANY_BUILD ? true : null, 'no snapshot of a pinned build (or no legacy master data)') }, async () => {
   const { run, out } = await extractWithIndex((index) => ({ ...index, assemblySha256: '0'.repeat(64) }))
   assert.ok(run instanceof ToolError)
   assert.match(run.stderr, /different Assembly-CSharp\.dll/)

@@ -1,7 +1,8 @@
 // Checks a built game-data payload: structurally (every used cell has a numeric amount, every
 // milestone has a level, every synergy a required rank, every hero numeric stats, every synergy
-// member is a known hero, ...) and, when given, against the expectations recorded for the reviewed
-// game build (pipeline/expectations.json). Pure: no file or process access.
+// member is a known hero, every owned synergy has a known owner among its members, ...) and, when
+// given, against the expectations recorded for the reviewed game build (pipeline/expectations.json).
+// Pure: no file or process access.
 
 /** @typedef {import('./build-game-data.mjs').GameDataPayload} GameDataPayload */
 
@@ -10,13 +11,18 @@
  * @property {string} [buildGuid] the one build whose data has been reviewed
  * @property {number} [heroCount]
  * @property {number} [synergyCount]
+ * @property {number} [ownedSynergyCount] one per (owner hero, slot)
  * @property {number} [milestoneLevelCount]
  * @property {number} [combatStyleCellCount]
+ *
+ * The same file also holds mapCount, placementsPerMap and heroArtCount; build-map-data.mjs checks
+ * those against the map data, and this module ignores them.
  */
 
 const COUNTED_EXPECTATIONS = [
   ['heroCount', (payload) => payload.heroes?.length ?? 0],
   ['synergyCount', (payload) => payload.synergies?.length ?? 0],
+  ['ownedSynergyCount', (payload) => payload.ownedSynergies?.length ?? 0],
   ['milestoneLevelCount', (payload) => payload.milestoneLevels?.length ?? 0],
   ['combatStyleCellCount', (payload) => Object.keys(payload.combatStyleUnlockRanks ?? {}).length],
 ]
@@ -122,6 +128,38 @@ function findBadRequiredRanks(payload) {
   return [...countByProblem].map(([problem, count]) => `${problem} (${count} ${count === 1 ? 'synergy' : 'synergies'})`)
 }
 
+function ownedSynergyProblems(synergy, knownHeroes) {
+  const problems = []
+  const { ownerHeroId, memberHeroIds = [] } = synergy
+  if (!knownHeroes.has(ownerHeroId)) problems.push(`: owner ${ownerHeroId} is not a known hero`)
+  if (!memberHeroIds.includes(ownerHeroId)) problems.push(`: owner ${ownerHeroId} is not a member`)
+  for (const memberId of memberHeroIds.filter((id) => !knownHeroes.has(id))) {
+    problems.push(` lists unknown hero ${memberId}`)
+  }
+  for (const field of ['amount', 'requiredRank']) {
+    if (!isFiniteNumber(synergy[field])) problems.push(`: ${field} is ${show(synergy[field])}, not a finite number`)
+  }
+  return problems.map((problem) => `owned synergy ${synergy.id}${problem}`)
+}
+
+// One record per (owner, slot): the owner is a known hero and a member, every member is a known hero,
+// the amount and the rank are numbers, and the ids are unique.
+function findBadOwnedSynergies(payload) {
+  if (!Array.isArray(payload.ownedSynergies)) {
+    return ['ownedSynergies is missing']
+  }
+
+  const knownHeroes = new Set((payload.heroes ?? []).map((hero) => hero.id))
+  const errors = payload.ownedSynergies.flatMap((synergy) => ownedSynergyProblems(synergy, knownHeroes))
+  const countById = new Map()
+  for (const { id } of payload.ownedSynergies) countById.set(id, (countById.get(id) ?? 0) + 1)
+  for (const [id, count] of countById) {
+    if (count > 1) errors.push(`owned synergy id ${id} is used ${count} times`)
+  }
+
+  return errors
+}
+
 const isStrictlyAscending = (values) =>
   values.every((value, index) => isFiniteNumber(value) && (index === 0 || value > values[index - 1]))
 
@@ -154,6 +192,7 @@ function validateStructure(payload) {
   errors.push(
     ...findMissingAmounts(payload),
     ...findUnknownMembers(payload),
+    ...findBadOwnedSynergies(payload),
     ...findBadHeroStats(payload),
     ...findMissingMilestoneLevels(payload),
     ...findBadRequiredRanks(payload),

@@ -1,0 +1,98 @@
+{
+  "roles": {
+    "researchCell": [
+      {
+        "id": "level0#11",
+        "cell": "gold 1",
+        "upgrade": "gold drop",
+        "fields": { "waveReq": 0, "upgradeNum": 1, "statAmt": 5, "maxLevel": 999999, "baseCost": 10, "multCost": 1 }
+      },
+      {
+        "id": "level0#12",
+        "cell": "damage 1",
+        "upgrade": "damage",
+        "fields": { "waveReq": 0, "upgradeNum": 1, "statAmt": 5, "maxLevel": 999999, "baseCost": 5, "multCost": 1 }
+      },
+      {
+        "id": "level0#13",
+        "cell": "att speed",
+        "upgrade": "att speed",
+        "fields": { "waveReq": 250, "upgradeNum": 1, "statAmt": 3, "maxLevel": 15, "baseCost": 10, "multCost": 3 }
+      }
+    ],
+    "techCell": [
+      {
+        "id": "level0#21",
+        "cell": "damage 1",
+        "upgrade": "damage",
+        "fields": {
+          "upgradeNum": 1, "statAmt": 10, "maxLevel": 25, "baseCost": 1, "multCost": 1,
+          "prevReqCell1": null, "prevReqLevel1": 0, "prevReqCell2": null, "prevReqLevel2": 0, "prevReqCell3": null, "prevReqLevel3": 0,
+          "waveRequired": 0, "isSupremeCell": 0
+        }
+      },
+      {
+        "id": "level0#22",
+        "cell": "energy income",
+        "upgrade": "energy income",
+        "fields": {
+          "upgradeNum": 1, "statAmt": 1, "maxLevel": 10, "baseCost": 50, "multCost": 2,
+          "prevReqCell1": { "ref": "level0#21" }, "prevReqLevel1": 3, "prevReqCell2": null, "prevReqLevel2": 0, "prevReqCell3": null, "prevReqLevel3": 0,
+          "waveRequired": 8000, "isSupremeCell": 0
+        }
+      },
+      {
+        "id": "level0#23",
+        "cell": "dmg 3",
+        "upgrade": "damage",
+        "fields": {
+          "upgradeNum": 3, "statAmt": 100, "maxLevel": 999999, "baseCost": 5, "multCost": 1,
+          "prevReqCell1": { "ref": "level0#24" }, "prevReqLevel1": 3, "prevReqCell2": null, "prevReqLevel2": 0, "prevReqCell3": null, "prevReqLevel3": 0,
+          "waveRequired": 0, "isSupremeCell": 1
+        }
+      },
+      {
+        "id": "level0#24",
+        "cell": "boss exp max level",
+        "upgrade": "sup tech boss exp max",
+        "fields": {
+          "upgradeNum": 0, "statAmt": 1, "maxLevel": 10, "baseCost": 3, "multCost": 1,
+          "prevReqCell1": { "ref": "level0#25" }, "prevReqLevel1": 1, "prevReqCell2": null, "prevReqLevel2": 0, "prevReqCell3": null, "prevReqLevel3": 0,
+          "waveRequired": 0, "isSupremeCell": 1
+        }
+      },
+      {
+        "id": "level0#25",
+        "cell": "energy income",
+        "upgrade": "energy income",
+        "fields": {
+          "upgradeNum": 2, "statAmt": 2, "maxLevel": 10, "baseCost": 3, "multCost": 1,
+          "prevReqCell1": null, "prevReqLevel1": 0, "prevReqCell2": null, "prevReqLevel2": 0, "prevReqCell3": null, "prevReqLevel3": 0,
+          "waveRequired": 0, "isSupremeCell": 1
+        }
+      }
+    ],
+    "ultimusCell": [
+      {
+        "id": "level0#31",
+        "cell": "damage 1",
+        "upgrade": "damage",
+        "fields": { "tokenColor": 0, "upgradeNum": 1, "statAmt": 10, "maxLevel": 999999, "baseCost": 2, "multCost": 1, "waveReq": 0 }
+      },
+      {
+        "id": "level0#32",
+        "cell": "enemy hp skip chance",
+        "upgrade": "enemy hp skip",
+        "fields": { "tokenColor": 3, "upgradeNum": 0, "statAmt": 1, "maxLevel": 10, "baseCost": 35000, "multCost": 1, "waveReq": 35000 }
+      }
+    ],
+    "mapPerkCell": [
+      {
+        "id": "level0#41",
+        "cell": "damage 1",
+        "upgrade": "damage",
+        "fields": { "statAmt": 5, "maxLevel": 10, "baseCost": 1 }
+      }
+    ]
+  }
+}
