@@ -111,6 +111,7 @@
     },
     "half": {
       "rule": "leagues 2 and 3: a hit of a hero of the modifier's class counts half",
+      "leagues": [2, 3],
       "value": 2,
       "il": {"leagueSilver": "by::zt IL_15DB", "leagueGold": "by::zt IL_15E4", "divide": "by::zt IL_1602", "melee": "by::zt IL_15FE"},
       "evidence": "by::zt IL_15C9-IL_1662 (a hit with a hero, leagues 2 and 3, class melee with immuneMelee, mage with immuneMage, range with immuneRange: value / 2); localization (en) PvpWeeklyBossPanel_eventMods_meleeHalfDamage \"Melee heroes deal 50% damage.\"",

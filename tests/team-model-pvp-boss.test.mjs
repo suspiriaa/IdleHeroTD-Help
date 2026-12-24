@@ -181,8 +181,7 @@ test('the constants are the ones the IL loads', LOCAL, () => {
     assert.equal(at(tier.flag).op.startsWith('stloc'), true, `${tier.tier}: the crit flag is stored there`)
   }
   assert.equal(numberOf(at(table.score.half.il.divide)), table.score.half.value)
-  assert.equal(numberOf(at(table.score.half.il.leagueSilver)), 2)
-  assert.equal(numberOf(at(table.score.half.il.leagueGold)), 3)
+  assert.deepEqual([numberOf(at(table.score.half.il.leagueSilver)), numberOf(at(table.score.half.il.leagueGold))], table.score.half.leagues)
   assert.equal(numberOf(at(table.score.half.il.melee)), table.enums.modifier.immuneMelee)
   assert.match(at(table.score.perHit.il.round).arg, /BigDouble::cfc\(/)
   assert.match(at(table.score.perHit.il.log10).arg, /BigDouble::cgh\(/)
