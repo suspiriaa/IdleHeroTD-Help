@@ -579,5 +579,7 @@
       "unlockRank": 2000, "resetOnAscension": true
     }
   },
-  "notModelled": [{"id": "masteryProgress", "reason": "how fast the mastery level grows (progress events, cl::bmf requirements, doubling chances) is not needed by the team model, which reads L from the save."}]
+  "notModelled": [{"id": "masteryProgress", "reason": "how fast the mastery level grows (progress events, cl::bmf requirements, doubling chances) is not needed by the team model, which reads L from the save."},
+    {"id": "damageMastery", "heroes": ["militia", "ninja", "warlord", "druid", "wizard", "templar", "necromancer", "forester", "scout", "ranger", "praetorian", "titan", "dicemaster", "deadeye"],
+     "reason": "the mastery terms of these heroes change hits, crits or damage (militia and forester bleed, ninja first hit and bonus hits, warlord super crit, druid damage per second, wizard triple shot, templar splash, necromancer crit tiers, scout cast hit, ranger, praetorian and titan ultra crit, dicemaster upper bound, deadeye super crit damage and extra strikes); their values are traced here, but the closed form and the simulation do not apply them yet, so the damage yield and the clear test leave them out (planned after v1.0, roadmap.md)."}]
 }
